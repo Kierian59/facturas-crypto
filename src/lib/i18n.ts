@@ -26,6 +26,7 @@ const es = {
     clients: "Clientes",
     expenses: "Gastos",
     settings: "Ajustes",
+    help: "Ayuda",
   },
 
   status: {
@@ -542,6 +543,7 @@ const fr: Dict = {
     clients: "Clients",
     settings: "Réglages",
     expenses: "Dépenses",
+    help: "Aide",
   },
 
   status: {
