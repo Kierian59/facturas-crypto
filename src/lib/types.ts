@@ -144,6 +144,28 @@ export type Expense = {
   updatedAt: string;
 };
 
+export const CRYPTO_OP_TYPES = ["airdrop", "compra", "venta", "swap"] as const;
+export type CryptoOpType = (typeof CRYPTO_OP_TYPES)[number];
+
+/** Operación cripto personal (trading / airdrops) para la Renta (Modelo 100). Separada de la actividad de autónomo. */
+export type CryptoOperation = {
+  id: string;
+  /** "YYYY-MM-DD" o "YYYY-MM-DDTHH:mm" (hora opcional). */
+  date: string;
+  type: CryptoOpType;
+  token: string;
+  quantity: number;
+  /** Valor en EUR en el momento de la operación. */
+  eurValue: number;
+  feesEur: number;
+  /** Exchange o wallet. */
+  platform: string;
+  txHash: string;
+  notes: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
 export type Database = {
   version: 2;
   settings: Settings;
@@ -151,6 +173,8 @@ export type Database = {
   invoices: Invoice[];
   /** Absent dans les anciens exports / anciens onglets : traité comme « non fourni ». */
   expenses?: Expense[];
+  /** Operaciones cripto personales (Renta). Absent = « non fourni » (ne rien effacer). */
+  cryptoOps?: CryptoOperation[];
 };
 
 export const CRYPTO_ASSETS = [
@@ -222,5 +246,6 @@ export function emptyDatabase(): Database {
     clients: [],
     invoices: [],
     expenses: [],
+    cryptoOps: [],
   };
 }

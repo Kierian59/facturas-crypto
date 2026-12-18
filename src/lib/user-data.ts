@@ -3,6 +3,8 @@ import { prisma } from "./db";
 import {
   emptySettings,
   type Client,
+  type CryptoOperation,
+  type CryptoOpType,
   type CryptoPayment,
   type CryptoProof,
   type Database,
@@ -152,15 +154,28 @@ function expenseFromRow(row: {
   };
 }
 
+const CRYPTO_TYPES = ["airdrop", "compra", "venta", "swap"];
+
+function cryptoOpFromRow(row: {
+  id: string; date: string; type: string; token: string; quantity: number; eurValue: number; feesEur: number;
+  platform: string; txHash: string; notes: string; createdAt: string; updatedAt: string;
+}): CryptoOperation {
+  return {
+    ...row,
+    type: (CRYPTO_TYPES.includes(row.type) ? row.type : "compra") as CryptoOpType,
+  };
+}
+
 const num = (v: unknown, d = 0) => (typeof v === "number" && Number.isFinite(v) ? v : d);
 const str = (v: unknown, max = 500) => (typeof v === "string" ? v.slice(0, max) : "");
 
 export async function getUserDatabase(userId: string): Promise<Database & { isNew: boolean }> {
-  const [settingsRow, clients, invoices, expenses] = await Promise.all([
+  const [settingsRow, clients, invoices, expenses, cryptoOps] = await Promise.all([
     prisma.settings.findUnique({ where: { userId } }),
     prisma.client.findMany({ where: { userId }, orderBy: { createdAt: "asc" } }),
     prisma.invoice.findMany({ where: { userId }, orderBy: { createdAt: "asc" } }),
     prisma.expense.findMany({ where: { userId }, orderBy: { date: "asc" } }),
+    prisma.cryptoOperation.findMany({ where: { userId }, orderBy: { date: "asc" } }),
   ]);
 
   if (!settingsRow) {
@@ -170,6 +185,7 @@ export async function getUserDatabase(userId: string): Promise<Database & { isNe
       clients: [],
       invoices: [],
       expenses: [],
+      cryptoOps: [],
       isNew: true,
     };
   }
@@ -180,6 +196,7 @@ export async function getUserDatabase(userId: string): Promise<Database & { isNe
     clients: clients.map(clientFromRow),
     invoices: invoices.map(invoiceFromRow),
     expenses: expenses.map(expenseFromRow),
+    cryptoOps: cryptoOps.map(cryptoOpFromRow),
     isNew: false,
   };
 }
@@ -309,6 +326,30 @@ export async function saveUserDatabase(userId: string, db: Database): Promise<Da
       expenseIds = db.expenses.map((e) => e.id);
     } else {
       expenseIds = (await tx.expense.findMany({ where: { userId }, select: { id: true } })).map((e) => e.id);
+    }
+
+    // Operaciones cripto personales : même règle que les gastos (absent = ne rien effacer).
+    if (Array.isArray(db.cryptoOps)) {
+      await tx.cryptoOperation.deleteMany({ where: { userId } });
+      const seen = new Set<string>();
+      const rows = db.cryptoOps
+        .filter((o) => o && typeof o === "object" && typeof o.id === "string" && o.id && !seen.has(o.id) && seen.add(o.id))
+        .map((o) => ({
+          userId,
+          id: str(o.id, 100),
+          date: str(o.date, 16),
+          type: CRYPTO_TYPES.includes(String(o.type)) ? String(o.type) : "compra",
+          token: str(o.token, 40),
+          quantity: Math.max(0, num(o.quantity)),
+          eurValue: Math.max(0, num(o.eurValue)),
+          feesEur: Math.max(0, num(o.feesEur)),
+          platform: str(o.platform, 200),
+          txHash: str(o.txHash, 200),
+          notes: str(o.notes, 2000),
+          createdAt: str(o.createdAt, 40),
+          updatedAt: str(o.updatedAt, 40),
+        }));
+      if (rows.length > 0) await tx.cryptoOperation.createMany({ data: rows });
     }
 
     // Les pièces jointes partent avec leur facture ou leur gasto (ProofFile.invoiceId = id du propriétaire).

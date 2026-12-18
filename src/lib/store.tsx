@@ -4,7 +4,7 @@ import {
   createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode,
 } from "react";
 import { useAuth } from "@clerk/nextjs";
-import type { Client, CryptoPayment, Database, Expense, Invoice, Settings } from "./types";
+import type { Client, CryptoOperation, CryptoPayment, Database, Expense, Invoice, Settings } from "./types";
 import { emptyDatabase, emptySettings } from "./types";
 import { loadDb, parseImport } from "./storage";
 import { padSeq, uid, isoDate } from "./format";
@@ -17,6 +17,9 @@ type Store = {
   ready: boolean; saving: boolean; db: Database; settings: Settings; clients: Client[]; invoices: Invoice[]; expenses: Expense[];
   upsertExpense: (e: Expense) => void;
   deleteExpense: (id: string) => void;
+  cryptoOps: CryptoOperation[];
+  upsertCryptoOp: (o: CryptoOperation) => void;
+  deleteCryptoOp: (id: string) => void;
   updateSettings: (patch: Partial<Settings>) => void;
   setWallets: (wallets: Settings["wallets"]) => void;
   completeOnboarding: (s: Settings) => void;
@@ -71,7 +74,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const remote = await fetchMe();
       if (cancelled) return;
       let next = remote
-        ? { version: 2 as const, settings: remote.settings, clients: remote.clients, invoices: remote.invoices, expenses: remote.expenses ?? [] }
+        ? { version: 2 as const, settings: remote.settings, clients: remote.clients, invoices: remote.invoices, expenses: remote.expenses ?? [], cryptoOps: remote.cryptoOps ?? [] }
         : emptyDatabase();
       const isNew = Boolean(remote?.isNew);
       const alreadyImported = typeof window !== "undefined" && window.localStorage.getItem(IMPORT_FLAG) === "1";
@@ -80,7 +83,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         if (local.settings.onboarded || local.clients.length > 0 || local.invoices.length > 0) {
           const imported = await postImport(local);
           if (imported && imported.imported !== false) {
-            next = { version: 2, settings: imported.settings, clients: imported.clients, invoices: imported.invoices, expenses: imported.expenses ?? [] };
+            next = { version: 2, settings: imported.settings, clients: imported.clients, invoices: imported.invoices, expenses: imported.expenses ?? [], cryptoOps: imported.cryptoOps ?? [] };
           }
           window.localStorage.setItem(IMPORT_FLAG, "1");
         }
@@ -135,6 +138,18 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const deleteExpense = useCallback((id: string) => {
     // La pièce jointe (ProofFile) est purgée côté serveur à la sauvegarde.
     mutate((d) => ({ ...d, expenses: (d.expenses ?? []).filter((x) => x.id !== id) }));
+  }, [mutate]);
+
+  const upsertCryptoOp = useCallback((o: CryptoOperation) => {
+    mutate((d) => {
+      const list = d.cryptoOps ?? [];
+      const i = list.findIndex((x) => x.id === o.id);
+      return { ...d, cryptoOps: i === -1 ? [...list, o] : list.map((x) => (x.id === o.id ? o : x)) };
+    });
+  }, [mutate]);
+
+  const deleteCryptoOp = useCallback((id: string) => {
+    mutate((d) => ({ ...d, cryptoOps: (d.cryptoOps ?? []).filter((x) => x.id !== id) }));
   }, [mutate]);
 
   const emitInvoice = useCallback(async (id: string) => {
@@ -233,7 +248,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const importData = useCallback((text: string) => {
     try {
       const parsed = parseImport(text);
-      const next = { ...parsed, expenses: parsed.expenses ?? dbRef.current.expenses ?? [] };
+      const next = {
+        ...parsed,
+        expenses: parsed.expenses ?? dbRef.current.expenses ?? [],
+        cryptoOps: parsed.cryptoOps ?? dbRef.current.cryptoOps ?? [],
+      };
       dbRef.current = next;
       setDb(next);
       void persist(next);
@@ -244,7 +263,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [persist]);
 
   const resetAll = useCallback(() => {
-    const empty = { version: 2 as const, settings: emptySettings(), clients: [] as Client[], invoices: [] as Invoice[], expenses: [] as Expense[] };
+    const empty = { version: 2 as const, settings: emptySettings(), clients: [] as Client[], invoices: [] as Invoice[], expenses: [] as Expense[], cryptoOps: [] as CryptoOperation[] };
     dbRef.current = empty;
     setDb(empty);
     void persist(empty);
@@ -252,11 +271,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<Store>(() => ({
     ready, saving, db, settings: db.settings, clients: db.clients, invoices: db.invoices, expenses: db.expenses ?? [],
+    cryptoOps: db.cryptoOps ?? [], upsertCryptoOp, deleteCryptoOp,
     upsertExpense, deleteExpense,
     updateSettings, setWallets, completeOnboarding, upsertClient, deleteClient, upsertInvoice,
     emitInvoice, recordPayment, duplicateInvoice, deleteInvoice, loadSample, exportData, importData, resetAll,
     sampleAvailable: canLoadSample(db),
-  }), [ready, saving, db, updateSettings, setWallets, completeOnboarding, upsertClient, deleteClient, upsertInvoice, emitInvoice, recordPayment, duplicateInvoice, deleteInvoice, loadSample, exportData, importData, resetAll, upsertExpense, deleteExpense]);
+  }), [ready, saving, db, updateSettings, setWallets, completeOnboarding, upsertClient, deleteClient, upsertInvoice, emitInvoice, recordPayment, duplicateInvoice, deleteInvoice, loadSample, exportData, importData, resetAll, upsertExpense, deleteExpense, upsertCryptoOp, deleteCryptoOp]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

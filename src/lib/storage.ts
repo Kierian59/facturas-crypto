@@ -51,7 +51,12 @@ function migrate(raw: unknown): Database {
       })
     : [];
   const expenses = Array.isArray(raw.expenses) ? (raw.expenses as Database["expenses"]) : undefined;
-  return { version: 2, settings, clients, invoices, ...(expenses ? { expenses } : {}) };
+  const cryptoOps = Array.isArray(raw.cryptoOps) ? (raw.cryptoOps as Database["cryptoOps"]) : undefined;
+  return {
+    version: 2, settings, clients, invoices,
+    ...(expenses ? { expenses } : {}),
+    ...(cryptoOps ? { cryptoOps } : {}),
+  };
 }
 
 export function loadDb(): Database {

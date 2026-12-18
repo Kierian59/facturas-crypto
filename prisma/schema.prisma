@@ -113,3 +113,28 @@ model Expense {
   @@id([userId, id])
   @@index([userId])
 }
+
+/// Operación cripto personal (trading / airdrops) para la Renta (Modelo 100).
+/// Totalmente separada de las facturas y gastos de autónomo (no entra en 303 / 130).
+model CryptoOperation {
+  userId    String
+  id        String
+  /// Fecha + hora opcional : "YYYY-MM-DD" o "YYYY-MM-DDTHH:mm"
+  date      String  @default("")
+  /// "airdrop" | "compra" | "venta" | "swap"
+  type      String  @default("compra")
+  token     String  @default("")
+  quantity  Float   @default(0)
+  /// Valor en EUR en el momento de la operación
+  eurValue  Float   @default(0)
+  feesEur   Float   @default(0)
+  /// Exchange o wallet
+  platform  String  @default("")
+  txHash    String  @default("")
+  notes     String  @default("")
+  createdAt String  @default("")
+  updatedAt String  @default("")
+
+  @@id([userId, id])
+  @@index([userId])
+}

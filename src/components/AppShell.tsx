@@ -39,6 +39,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     { href: "/facturas", label: t.nav.facturas, icon: IconSheet },
     { href: "/clients", label: t.nav.clients, icon: IconPeople },
     { href: "/gastos", label: t.nav.expenses, icon: IconReceipt },
+    { href: "/cripto", label: t.nav.cripto, icon: IconCoins },
     { href: "/parametres", label: t.nav.settings, icon: IconGear },
     { href: "/ayuda", label: t.nav.help, icon: IconHelp },
   ];
@@ -120,7 +121,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </div>
 
       <nav className="no-print md:hidden fixed bottom-0 inset-x-0 z-20 border-t border-line bg-card/95 backdrop-blur">
-        <ul className="grid grid-cols-6">
+        <ul className="grid grid-cols-7">
           {NAV.map((item) => {
             const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
             return (
@@ -190,6 +191,15 @@ function IconReceipt() {
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
       <path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" />
       <path d="M9 8h6M9 12h6M9 16h3" />
+    </svg>
+  );
+}
+function IconCoins() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <ellipse cx="12" cy="6" rx="7" ry="3" />
+      <path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6" />
+      <path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6" />
     </svg>
   );
 }
