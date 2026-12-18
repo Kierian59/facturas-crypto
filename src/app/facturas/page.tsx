@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useStore, useT } from "@/lib/store";
 import { ProofBadge } from "@/components/CryptoProofPanel";
+import { DownloadInvoiceButton } from "@/components/DownloadInvoiceButton";
 import { Button, Empty, PageTitle, StatusBadge } from "@/components/ui";
 import { formatDate, formatEur, invoiceBase, invoiceTotal, isoDate } from "@/lib/format";
 import { displayStatus } from "@/lib/tax";
@@ -75,10 +76,10 @@ export default function FacturasPage() {
       ) : (
         <ul className="space-y-2">
           {rows.map(({ inv, status, brand, total }) => (
-            <li key={inv.id}>
+            <li key={inv.id} className="paper-card rounded-2xl flex items-center">
               <Link
                 href={`/facturas/${inv.id}`}
-                className="paper-card rounded-2xl px-4 py-3 flex items-center justify-between gap-3"
+                className="min-w-0 flex-1 rounded-2xl px-4 py-3 flex items-center justify-between gap-3"
               >
                 <span>
                   <span className="block font-medium tabular">{inv.number ?? t.facturas.draft}</span>
@@ -94,6 +95,11 @@ export default function FacturasPage() {
                   </span>
                 </span>
               </Link>
+              {inv.status === "cobrada" ? (
+                <span className="shrink-0 pr-3">
+                  <DownloadInvoiceButton invoice={inv} />
+                </span>
+              ) : null}
             </li>
           ))}
         </ul>

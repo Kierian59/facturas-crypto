@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
+import { DownloadInvoiceButton } from "@/components/DownloadInvoiceButton";
 import { InvoicePaper } from "@/components/InvoicePaper";
 import { CryptoProofPanel, ProofBadge } from "@/components/CryptoProofPanel";
 import { AssetInput, Button, Empty, Field, Input, Select, StatusBadge, Textarea } from "@/components/ui";
@@ -104,6 +105,7 @@ export default function FacturaDetailPage() {
           <Link href={`/facturas/${inv.id}/imprimer`}>
             <Button variant="secondary">{t.facturas.pdf}</Button>
           </Link>
+          {inv.status === "cobrada" ? <DownloadInvoiceButton invoice={inv} variant="full" /> : null}
           {!locked ? (
             <Button
               onClick={async () => {
