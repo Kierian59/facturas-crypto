@@ -22,6 +22,7 @@ import { AEAT_LINKS } from "@/lib/aeat";
 import type { Client, Invoice } from "@/lib/types";
 import type { Locale } from "@/lib/i18n";
 import { inQuarter, model130, reverseChargeSummary, sumExpenses } from "@/lib/expenses";
+import { QuarterlySummary } from "@/components/quarterly-summary";
 
 export default function DashboardPage() {
   const { invoices, clients, expenses, settings, loadSample, sampleAvailable } = useStore();
@@ -84,6 +85,8 @@ export default function DashboardPage() {
       </div>
 
       <DeclaredSection invoices={invoices} clients={clients} locale={locale} today={today} />
+
+      <QuarterlySummary year={Number(today.slice(0, 4))} compact />
 
       <section className="mt-6 paper-card rounded-2xl p-5">
         <p className="text-[11px] uppercase tracking-[0.16em] text-terracotta">

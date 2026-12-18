@@ -9,6 +9,7 @@ import {
   DEFAULT_AFFECT, IVA_RATES, calcIva, deductibleExpense, deductibleIva, emptyExpense, rcIvaDeducible, rcIvaDevengado, expensesCsv, sumExpenses,
 } from "@/lib/expenses";
 import { PROOF_ACCEPT, deleteProofFile, fileUrl, uploadProofFile } from "@/lib/proof";
+import { QuarterlySummary } from "@/components/quarterly-summary";
 import { EXPENSE_CATEGORIES, SUPPLIER_ORIGINS, type Expense, type ExpenseCategory, type IvaRate, type SupplierOrigin } from "@/lib/types";
 
 type Q = 0 | 1 | 2 | 3 | 4;
@@ -54,6 +55,74 @@ function draftFrom(id: string, today: string, file: Expense["file"], x: Extracte
   };
 }
 
+type ExtractResult =
+  | { ok: true; fields: Extracted; warnings: string[]; source?: string; currencyNote?: { currency: string; amount: number | null } | null }
+  | { ok: false; error: string };
+
+/** Demande la lecture d'une pièce déjà stockée (IA si disponible, sinon lecteur local du texte PDF). */
+async function extractStored(fileId: string): Promise<ExtractResult> {
+  try {
+    const res = await fetch("/api/gastos/extract", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ fileId }),
+    });
+    if (res.status === 404) return { ok: false, error: "missing" };
+    const j = res.ok ? await res.json() : null;
+    if (j?.ok && j.fields) return { ok: true, fields: j.fields as Extracted, warnings: j.warnings ?? [], source: j.source, currencyNote: j.currencyNote ?? null };
+    return { ok: false, error: typeof j?.error === "string" ? j.error : "unavailable" };
+  } catch {
+    return { ok: false, error: "unavailable" };
+  }
+}
+
+const isPending = (e: Expense) => !!e.file && !e.base && !e.total;
+const fileStem = (name: string) => name.replace(/\.[^.]+$/, "") || name;
+
+/**
+ * Applique les données lues à une dépense existante. force = « Releer » (écrase avec les valeurs lues) ;
+ * sinon (dépense « à compléter ») on ne remplit que ce qui manque ou ce qui a été mis par défaut à l'envoi.
+ */
+function applyExtracted(e: Expense, r: Extract<ExtractResult, { ok: true }>, today: string, force: boolean): Expense {
+  const x = r.fields;
+  const placeholderSupplier = !e.supplier.trim() || (!!e.file && (e.supplier === e.file.name || e.supplier === fileStem(e.file.name)));
+  const take = <T,>(cur: T, next: T | null | undefined, isEmpty: (v: T) => boolean): T =>
+    next == null || next === "" ? cur : force || isEmpty(cur) ? next : cur;
+  const emptyStr = (v: string) => !v.trim();
+  const category = x.categoria ?? (e.category === "otros" || force ? x.categoria ?? e.category : e.category);
+  const zero = x.tipoIva === "0" || x.tipoIva === "exento";
+  const amountsEmpty = !e.base && !e.total;
+  const useAmounts = force || amountsEmpty;
+  const rc = x.inversionSujetoPasivo ? true : force ? false : !!e.inversionSujetoPasivo;
+  let notes = e.notes;
+  if (r.currencyNote) {
+    const tag = r.currencyNote.currency + (r.currencyNote.amount != null ? " " + r.currencyNote.amount.toFixed(2) : "");
+    if (!notes.includes(tag)) notes = (notes ? notes + " · " : "") + tag;
+  }
+  const base = useAmounts && x.base != null ? x.base : e.base;
+  const ivaAmount = useAmounts && x.cuotaIva != null ? x.cuotaIva : e.ivaAmount;
+  const total = useAmounts && x.total != null ? x.total : rc && base ? base : e.total;
+  return {
+    ...e,
+    date: take(e.date, x.fecha, (v) => !v || v === e.createdAt || (v === today && isPending(e))),
+    supplier: x.proveedor && (force || placeholderSupplier) ? x.proveedor : e.supplier,
+    supplierNif: take(e.supplierNif, x.nifProveedor, emptyStr),
+    invoiceNo: take(e.invoiceNo, x.numeroFactura, emptyStr),
+    concept: take(e.concept, x.concepto, emptyStr),
+    category,
+    affectPct: e.affectPct === 100 && DEFAULT_AFFECT[category] != null ? DEFAULT_AFFECT[category]! : e.affectPct,
+    base,
+    ivaRate: rc ? "0" : useAmounts && x.tipoIva ? x.tipoIva : e.ivaRate,
+    ivaAmount: rc ? 0 : ivaAmount,
+    total,
+    inversionSujetoPasivo: rc,
+    paisProveedor: x.origen ?? e.paisProveedor ?? "ES",
+    ivaDeductible: x.inversionSujetoPasivo ? true : useAmounts ? !zero && !!(x.nifProveedor || e.supplierNif) : e.ivaDeductible,
+    notes,
+    updatedAt: today,
+  };
+}
+
 function parseNum(v: string): number {
   const n = Number(v.replace(/\s/g, "").replace(",", "."));
   return Number.isFinite(n) ? n : 0;
@@ -74,9 +143,57 @@ export default function GastosPage() {
   const [toast, setToast] = useState("");
   useEffect(() => {
     if (!toast) return;
-    const h = setTimeout(() => setToast(""), 2500);
+    const h = setTimeout(() => setToast(""), toast.length > 40 ? 6000 : 3000);
     return () => clearTimeout(h);
   }, [toast]);
+  const [reading, setReading] = useState<Record<string, boolean>>({});
+  const [readInfo, setReadInfo] = useState<Record<string, string>>({});
+  const [bulk, setBulk] = useState<{ done: number; total: number } | null>(null);
+  const expensesRef = useRef(expenses);
+  expensesRef.current = expenses;
+
+  function reasonText(err: string): string {
+    if (err === "scan") return te.readScan;
+    if (err === "image") return te.readImage;
+    if (err === "unreadable") return te.readUnreadable;
+    return te.readFailed;
+  }
+
+  /** Relit la pièce jointe d'une dépense et enregistre les données lues. */
+  async function reread(id: string, force: boolean): Promise<boolean> {
+    const e = expensesRef.current.find((x) => x.id === id);
+    if (!e?.file) return false;
+    setReading((m) => ({ ...m, [id]: true }));
+    const r = await extractStored(e.file.id);
+    setReading((m) => ({ ...m, [id]: false }));
+    if (!r.ok) {
+      setReadInfo((m) => ({ ...m, [id]: reasonText(r.error) }));
+      return false;
+    }
+    const cur = expensesRef.current.find((x) => x.id === id) ?? e;
+    const next = applyExtracted(cur, r, today, force);
+    upsertExpense(next);
+    const warn = r.currencyNote
+      ? te.foreignAmount(r.currencyNote.currency, r.currencyNote.amount != null ? r.currencyNote.amount.toFixed(2) + " " + r.currencyNote.currency : "")
+      : "";
+    setReadInfo((m) => ({ ...m, [id]: warn }));
+    return true;
+  }
+
+  const pending = useMemo(() => expenses.filter(isPending), [expenses]);
+
+  async function readPending() {
+    const ids = expensesRef.current.filter(isPending).map((e) => e.id);
+    if (!ids.length) return;
+    let ok = 0;
+    setBulk({ done: 0, total: ids.length });
+    for (let i = 0; i < ids.length; i++) {
+      if (await reread(ids[i], false)) ok++;
+      setBulk({ done: i + 1, total: ids.length });
+    }
+    setBulk(null);
+    setToast(te.readSummary(ok, ids.length - ok));
+  }
   const pickInput = useRef<HTMLInputElement>(null);
   const camInput = useRef<HTMLInputElement>(null);
   const chain = useRef<Promise<void>>(Promise.resolve());
@@ -102,20 +219,13 @@ export default function GastosPage() {
         }
         let x: Extracted | null = null;
         let warnings: string[] = [];
-        try {
-          const res = await fetch("/api/gastos/extract", {
-            method: "POST",
-            headers: { "content-type": "application/json" },
-            body: JSON.stringify({ fileId: up.ref.id }),
-          });
-          const j = res.ok ? await res.json() : null;
-          if (j?.ok) {
-            x = j.fields as Extracted;
-            warnings = j.warnings ?? [];
-          }
-        } catch {
-          /* repli manuel */
-        }
+        let failReason = "";
+        const r = await extractStored(up.ref.id);
+        if (r.ok) {
+          x = r.fields;
+          warnings = r.warnings;
+          if (r.currencyNote) warnings = [...warnings, "currency"];
+        } else failReason = r.error;
         // Stockage direct : aucun champ obligatoire, on enregistre tout de suite (formulaire optionnel ensuite).
         let exp: Expense;
         try {
@@ -125,10 +235,14 @@ export default function GastosPage() {
         }
         if (!exp.date) exp.date = today;
         if (!exp.supplier.trim()) exp.supplier = file.name.replace(/\.[^.]+$/, "") || file.name;
+        if (r.ok && r.currencyNote) {
+          const tag = r.currencyNote.currency + (r.currencyNote.amount != null ? " " + r.currencyNote.amount.toFixed(2) : "");
+          exp.notes = tag;
+        }
         upsertExpense(exp);
         void warnings;
         setDrafts((ds) => ds.filter((d) => d.key !== key));
-        setToast(te.savedToast);
+        setToast(!x && failReason ? te.savedToast + " · " + reasonText(failReason) : te.savedToast);
       });
     }
   }
@@ -299,9 +413,16 @@ export default function GastosPage() {
             {[1, 2, 3, 4].map((k) => <option key={k} value={k}>T{k}</option>)}
           </Select>
         </label>
-        <Button variant="ghost" className="ml-auto" onClick={exportCsv} disabled={list.length === 0}>
-          {te.exportCsv}
-        </Button>
+        <div className="ml-auto flex flex-wrap gap-2">
+          {pending.length > 0 || bulk ? (
+            <Button variant="secondary" onClick={readPending} disabled={!!bulk}>
+              {bulk ? te.readProgress(Math.min(bulk.done + 1, bulk.total), bulk.total) : te.readPending(pending.length)}
+            </Button>
+          ) : null}
+          <Button variant="ghost" onClick={exportCsv} disabled={list.length === 0}>
+            {te.exportCsv}
+          </Button>
+        </div>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-3">
@@ -319,6 +440,8 @@ export default function GastosPage() {
           </ul>
         </div>
       </div>
+
+      <QuarterlySummary year={year} />
 
       <div className="mt-5">
         {list.length === 0 ? (
@@ -339,11 +462,25 @@ export default function GastosPage() {
                     {e.inversionSujetoPasivo ? ` · ${te.rcBadge}` : ""}
                     {!e.base && !e.total ? <span className="ml-1 rounded bg-danger/10 px-1.5 text-[10px] text-danger">{te.toComplete}</span> : null}
                   </p>
+                  {readInfo[e.id] ? <p className="mt-0.5 text-xs text-danger">{readInfo[e.id]}</p> : null}
                 </button>
                 {e.file ? (
-                  <a href={fileUrl(e.file)} target="_blank" rel="noreferrer" className="text-xs text-olive underline">
-                    PDF/img
-                  </a>
+                  <>
+                    <a href={fileUrl(e.file)} target="_blank" rel="noreferrer" className="text-xs text-olive underline">
+                      PDF/img
+                    </a>
+                    <button
+                      type="button"
+                      className="rounded-lg border border-line px-2 py-1 text-xs text-olive hover:bg-paper-2 disabled:opacity-50"
+                      disabled={!!reading[e.id] || !!bulk}
+                      onClick={async () => {
+                        const ok = await reread(e.id, !isPending(e));
+                        if (ok) setToast(te.readDone);
+                      }}
+                    >
+                      {reading[e.id] ? te.reading : isPending(e) ? te.readPdf : te.reread}
+                    </button>
+                  </>
                 ) : (
                   <span className="text-xs text-danger">{te.noFile}</span>
                 )}
