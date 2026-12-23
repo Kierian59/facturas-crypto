@@ -49,6 +49,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     { href: "/ayuda", label: t.nav.help, icon: IconHelp },
   ];
 
+  // Barra lateral (escritorio): incluye el Asistente fiscal. La barra inferior móvil se queda en 7 entradas.
+  const SIDE_NAV = [
+    ...NAV.slice(0, 6),
+    { href: "/asistente", label: settings.locale === "fr" ? "Assistant fiscal" : "Asistente fiscal", icon: IconSpark },
+    ...NAV.slice(6),
+  ];
+
   if (!ready) {
     return (
       <div className="min-h-dvh grid place-items-center">
@@ -103,7 +110,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </span>
         </Link>
         <nav className="flex flex-col gap-1">
-          {NAV.map((item) => {
+          {SIDE_NAV.map((item) => {
             const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
             return (
               <Link
@@ -218,6 +225,14 @@ function IconHelp() {
       <circle cx="12" cy="12" r="9" />
       <path d="M9.5 9.5a2.5 2.5 0 0 1 4.9.7c0 1.7-2.4 2-2.4 3.6" />
       <path d="M12 17h.01" />
+    </svg>
+  );
+}
+function IconSpark() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" />
+      <path d="M19 16l.7 2.3L22 19l-2.3.7L19 22l-.7-2.3L16 19l2.3-.7z" />
     </svg>
   );
 }

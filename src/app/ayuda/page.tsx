@@ -81,6 +81,21 @@ export default function AyudaPage() {
     <div>
       <PageTitle kicker="Ayuda" title="Guía: declarar tus criptos a Hacienda" />
 
+      <Link
+        href="/asistente"
+        className="mb-4 flex flex-col gap-3 rounded-2xl border border-olive/30 bg-olive px-5 py-4 text-[#f6f3ec] transition hover:bg-olive/90 sm:flex-row sm:items-center sm:justify-between"
+      >
+        <span>
+          <span className="block font-display text-lg">¿Qué modelos tengo que presentar?</span>
+          <span className="mt-1 block text-sm opacity-90">
+            Quiz de 7 preguntas + asistente IA: modelos trimestrales y anuales, plazos, casillas y tus cifras de la app.
+          </span>
+        </span>
+        <span className="inline-flex shrink-0 items-center justify-center rounded-xl bg-[#f6f3ec] px-4 py-2 text-sm font-medium text-olive">
+          Abrir el asistente fiscal →
+        </span>
+      </Link>
+
       <div className="rounded-2xl border border-sand/60 bg-[#fbf3e2] px-4 py-3 text-sm leading-relaxed text-ink-soft">
         <strong className="text-ink">Aviso:</strong> esta guía es información general, no es asesoramiento fiscal.
         Cada caso es distinto: revisa tu situación con tu fiscalista antes de presentar cualquier declaración.

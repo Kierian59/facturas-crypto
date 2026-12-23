@@ -69,6 +69,13 @@ export function Dashboard() {
         }
       />
 
+      <Link
+        href="/asistente"
+        className="mb-4 flex items-center justify-between gap-3 rounded-2xl border border-olive/25 bg-olive-mist px-4 py-3 text-sm font-medium text-olive hover:border-olive/50"
+      >
+        <span>{locale === "fr" ? "Quels modèles dois-tu déposer ? Fais le quiz de l'assistant fiscal →" : "¿Qué modelos te toca presentar? Haz el quiz del asistente fiscal →"}</span>
+      </Link>
+
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label={t.dash.cobrado} value={formatEur(stats.cobradoQ, locale)} hint={stats.f.current.label} />
         <Stat label={t.dash.unpaid} value={formatEur(stats.unpaid, locale)} hint={t.dash.unpaidHint} />
