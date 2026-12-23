@@ -15,6 +15,8 @@ type Copy = {
   cta: string;
   ctaSecondary: string;
   trialNote: string;
+  quizBadge: string;
+  quizBadgeCta: string;
   featuresTitle: string;
   features: { title: string; body: string }[];
   guideKicker: string;
@@ -46,6 +48,8 @@ const COPY: Record<Lang, Copy> = {
     cta: "Probar 7 días gratis",
     ctaSecondary: "Ya tengo cuenta",
     trialNote: "7 días gratis · sin tarjeta · luego 8,99 €/mes",
+    quizBadge: "Empieza con el quiz IA en 1 min: descubre qué modelos de Hacienda presentar",
+    quizBadgeCta: "Empieza gratis con el quiz",
     featuresTitle: "Todo lo que necesita un autónomo cobrado en crypto",
     features: [
       { title: "Facturas de autónomo en EUR", body: "Factura en español con tus datos, NIF, la mención de IVA no sujeto (art. 69.Uno.1º Ley 37/1992), la valoración en euros de la crypto y el QR de cotejo AEAT." },
@@ -94,6 +98,8 @@ const COPY: Record<Lang, Copy> = {
     cta: "Try 7 days free",
     ctaSecondary: "I already have an account",
     trialNote: "7 days free · no card · then €8.99/month",
+    quizBadge: "Start with the 1-minute AI quiz: find out which Hacienda tax forms to file",
+    quizBadgeCta: "Start free with the quiz",
     featuresTitle: "Everything a crypto-paid autónomo needs",
     features: [
       { title: "Spanish autónomo invoices in EUR", body: "Spanish invoice with your details, NIF, the not-subject VAT note (art. 69.Uno.1º Ley 37/1992), the euro valuation of the crypto and the AEAT verification QR code." },
@@ -141,6 +147,8 @@ const COPY: Record<Lang, Copy> = {
     cta: "Essayer 7 jours gratuitement",
     ctaSecondary: "J'ai déjà un compte",
     trialNote: "7 jours gratuits · sans carte · puis 8,99 €/mois",
+    quizBadge: "Commence par le quiz IA en 1 min : découvre quels modèles Hacienda remplir",
+    quizBadgeCta: "Commence gratuitement avec le quiz",
     featuresTitle: "Tout ce qu'il faut à un autónomo payé en crypto",
     features: [
       { title: "Factures d'autónomo en EUR", body: "Facture en espagnol avec tes données, ton NIF, la mention de TVA non soumise (art. 69.Uno.1º Ley 37/1992), la valorisation en euros de la crypto et le QR de vérification AEAT." },
@@ -242,12 +250,19 @@ export function Landing() {
       <main className="mx-auto max-w-6xl px-4 md:px-8">
         <section className="grid items-center gap-10 py-12 md:grid-cols-[1.15fr_0.85fr] md:py-20">
           <div>
+            <Link
+              href="/sign-up"
+              className="mb-4 inline-flex max-w-full items-center gap-2 rounded-full border border-olive/30 bg-olive-mist px-3.5 py-1.5 text-xs font-medium text-olive hover:border-olive/60 sm:text-sm"
+            >
+              <span aria-hidden>✨</span>
+              <span>{c.quizBadge} →</span>
+            </Link>
             <p className="text-[11px] uppercase tracking-[0.2em] text-terracotta">{c.kicker}</p>
             <h1 className="mt-3 font-display text-4xl leading-[1.08] md:text-[3.4rem]">{c.title}</h1>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-ink-soft md:text-lg">{c.subtitle}</p>
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <Link href="/sign-up" className="rounded-xl bg-terracotta px-5 py-3 text-sm font-medium text-[#fbf6ee] hover:bg-terracotta-deep">
-                {c.cta}
+                {c.quizBadgeCta}
               </Link>
               <Link href="/sign-in" className="rounded-xl border border-line px-5 py-3 text-sm text-ink-soft hover:bg-card">
                 {c.ctaSecondary}

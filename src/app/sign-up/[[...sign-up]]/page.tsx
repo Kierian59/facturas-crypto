@@ -15,7 +15,7 @@ export default function SignUpPage() {
           routing="path"
           path="/sign-up"
           signInUrl="/sign-in"
-          forceRedirectUrl="/"
+          forceRedirectUrl="/asistente?welcome=1"
           appearance={{
             elements: {
               rootBox: "mx-auto w-full",

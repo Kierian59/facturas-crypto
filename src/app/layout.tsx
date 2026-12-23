@@ -32,7 +32,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="es" className={`${outfit.variable} ${fraunces.variable}`}>
       <body className="antialiased">
-        <ClerkProvider>
+        <ClerkProvider signUpForceRedirectUrl="/asistente?welcome=1">
           <Providers>{children}</Providers>
         </ClerkProvider>
       </body>

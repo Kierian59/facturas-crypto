@@ -71,6 +71,12 @@ export type AsistenteCopy = {
   ayudaCalloutBody: string;
   ayudaCalloutCta: string;
   dashCallout: string;
+  welcomeTitle: string;
+  welcomeBody: string;
+  welcomeSkip: string;
+  welcomeDoneTitle: string;
+  welcomeDoneBody: string;
+  welcomeGoPanel: string;
 };
 
 const es: AsistenteCopy = {
@@ -209,6 +215,12 @@ const es: AsistenteCopy = {
   ayudaCalloutBody: "Haz el quiz de 7 preguntas: te dice qué modelos trimestrales y anuales te tocan, con plazos, casillas y tus cifras. Luego puedes preguntar tus dudas al asistente IA.",
   ayudaCalloutCta: "Abrir el asistente fiscal →",
   dashCallout: "¿Qué modelos te toca presentar? Haz el quiz del asistente fiscal →",
+  welcomeTitle: "¡Bienvenido/a a Facturas Crypto!",
+  welcomeBody: "Paso 1: responde 7 preguntas (1 min) para saber exactamente qué modelos de Hacienda necesitas.",
+  welcomeSkip: "Saltar e ir al panel",
+  welcomeDoneTitle: "¡Listo! Ya sabes qué modelos te tocan.",
+  welcomeDoneBody: "Siguiente paso: configura tus datos si aún no lo has hecho y crea tu primera factura.",
+  welcomeGoPanel: "Ir a mi panel y crear mi primera factura",
 };
 
 const fr: AsistenteCopy = {
@@ -347,6 +359,12 @@ const fr: AsistenteCopy = {
   ayudaCalloutBody: "Fais le quiz en 7 questions : il te dit quels modèles trimestriels et annuels te concernent, avec délais, cases et tes chiffres. Ensuite, pose tes questions à l'assistant IA.",
   ayudaCalloutCta: "Ouvrir l'assistant fiscal →",
   dashCallout: "Quels modèles dois-tu déposer ? Fais le quiz de l'assistant fiscal →",
+  welcomeTitle: "Bienvenue sur Facturas Crypto !",
+  welcomeBody: "Étape 1 : réponds à 7 questions (1 min) pour savoir exactement quels modèles Hacienda tu dois remplir.",
+  welcomeSkip: "Passer et aller au tableau",
+  welcomeDoneTitle: "C'est fait ! Tu sais quels modèles te concernent.",
+  welcomeDoneBody: "Étape suivante : configure tes données si ce n'est pas déjà fait et crée ta première facture.",
+  welcomeGoPanel: "Aller à mon tableau et créer ma première facture",
 };
 
 export function asistenteCopy(locale: Locale): AsistenteCopy {

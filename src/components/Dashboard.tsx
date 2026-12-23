@@ -1,7 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@clerk/nextjs";
+import { isQuizOnboardingDone, QUIZ_WELCOME_URL } from "@/lib/quiz-onboarding";
 import { useStore, useT } from "@/lib/store";
 import { Button, Disclaimer, PageTitle, StatusBadge } from "@/components/ui";
 import { formatDate, formatEur, isoDate } from "@/lib/format";
@@ -26,6 +29,15 @@ import { QuarterlySummary } from "@/components/quarterly-summary";
 
 export function Dashboard() {
   const { invoices, clients, expenses, settings, loadSample, sampleAvailable } = useStore();
+  const { ready } = useStore();
+  const { userId } = useAuth();
+  const router = useRouter();
+
+  // Cuenta nueva sin ninguna factura y que aún no ha hecho ni saltado el quiz: primer paso = asistente fiscal.
+  useEffect(() => {
+    if (!ready || !userId || !settings.onboarded) return;
+    if (invoices.length === 0 && !isQuizOnboardingDone(userId)) router.replace(QUIZ_WELCOME_URL);
+  }, [ready, userId, settings.onboarded, invoices.length, router]);
   const t = useT();
   const locale = settings.locale;
   const today = isoDate();

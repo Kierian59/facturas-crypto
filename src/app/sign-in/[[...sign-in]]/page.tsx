@@ -16,6 +16,7 @@ export default function SignInPage() {
           path="/sign-in"
           signUpUrl="/sign-up"
           forceRedirectUrl="/"
+          signUpForceRedirectUrl="/asistente?welcome=1"
           appearance={{
             elements: {
               rootBox: "mx-auto w-full",

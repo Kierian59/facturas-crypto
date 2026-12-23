@@ -3,6 +3,9 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useStore } from "@/lib/store";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@clerk/nextjs";
+import { markQuizOnboardingDone } from "@/lib/quiz-onboarding";
 import { formatEur, isoDate } from "@/lib/format";
 import { PageTitle } from "@/components/ui";
 import { asistenteCopy } from "@/lib/asistente-i18n";
@@ -29,6 +32,16 @@ function loadSaved(): { answers: QuizAnswers; done: boolean } | null {
 
 export function Asistente() {
   const { invoices, clients, expenses, cryptoOps, settings } = useStore();
+  const { userId } = useAuth();
+  const router = useRouter();
+  const [welcome, setWelcome] = useState(false);
+  useEffect(() => {
+    try { setWelcome(new URLSearchParams(window.location.search).get("welcome") === "1"); } catch { /* ignore */ }
+  }, []);
+  function skipWelcome() {
+    markQuizOnboardingDone(userId);
+    router.push("/");
+  }
   const locale = settings.locale === "fr" ? "fr" : "es";
   const c = asistenteCopy(locale);
 
@@ -53,6 +66,10 @@ export function Asistente() {
   );
   const suggestions = useMemo(() => suggestAnswers(snapshot), [snapshot]);
   const plan = useMemo(() => (done ? computePlan(answers) : null), [answers, done]);
+  useEffect(() => {
+    if (hydrated && done) markQuizOnboardingDone(userId);
+  }, [hydrated, done, userId]);
+
 
   function redo() {
     setAnswers(EMPTY_ANSWERS);
@@ -448,6 +465,18 @@ export function Asistente() {
 
   return (
     <div>
+      {welcome && !done ? (
+        <div className="mb-5 flex flex-col gap-3 rounded-2xl border border-olive/30 bg-olive px-5 py-4 text-[#f6f3ec] sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="font-display text-lg">{c.welcomeTitle}</p>
+            <p className="mt-1 text-sm opacity-90">{c.welcomeBody}</p>
+          </div>
+          <button type="button" onClick={skipWelcome} className="shrink-0 self-start text-sm underline underline-offset-2 opacity-90 hover:opacity-100 sm:self-center">
+            {c.welcomeSkip}
+          </button>
+        </div>
+      ) : null}
+
       <PageTitle kicker={c.kicker} title={c.title} />
       <p className="-mt-2 mb-4 text-sm leading-relaxed text-ink-soft">{c.intro}</p>
       <div className="mb-5 rounded-2xl border border-sand/60 bg-[#fbf3e2] px-4 py-3 text-sm leading-relaxed text-ink-soft">
@@ -490,6 +519,22 @@ export function Asistente() {
             </div>
             <Figures />
           </div>
+        </div>
+      ) : null}
+
+      {done && (welcome || invoices.length === 0) ? (
+        <div className="mt-6 flex flex-col gap-3 rounded-2xl border border-olive/25 bg-olive-mist px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="font-display text-lg text-olive">{c.welcomeDoneTitle}</p>
+            <p className="mt-1 text-sm text-ink-soft">{c.welcomeDoneBody}</p>
+          </div>
+          <Link
+            href="/"
+            onClick={() => markQuizOnboardingDone(userId)}
+            className="inline-flex shrink-0 items-center justify-center rounded-xl bg-terracotta px-4 py-2.5 text-sm font-medium text-[#fbf6ee] hover:bg-terracotta-deep"
+          >
+            {c.welcomeGoPanel} →
+          </Link>
         </div>
       ) : null}
 

@@ -4,14 +4,16 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useStore, useT } from "@/lib/store";
-import { UserButton } from "@clerk/nextjs";
+import { UserButton, useAuth } from "@clerk/nextjs";
+import { isQuizOnboardingDone, QUIZ_WELCOME_URL } from "@/lib/quiz-onboarding";
 import { LanguageToggle } from "@/components/ui";
 import { activityForLocale, type Locale } from "@/lib/i18n";
 import { billingCopy } from "@/lib/billing-i18n";
 import { PaywallCard } from "@/components/BillingActions";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const { ready, settings, updateSettings, subscription } = useStore();
+  const { ready, settings, updateSettings, subscription, invoices } = useStore();
+  const { userId } = useAuth();
   const b = billingCopy(settings.locale);
   const expired = subscription?.access === "expired";
   const t = useT();
@@ -20,12 +22,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const isPrint = pathname.includes("/imprimer");
   const isWelcome = pathname.startsWith("/bienvenue");
   const isBilling = pathname.startsWith("/billing");
+  const isAsistente = pathname.startsWith("/asistente");
 
   useEffect(() => {
     if (!ready) return;
-    if (!settings.onboarded && !isWelcome) router.replace("/bienvenue");
-    if (settings.onboarded && isWelcome) router.replace("/");
-  }, [ready, settings.onboarded, isWelcome, router]);
+    // El asistente fiscal puede verse antes de rellenar el perfil (primer paso tras el registro).
+    if (!settings.onboarded && !isWelcome && !isAsistente) router.replace("/bienvenue");
+    if (settings.onboarded && isWelcome) {
+      // Cuenta nueva sin facturas que aún no ha visto el quiz: primer paso = asistente fiscal.
+      const fresh = invoices.length === 0 && !isQuizOnboardingDone(userId);
+      router.replace(fresh ? QUIZ_WELCOME_URL : "/");
+    }
+  }, [ready, settings.onboarded, isWelcome, isAsistente, router, invoices.length, userId]);
 
   useEffect(() => {
     if (!ready) return;
