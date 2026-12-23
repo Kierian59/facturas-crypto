@@ -12,6 +12,7 @@ import { canLoadSample, buildSample } from "./sample";
 import { dict, type Dict } from "./i18n";
 import { invoiceHuella } from "./aeat";
 import { IMPORT_FLAG, fetchMe, putMe, postImport } from "./store-api";
+import type { SubscriptionInfo } from "./store-api";
 
 type Store = {
   ready: boolean; saving: boolean; db: Database; settings: Settings; clients: Client[]; invoices: Invoice[]; expenses: Expense[];
@@ -35,6 +36,10 @@ type Store = {
   importData: (text: string) => { ok: true } | { ok: false; error: string };
   resetAll: () => void;
   sampleAvailable: boolean;
+  subscription: SubscriptionInfo | null;
+  refreshSubscription: () => Promise<void>;
+  /** false cuando el ensayo terminó y no hay suscripción activa (solo lectura). */
+  canWrite: boolean;
 };
 
 const Ctx = createContext<Store | null>(null);
@@ -47,6 +52,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const dbRef = useRef(db);
   const saveGen = useRef(0);
   const skipPersist = useRef(true);
+  const [subscription, setSubscription] = useState<SubscriptionInfo | null>(null);
 
   const persist = useCallback(async (next: Database) => {
     const gen = ++saveGen.current;
@@ -77,6 +83,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         ? { version: 2 as const, settings: remote.settings, clients: remote.clients, invoices: remote.invoices, expenses: remote.expenses ?? [], cryptoOps: remote.cryptoOps ?? [] }
         : emptyDatabase();
       const isNew = Boolean(remote?.isNew);
+      setSubscription(remote?.subscription ?? null);
       const alreadyImported = typeof window !== "undefined" && window.localStorage.getItem(IMPORT_FLAG) === "1";
       if (isNew && !alreadyImported) {
         const local = loadDb();
@@ -96,6 +103,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     })();
     return () => { cancelled = true; };
   }, [isLoaded, isSignedIn]);
+
+  const refreshSubscription = useCallback(async () => {
+    const remote = await fetchMe();
+    if (remote?.subscription) setSubscription(remote.subscription);
+  }, []);
+  const canWrite = subscription?.access !== "expired";
 
   const updateSettings = useCallback((patch: Partial<Settings>) => {
     mutate((d) => ({ ...d, settings: { ...d.settings, ...patch } }));
@@ -276,7 +289,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     updateSettings, setWallets, completeOnboarding, upsertClient, deleteClient, upsertInvoice,
     emitInvoice, recordPayment, duplicateInvoice, deleteInvoice, loadSample, exportData, importData, resetAll,
     sampleAvailable: canLoadSample(db),
-  }), [ready, saving, db, updateSettings, setWallets, completeOnboarding, upsertClient, deleteClient, upsertInvoice, emitInvoice, recordPayment, duplicateInvoice, deleteInvoice, loadSample, exportData, importData, resetAll, upsertExpense, deleteExpense, upsertCryptoOp, deleteCryptoOp]);
+    subscription, refreshSubscription, canWrite,
+  }), [subscription, refreshSubscription, canWrite, ready, saving, db, updateSettings, setWallets, completeOnboarding, upsertClient, deleteClient, upsertInvoice, emitInvoice, recordPayment, duplicateInvoice, deleteInvoice, loadSample, exportData, importData, resetAll, upsertExpense, deleteExpense, upsertCryptoOp, deleteCryptoOp]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

@@ -13,6 +13,8 @@ model Settings {
   userId       String   @unique
   onboarded    Boolean  @default(false)
   locale       String   @default("es")
+  /// Pays de l'émetteur (ISO 3166-1 alpha-2). "ES" = facture autónomo espagnole inchangée.
+  countryCode  String   @default("ES")
   nombre       String   @default("")
   nif          String   @default("")
   direccion    String   @default("")
@@ -59,6 +61,8 @@ model Invoice {
   items       Json
   notes       String  @default("")
   irpfRate    Float   @default(0)
+  /// Taux de TVA (%) choisi, uniquement pour les émetteurs hors Espagne. Null = taux par défaut.
+  vatRate     Float?
   payment     Json?
   /// Justificatif de paiement crypto (métadonnées JSON ; les pièces jointes sont dans ProofFile)
   cryptoProof Json?
@@ -137,4 +141,23 @@ model CryptoOperation {
 
   @@id([userId, id])
   @@index([userId])
+}
+
+/// Abonnement SaaS — 1:1 avec le userId Clerk. Essai gratuit de 7 jours à la création.
+model UserSubscription {
+  id                   String    @id @default(cuid())
+  userId               String    @unique
+  trialStartedAt       DateTime  @default(now())
+  trialEndsAt          DateTime
+  /// "trialing" | "active" | "past_due" | "canceled" | "expired"
+  status               String    @default("trialing")
+  stripeCustomerId     String?
+  stripeSubscriptionId String?
+  currentPeriodEnd     DateTime?
+  cancelAtPeriodEnd    Boolean   @default(false)
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  @@index([stripeCustomerId])
+  @@index([stripeSubscriptionId])
 }

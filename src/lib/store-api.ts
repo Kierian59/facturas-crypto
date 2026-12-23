@@ -2,12 +2,23 @@
 
 import type { Database } from "./types";
 
+export type SubscriptionInfo = {
+  access: "owner" | "active" | "trialing" | "expired";
+  status: string;
+  daysLeft: number;
+  trialEndsAt: string | null;
+  currentPeriodEnd: string | null;
+  cancelAtPeriodEnd: boolean;
+  hasStripeCustomer: boolean;
+  stripeConfigured: boolean;
+};
+
 export const IMPORT_FLAG = "facturas-crypto-imported-v1";
 
-export async function fetchMe(): Promise<(Database & { isNew?: boolean }) | null> {
+export async function fetchMe(): Promise<(Database & { isNew?: boolean; subscription?: SubscriptionInfo }) | null> {
   const res = await fetch("/api/me", { cache: "no-store" });
   if (!res.ok) return null;
-  return (await res.json()) as Database & { isNew?: boolean };
+  return (await res.json()) as Database & { isNew?: boolean; subscription?: SubscriptionInfo };
 }
 
 export async function putMe(db: Database): Promise<boolean> {

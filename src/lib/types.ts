@@ -13,6 +13,8 @@ export type Wallet = {
 export type Settings = {
   onboarded: boolean;
   locale: Locale;
+  /** Pays de l'émetteur (ISO). "ES" par défaut : facture autónomo espagnole inchangée. */
+  countryCode: string;
   nombre: string;
   nif: string;
   direccion: string;
@@ -99,6 +101,8 @@ export type Invoice = {
   items: LineItem[];
   notes: string;
   irpfRate: number;
+  /** Taux de TVA (%) choisi — émetteurs hors Espagne uniquement. null/absent = taux par défaut. */
+  vatRate?: number | null;
   payment: CryptoPayment | null;
   cryptoProof?: CryptoProof | null;
   huella: string;
@@ -217,6 +221,7 @@ export function emptySettings(): Settings {
   return {
     onboarded: false,
     locale: "es",
+    countryCode: "ES",
     nombre: "",
     nif: "",
     direccion: "",

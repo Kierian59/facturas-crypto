@@ -7,14 +7,19 @@ import { useStore, useT } from "@/lib/store";
 import { UserButton } from "@clerk/nextjs";
 import { LanguageToggle } from "@/components/ui";
 import { activityForLocale, type Locale } from "@/lib/i18n";
+import { billingCopy } from "@/lib/billing-i18n";
+import { PaywallCard } from "@/components/BillingActions";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const { ready, settings, updateSettings } = useStore();
+  const { ready, settings, updateSettings, subscription } = useStore();
+  const b = billingCopy(settings.locale);
+  const expired = subscription?.access === "expired";
   const t = useT();
   const pathname = usePathname();
   const router = useRouter();
   const isPrint = pathname.includes("/imprimer");
   const isWelcome = pathname.startsWith("/bienvenue");
+  const isBilling = pathname.startsWith("/billing");
 
   useEffect(() => {
     if (!ready) return;
@@ -62,6 +67,29 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     return <>{children}</>;
   }
 
+  const banner =
+    subscription?.access === "trialing" && !isBilling ? (
+      <div className="no-print mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-sand/60 bg-[#fbf3e2] px-4 py-2 text-sm text-ink-soft">
+        <span>{b.trialBanner(subscription.daysLeft)}</span>
+        <Link href="/billing" className="font-medium text-terracotta underline underline-offset-2">
+          {b.subscribeShort}
+        </Link>
+      </div>
+    ) : null;
+
+  const content = expired && !isBilling ? (
+    <div className="py-6">
+      <PaywallCard />
+      <p className="mt-4 text-center text-sm">
+        <Link href="/billing" className="text-olive underline">
+          {b.nav}
+        </Link>
+      </p>
+    </div>
+  ) : (
+    children
+  );
+
   return (
     <div className="min-h-dvh md:grid md:grid-cols-[15.5rem_1fr]">
       <aside className="no-print hidden md:flex md:flex-col border-r border-line bg-paper-2/50 px-5 py-6">
@@ -98,6 +126,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <span className="text-[11px] uppercase tracking-wide text-muted">{t.lang}</span>
             <LanguageToggle locale={settings.locale} onChange={setLocale} />
           </div>
+          <Link
+            href="/billing"
+            className={"flex items-center justify-between gap-2 rounded-lg px-1 py-0.5 text-[11px] uppercase tracking-wide hover:text-terracotta " + (isBilling ? "text-terracotta" : "text-muted")}
+          >
+            <span>{b.nav}</span>
+            {subscription?.access === "trialing" ? <span className="tabular normal-case">{subscription.daysLeft} d</span> : null}
+          </Link>
           <div className="flex items-center justify-between gap-2">
             <span className="text-[11px] uppercase tracking-wide text-muted">Compte</span>
             <UserButton />
@@ -117,7 +152,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <UserButton />
           </span>
         </header>
-        <main className="mx-auto w-full max-w-5xl px-4 py-5 md:px-8 md:py-8">{children}</main>
+        <main className="mx-auto w-full max-w-5xl px-4 py-5 md:px-8 md:py-8">{banner}{content}</main>
       </div>
 
       <nav className="no-print md:hidden fixed bottom-0 inset-x-0 z-20 border-t border-line bg-card/95 backdrop-blur">

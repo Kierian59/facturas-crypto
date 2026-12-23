@@ -20,6 +20,10 @@ import {
 } from "./types";
 import { isLocale } from "./i18n";
 
+function normalizeCountry(v: unknown): string {
+  return typeof v === "string" && /^[A-Za-z]{2}$/.test(v.trim()) ? v.trim().toUpperCase() : "ES";
+}
+
 function asWallets(value: unknown): Wallet[] {
   if (!Array.isArray(value)) return emptySettings().wallets;
   return value as Wallet[];
@@ -43,6 +47,7 @@ function asProof(value: unknown): CryptoProof | null {
 function settingsFromRow(row: {
   onboarded: boolean;
   locale: string;
+  countryCode?: string | null;
   nombre: string;
   nif: string;
   direccion: string;
@@ -59,6 +64,7 @@ function settingsFromRow(row: {
   return {
     onboarded: row.onboarded,
     locale: isLocale(row.locale) ? row.locale : base.locale,
+    countryCode: normalizeCountry(row.countryCode),
     nombre: row.nombre,
     nif: row.nif,
     direccion: row.direccion,
@@ -113,6 +119,7 @@ function invoiceFromRow(row: {
   items: unknown;
   notes: string;
   irpfRate: number;
+  vatRate?: number | null;
   payment: unknown;
   cryptoProof: unknown;
   huella: string;
@@ -131,6 +138,7 @@ function invoiceFromRow(row: {
     items: asItems(row.items),
     notes: row.notes,
     irpfRate: row.irpfRate,
+    vatRate: typeof row.vatRate === "number" && Number.isFinite(row.vatRate) ? row.vatRate : null,
     payment: asPayment(row.payment),
     cryptoProof: asProof(row.cryptoProof),
     huella: row.huella,
@@ -218,6 +226,7 @@ export async function saveUserDatabase(userId: string, db: Database): Promise<Da
         userId,
         onboarded: settings.onboarded,
         locale: settings.locale,
+        countryCode: normalizeCountry(settings.countryCode),
         nombre: settings.nombre,
         nif: settings.nif,
         direccion: settings.direccion,
@@ -233,6 +242,7 @@ export async function saveUserDatabase(userId: string, db: Database): Promise<Da
       update: {
         onboarded: settings.onboarded,
         locale: settings.locale,
+        ...(typeof settings.countryCode === "string" && settings.countryCode ? { countryCode: normalizeCountry(settings.countryCode) } : {}),
         nombre: settings.nombre,
         nif: settings.nif,
         direccion: settings.direccion,
@@ -283,6 +293,7 @@ export async function saveUserDatabase(userId: string, db: Database): Promise<Da
           items: inv.items as unknown as Prisma.InputJsonValue,
           notes: inv.notes,
           irpfRate: inv.irpfRate,
+          vatRate: typeof inv.vatRate === "number" && Number.isFinite(inv.vatRate) ? Math.min(100, Math.max(0, inv.vatRate)) : null,
           payment: (inv.payment ?? undefined) as unknown as Prisma.InputJsonValue | undefined,
           cryptoProof: (inv.cryptoProof ?? undefined) as unknown as Prisma.InputJsonValue | undefined,
           huella: inv.huella,

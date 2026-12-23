@@ -2,6 +2,7 @@ import { auth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 import { generateObject, type ModelMessage } from "ai";
 import { prisma } from "@/lib/db";
+import { hasWriteAccess, PAYWALL_RESPONSE } from "@/lib/subscription";
 import { SYSTEM, clean, schema, type ExtractedExpense } from "@/lib/expense-extract";
 import { parseInvoiceText } from "@/lib/invoice-text-parse";
 
@@ -61,6 +62,9 @@ async function readInput(req: Request, userId: string): Promise<Input | NextResp
 export async function POST(req: Request) {
   const { userId } = await auth();
   if (!userId) return NextResponse.json({ error: "Non authentifié" }, { status: 401 });
+  if (!(await hasWriteAccess(userId))) {
+    return NextResponse.json(PAYWALL_RESPONSE, { status: 402 });
+  }
   const input = await readInput(req, userId);
   if (input instanceof NextResponse) return input;
   const { buf, mime } = input;

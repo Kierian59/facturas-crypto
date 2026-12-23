@@ -32,6 +32,7 @@ const TOC = [
   { id: "video", label: "Vídeo y enlaces oficiales" },
   { id: "facturar", label: "1. Facturar y cobrar en crypto" },
   { id: "trimestral", label: "2. Cada trimestre: 303 y 130" },
+  { id: "declarar", label: "Cómo declarar tus facturas (paso a paso)" },
   { id: "renta", label: "3. Cada año: la Renta (modelo 100)" },
   { id: "modelo721", label: "4. Modelo 721: crypto en el extranjero" },
   { id: "exchanges", label: "5. Lo que informan los exchanges" },
@@ -208,6 +209,170 @@ export default function AyudaPage() {
             Ver el Panel →
           </Link>
         </p>
+        <Source>
+          <Ext href={LINKS.modelo303Proc}>AEAT, modelo 303</Ext> · <Ext href={LINKS.modelo130}>AEAT, modelo 130</Ext>
+        </Source>
+      </Section>
+
+      <Section id="declarar" title="Cómo declarar tus facturas: guía paso a paso">
+        <p>
+          Esta sección explica, paso a paso, cómo pasar <strong>tus facturas emitidas</strong> y <strong>tus gastos</strong> a
+          las declaraciones trimestrales (modelo 303 y modelo 130) y qué enviar a tu fiscalista. Los números de casilla
+          son los habituales según las instrucciones del modelo 303; confírmalos siempre con tu fiscalista, porque pueden
+          cambiar o depender de tu caso.
+        </p>
+
+        <h3 className="pt-1 font-display text-lg text-ink">Paso 1 · Prepara los datos del trimestre en la app</h3>
+        <Steps
+          items={[
+            <>
+              En el <Link href="/" className="text-terracotta underline underline-offset-2">Panel</Link>, mira{" "}
+              <strong>«Declarado por cobro»</strong>: lo que cuenta son las facturas <strong>cobradas</strong>, por su fecha de
+              cobro y su equivalente en euros (no la fecha de emisión).
+            </>,
+            <>
+              En <Link href="/gastos" className="text-terracotta underline underline-offset-2">Gastos</Link>, elige el año y el
+              trimestre y revisa que cada gasto tenga su factura completa, su base, su IVA y su % de afectación.
+            </>,
+            <>
+              En el Panel, la <strong>«Estimación modelo 303 / 130»</strong> te da los importes orientativos del trimestre
+              que vas a declarar.
+            </>,
+          ]}
+        />
+
+        <h3 className="pt-2 font-display text-lg text-ink">Paso 2 · Modelo 303 (IVA)</h3>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[32rem] text-left text-sm">
+            <thead className="text-xs uppercase tracking-wide text-muted">
+              <tr>
+                <th className="py-1.5 pr-3 font-medium">Operación</th>
+                <th className="py-1.5 font-medium">Dónde va en el 303 (habitual)</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-line align-top">
+              <tr>
+                <td className="py-2 pr-3">
+                  <strong>Facturas a empresas fuera de la UE</strong> (EE. UU., Reino Unido, Dubái…), sin IVA: operación no
+                  sujeta por reglas de localización (art. 69.Uno.1º LIVA).
+                </td>
+                <td className="py-2">
+                  Casilla <strong>120</strong> «Operaciones no sujetas por reglas de localización (excepto las incluidas en la
+                  casilla 123)». Es informativa: no suma IVA a pagar.
+                </td>
+              </tr>
+              <tr>
+                <td className="py-2 pr-3">
+                  <strong>Facturas a empresas de otro país de la UE</strong> (B2B), sin IVA: inversión del sujeto pasivo en
+                  destino.
+                </td>
+                <td className="py-2">
+                  Casilla <strong>59</strong> «Entregas intracomunitarias de bienes y servicios». Normalmente también en el
+                  modelo 349, y necesitas estar inscrito en el ROI (NIF-IVA).
+                </td>
+              </tr>
+              <tr>
+                <td className="py-2 pr-3">
+                  <strong>Facturas con IVA español</strong> (por ejemplo, a clientes en España con 21 %).
+                </td>
+                <td className="py-2">
+                  IVA devengado: base y cuota en las casillas del tipo correspondiente (<strong>07 a 09</strong> para el 21 %).
+                </td>
+              </tr>
+              <tr>
+                <td className="py-2 pr-3">
+                  <strong>Gastos con proveedores españoles</strong> con IVA en la factura.
+                </td>
+                <td className="py-2">
+                  IVA soportado deducible: casillas <strong>28 y 29</strong> (operaciones interiores corrientes).
+                </td>
+              </tr>
+              <tr>
+                <td className="py-2 pr-3">
+                  <strong>Gastos a proveedores de otro país de la UE</strong> sin IVA (inversión del sujeto pasivo).
+                </td>
+                <td className="py-2">
+                  Devengado en las casillas <strong>10 y 11</strong> (adquisiciones intracomunitarias de bienes y servicios) y
+                  deducible en las casillas <strong>36 y 37</strong>. Suele requerir el modelo 349.
+                </td>
+              </tr>
+              <tr>
+                <td className="py-2 pr-3">
+                  <strong>Gastos a proveedores de fuera de la UE</strong> sin IVA (inversión del sujeto pasivo).
+                </td>
+                <td className="py-2">
+                  Devengado en las casillas <strong>12 y 13</strong> («Otros supuestos de inversión del sujeto pasivo») y
+                  deducible en las casillas <strong>28 y 29</strong>.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <ul className="list-disc space-y-1.5 pl-5">
+          <li>
+            <strong>Resultado:</strong> IVA devengado menos IVA soportado deducible. Si sale negativo, normalmente se compensa
+            en trimestres siguientes o se pide la devolución en el 4.º trimestre.
+          </li>
+          <li>
+            Aunque tus ventas no lleven IVA, puedes deducir el IVA soportado de gastos de tu actividad: por eso el 303
+            puede salirte a devolver.
+          </li>
+          <li>
+            La app marca el origen del proveedor en cada gasto (España, UE o fuera de la UE) y calcula el IVA
+            autoliquidado de los gastos con inversión del sujeto pasivo.
+          </li>
+        </ul>
+
+        <h3 className="pt-2 font-display text-lg text-ink">Paso 3 · Modelo 130 (pago fraccionado del IRPF)</h3>
+        <Steps
+          items={[
+            <>
+              <strong>Casilla 01 · Ingresos:</strong> suma de lo cobrado por tu actividad desde el <strong>1 de enero</strong>{" "}
+              hasta el final del trimestre, en euros (la crypto por su valor en euros el día del cobro).
+            </>,
+            <>
+              <strong>Casilla 02 · Gastos deducibles:</strong> tus gastos deducibles acumulados desde el 1 de enero
+              (base × % de afectación).
+            </>,
+            <>
+              <strong>Casilla 03 · Rendimiento neto:</strong> casilla 01 menos casilla 02.
+            </>,
+            <>
+              <strong>Casilla 04 · 20 %:</strong> el 20 % del rendimiento neto (si es positivo).
+            </>,
+            <>
+              <strong>Después:</strong> se restan los pagos fraccionados de trimestres anteriores del mismo año (casilla 05) y
+              las retenciones soportadas (casilla 06). El resultado del trimestre va en la casilla 07.
+            </>,
+          ]}
+        />
+        <p className="text-xs text-muted">
+          La estimación del Panel usa este mismo cálculo acumulado. No incluye la deducción por rendimientos ni el 5 % de
+          gastos de difícil justificación.
+        </p>
+
+        <h3 className="pt-2 font-display text-lg text-ink">Paso 4 · Envía el pack trimestral a tu fiscalista</h3>
+        <ul className="list-disc space-y-1.5 pl-5">
+          <li>
+            <strong>PDF de las facturas cobradas</strong> del trimestre: en{" "}
+            <Link href="/facturas" className="text-terracotta underline underline-offset-2">Facturas</Link>, filtra
+            «Cobradas» y pulsa <strong>«Descargar PDF»</strong> en cada una.
+          </li>
+          <li>
+            <strong>CSV de gastos</strong> del trimestre: en{" "}
+            <Link href="/gastos" className="text-terracotta underline underline-offset-2">Gastos</Link>, elige el trimestre y
+            pulsa <strong>«Exportar CSV (gestor)»</strong> (archivo <code>gastos-AAAA-Tn.csv</code>).
+          </li>
+          <li>
+            <strong>Justificantes de pago crypto</strong> de esas facturas (TX hash, wallets, cotización), si los guardaste.
+          </li>
+          <li>
+            <strong>Una vez al año, para la Renta:</strong> el CSV de trading y airdrops desde{" "}
+            <Link href="/cripto" className="text-terracotta underline underline-offset-2">Cripto</Link> («Exportar CSV»,
+            archivo <code>cripto-renta-AAAA.csv</code>).
+          </li>
+          <li>Una copia de seguridad JSON desde Ajustes, por si acaso.</li>
+        </ul>
         <Source>
           <Ext href={LINKS.modelo303Proc}>AEAT, modelo 303</Ext> · <Ext href={LINKS.modelo130}>AEAT, modelo 130</Ext>
         </Source>

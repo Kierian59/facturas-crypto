@@ -1,6 +1,8 @@
 "use client";
 
 import { useRef, useState } from "react";
+import Link from "next/link";
+import { billingCopy } from "@/lib/billing-i18n";
 import { AssetInput, Button, Disclaimer, Field, Input, LanguageToggle, PageTitle, Select, Textarea } from "@/components/ui";
 import { useStore, useT } from "@/lib/store";
 import { cleanAsset, networksFor, type Wallet } from "@/lib/types";
@@ -36,6 +38,12 @@ export default function ParametresPage() {
         <Field label={t.settings.language} hint={t.settings.languageHint}>
           <LanguageToggle locale={settings.locale} onChange={setLocale} />
         </Field>
+        <div className="paper-card flex items-center justify-between gap-3 rounded-2xl px-4 py-3 text-sm">
+          <span className="font-medium">{billingCopy(settings.locale).nav}</span>
+          <Link href="/billing" className="text-olive underline">
+            {billingCopy(settings.locale).title} →
+          </Link>
+        </div>
         <Field label={t.settings.name} required>
           <Input value={settings.nombre} onChange={(e) => updateSettings({ nombre: e.target.value })} />
         </Field>

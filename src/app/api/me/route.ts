@@ -2,6 +2,7 @@ import { auth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 import { getUserDatabase, isDatabasePayload, saveUserDatabase } from "@/lib/user-data";
 import { emptyDatabase, type Database } from "@/lib/types";
+import { getSubscriptionInfo, hasWriteAccess, PAYWALL_RESPONSE } from "@/lib/subscription";
 
 export const runtime = "nodejs";
 
@@ -14,7 +15,8 @@ export async function GET() {
   try {
     const data = await getUserDatabase(userId);
     const { isNew, ...db } = data;
-    return NextResponse.json({ ...db, isNew });
+    const subscription = await getSubscriptionInfo(userId);
+    return NextResponse.json({ ...db, isNew, subscription });
   } catch (err) {
     console.error("GET /api/me", err);
     return NextResponse.json({ error: "Erreur base de données" }, { status: 500 });
@@ -25,6 +27,9 @@ export async function PUT(req: Request) {
   const { userId } = await auth();
   if (!userId) {
     return NextResponse.json({ error: "Non authentifié" }, { status: 401 });
+  }
+  if (!(await hasWriteAccess(userId))) {
+    return NextResponse.json(PAYWALL_RESPONSE, { status: 402 });
   }
 
   let body: unknown;
@@ -61,6 +66,9 @@ export async function POST(req: Request) {
   const { userId } = await auth();
   if (!userId) {
     return NextResponse.json({ error: "Non authentifié" }, { status: 401 });
+  }
+  if (!(await hasWriteAccess(userId))) {
+    return NextResponse.json(PAYWALL_RESPONSE, { status: 402 });
   }
 
   let body: unknown;
@@ -104,6 +112,9 @@ export async function DELETE() {
   const { userId } = await auth();
   if (!userId) {
     return NextResponse.json({ error: "Non authentifié" }, { status: 401 });
+  }
+  if (!(await hasWriteAccess(userId))) {
+    return NextResponse.json(PAYWALL_RESPONSE, { status: 402 });
   }
 
   try {

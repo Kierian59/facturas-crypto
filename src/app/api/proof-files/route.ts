@@ -1,6 +1,7 @@
 import { auth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
+import { hasWriteAccess, PAYWALL_RESPONSE } from "@/lib/subscription";
 import { maxProofBytes } from "@/lib/proof";
 
 export const runtime = "nodejs";
@@ -26,6 +27,9 @@ function magicOk(mime: string, buf: Buffer): boolean {
 export async function POST(req: Request) {
   const { userId } = await auth();
   if (!userId) return NextResponse.json({ error: "Non authentifié" }, { status: 401 });
+  if (!(await hasWriteAccess(userId))) {
+    return NextResponse.json(PAYWALL_RESPONSE, { status: 402 });
+  }
 
   let body: Record<string, unknown>;
   try {
