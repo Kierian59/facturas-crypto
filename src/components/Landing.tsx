@@ -11,7 +11,7 @@ type Status = "req" | "cond";
 
 type Copy = {
   brandSub: string;
-  nav: { features: string; how: string; pricing: string; faq: string; signIn: string; start: string };
+  nav: { features: string; how: string; pricing: string; faq: string; signIn: string; start: string; startShort: string };
   quizBadge: string;
   titleA: string;
   titleB: string;
@@ -83,7 +83,7 @@ type Copy = {
 const COPY: Record<Lang, Copy> = {
   es: {
     brandSub: "Autónomos España",
-    nav: { features: "Funciones", how: "Cómo funciona", pricing: "Precio", faq: "Preguntas", signIn: "Iniciar sesión", start: "Empezar gratis" },
+    nav: { features: "Funciones", how: "Cómo funciona", pricing: "Precio", faq: "Preguntas", signIn: "Iniciar sesión", start: "Empezar gratis", startShort: "Empezar" },
     quizBadge: "Nuevo · Quiz IA de Hacienda en 1 minuto",
     titleA: "Factura, controla tus gastos y sabe qué modelos",
     titleB: "presentar a Hacienda.",
@@ -192,7 +192,7 @@ const COPY: Record<Lang, Copy> = {
   },
   en: {
     brandSub: "Self-employed in Spain",
-    nav: { features: "Features", how: "How it works", pricing: "Pricing", faq: "FAQ", signIn: "Sign in", start: "Start free" },
+    nav: { features: "Features", how: "How it works", pricing: "Pricing", faq: "FAQ", signIn: "Sign in", start: "Start free", startShort: "Start" },
     quizBadge: "New · 1-minute AI tax quiz",
     titleA: "Invoice, track your expenses and know which tax forms",
     titleB: "to file with Hacienda.",
@@ -301,7 +301,7 @@ const COPY: Record<Lang, Copy> = {
   },
   fr: {
     brandSub: "Autónomos Espagne",
-    nav: { features: "Fonctions", how: "Comment ça marche", pricing: "Tarif", faq: "Questions", signIn: "Se connecter", start: "Commencer gratuitement" },
+    nav: { features: "Fonctions", how: "Comment ça marche", pricing: "Tarif", faq: "Questions", signIn: "Se connecter", start: "Commencer gratuitement", startShort: "Commencer" },
     quizBadge: "Nouveau · Quiz IA fiscal en 1 minute",
     titleA: "Facture, suis tes dépenses et sache quels modèles",
     titleB: "déclarer à Hacienda.",
@@ -578,7 +578,7 @@ function HeroMock({ m }: { m: Copy["mock"] }) {
             <div className="flex justify-between"><span>{m.vat}</span><span className="tabular">252,00 €</span></div>
             <div className="flex justify-between border-t border-line pt-1 text-[12px] font-semibold text-ink"><span>{m.total}</span><span className="tabular">1.452,00 €</span></div>
           </div>
-          <div className="mt-3 flex items-end justify-between gap-2">
+          <div className="mt-3 flex items-center justify-between gap-2 pb-9 sm:pb-12">
             <p className="text-[9.5px] text-muted">
               {m.payMethod}: <span className="text-ink-soft">{m.payMethodValue}</span>
             </p>
@@ -591,7 +591,7 @@ function HeroMock({ m }: { m: Copy["mock"] }) {
         </div>
 
         {/* Quarterly summary strip */}
-        <div className="paper-card relative z-30 -mt-5 ml-auto w-[92%] rounded-2xl p-3.5 sm:-mt-7 sm:w-[80%] sm:p-4">
+        <div className="paper-card relative z-30 -mt-9 ml-auto w-[92%] rounded-2xl p-3.5 sm:-mt-12 sm:w-[80%] sm:p-4">
           <div className="flex items-baseline justify-between gap-2">
             <p className="text-[13px] font-semibold">{m.summary}</p>
             <p className="text-[10.5px] text-muted">{m.quarter}</p>
@@ -735,8 +735,9 @@ export function Landing() {
             <Link href="/sign-in" className="hidden rounded-full px-3 py-2 text-sm font-medium text-ink-soft transition-colors hover:bg-card hover:text-ink sm:inline-flex">
               {c.nav.signIn}
             </Link>
-            <Link href="/sign-up" className="hidden rounded-full bg-ink px-4 py-2 text-sm font-medium text-[#fbf6ee] shadow-sm transition-colors hover:bg-olive sm:inline-flex">
-              {c.nav.start}
+            <Link href="/sign-up" className="rounded-full bg-ink px-3.5 py-2 text-[13px] font-medium text-[#fbf6ee] shadow-sm transition-colors hover:bg-olive sm:px-4 sm:text-sm">
+              <span className="sm:hidden">{c.nav.startShort}</span>
+              <span className="hidden sm:inline">{c.nav.start}</span>
             </Link>
           </div>
         </div>
