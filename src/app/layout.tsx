@@ -17,9 +17,9 @@ const fraunces = Fraunces({
 });
 
 export const metadata: Metadata = {
-  title: "Facturas Crypto",
+  title: "Facturas Crypto · Facturación y asistente fiscal para autónomos en España",
   description:
-    "Facturación EUR + crypto para autónomo: marcas fuera de la UE, modelo 303 / 130. Compte Google.",
+    "Facturas en EUR, gastos deducibles y quiz IA que te dice qué modelos de Hacienda presentar (303, 130, 349, 100…). Para autónomos en España, cobres por transferencia, Stripe, PayPal, Wise o cripto.",
 };
 
 export const viewport: Viewport = {
