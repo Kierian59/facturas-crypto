@@ -1,22 +1,30 @@
 @import "tailwindcss";
 
+/* Identidad Wise / TaxDown: blanco puro, verde bosque #163300, verde lima #9FE870, DM Sans. */
 @theme {
-  --font-sans: var(--font-outfit), "Segoe UI", sans-serif;
-  --font-display: var(--font-fraunces), Georgia, serif;
-  --color-paper: #f3eee4;
-  --color-paper-2: #ebe4d6;
-  --color-ink: #1a1712;
-  --color-ink-soft: #4a4338;
-  --color-muted: #7a7164;
-  --color-line: #d9cbb6;
-  --color-card: #fffdf8;
-  --color-terracotta: #9c4a2b;
-  --color-terracotta-deep: #7a341c;
-  --color-olive: #2f4a3c;
-  --color-olive-mist: #dce8df;
-  --color-sand: #c9a36a;
-  --color-danger: #8f2d2a;
-  --color-warn: #9a5b12;
+  --font-sans: var(--font-dm-sans), "DM Sans", "Segoe UI", sans-serif;
+  --font-display: var(--font-dm-sans), "DM Sans", "Segoe UI", sans-serif;
+  --color-paper: #ffffff;
+  --color-paper-2: #f2f5f7;
+  --color-ink: #163300;
+  --color-ink-soft: #4a5546;
+  --color-muted: #5b6b52;
+  --color-line: #e2e8e4;
+  --color-line-strong: #d8e0dc;
+  --color-card: #ffffff;
+  --color-surface: #f7f9fa;
+  /* Antiguos nombres de tokens conservados para compatibilidad con el resto de la app. */
+  --color-terracotta: #163300;
+  --color-terracotta-deep: #0e2400;
+  --color-olive: #163300;
+  --color-olive-mist: #e9f9dc;
+  --color-sand: #9fe870;
+  --color-lime: #9fe870;
+  --color-lime-hover: #8cd95c;
+  --color-lime-mist: #e9f9dc;
+  --color-forest: #163300;
+  --color-danger: #b3261e;
+  --color-warn: #8a5a12;
 }
 
 html {
@@ -26,27 +34,46 @@ html {
 
 body {
   min-height: 100dvh;
-  background:
-    radial-gradient(1200px 500px at 10% -10%, rgba(156, 74, 43, 0.08), transparent 50%),
-    radial-gradient(900px 400px at 100% 0%, rgba(47, 74, 60, 0.08), transparent 45%),
-    var(--color-paper);
+  background: var(--color-paper);
+  color: var(--color-ink);
   font-family: var(--font-sans);
+  font-feature-settings: "tnum" 0;
 }
 
 ::selection {
-  background: #e7c9b6;
-  color: var(--color-ink);
+  background: #9fe870;
+  color: #163300;
 }
 
 .font-display {
   font-family: var(--font-display);
-  font-optical-sizing: auto;
+  font-weight: 800;
+  letter-spacing: -0.025em;
 }
 
 .paper-card {
   background: var(--color-card);
   border: 1px solid var(--color-line);
-  box-shadow: 0 1px 0 rgba(26, 23, 18, 0.03), 0 10px 30px -18px rgba(26, 23, 18, 0.35);
+  box-shadow: 0 1px 2px rgba(22, 51, 0, 0.03), 0 12px 32px -22px rgba(22, 51, 0, 0.25);
+}
+
+/* Botón principal estilo Wise: píldora lima con texto verde bosque. */
+.btn-lime {
+  background: #9fe870;
+  color: #163300;
+}
+.btn-lime:hover {
+  background: #8cd95c;
+}
+
+/* Surlignage lima des titres : line-height généreux + clone pour que deux lignes ne se touchent jamais. */
+.hl-lime {
+  background: #9fe870;
+  color: #163300;
+  padding: 0 0.16em;
+  border-radius: 0.18em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
 .stamp {
@@ -55,12 +82,11 @@ body {
   border-radius: 999px;
   display: grid;
   place-items: center;
-  background: var(--color-terracotta);
-  color: #fbf6ee;
+  background: #9fe870;
+  color: #163300;
   font-family: var(--font-display);
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  box-shadow: inset 0 0 0 2px rgba(255, 253, 248, 0.25);
+  font-weight: 800;
+  letter-spacing: -0.02em;
 }
 
 input,
@@ -73,7 +99,7 @@ input:focus,
 select:focus,
 textarea:focus,
 button:focus-visible {
-  outline: 2px solid var(--color-olive);
+  outline: 2px solid #163300;
   outline-offset: 2px;
 }
 

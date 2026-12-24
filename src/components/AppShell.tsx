@@ -91,7 +91,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const banner =
     subscription?.access === "trialing" && !isBilling ? (
-      <div className="no-print mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-sand/60 bg-[#fbf3e2] px-4 py-2 text-sm text-ink-soft">
+      <div className="no-print mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#D8E0DC] bg-[#E9F9DC] px-4 py-2 text-sm text-ink-soft">
         <span>{b.trialBanner(subscription.daysLeft)}</span>
         <Link href="/billing" className="font-medium text-terracotta underline underline-offset-2">
           {b.subscribeShort}

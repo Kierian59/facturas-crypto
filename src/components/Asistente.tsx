@@ -156,19 +156,19 @@ export function Asistente() {
         role={multi ? "checkbox" : "radio"}
         aria-checked={selected}
         onClick={onClick}
-        className={`flex w-full items-center gap-3 rounded-xl border px-4 py-3 text-left text-sm transition ${
-          selected ? "border-olive bg-olive-mist text-ink" : "border-line bg-card text-ink-soft hover:border-olive/50"
+        className={`flex w-full items-center gap-3 rounded-2xl border-2 px-4 py-3 text-left text-sm transition ${
+          selected ? "border-forest bg-[#F4FCEB] text-ink" : "border-line-strong bg-card text-ink-soft hover:border-forest/50"
         }`}
       >
-        <span className={`grid h-[18px] w-[18px] shrink-0 place-items-center border text-[11px] ${multi ? "rounded-md" : "rounded-full"} ${selected ? "border-olive bg-olive text-white" : "border-line"}`}>
+        <span className={`grid h-[18px] w-[18px] shrink-0 place-items-center border-2 text-[11px] ${multi ? "rounded-md" : "rounded-full"} ${selected ? "border-forest bg-forest text-lime" : "border-line-strong"}`}>
           {selected ? "✓" : ""}
         </span>
         <span className="min-w-0 flex-1">
-          <span className="font-medium">{label}</span>
+          <span className="font-bold">{label}</span>
           {hint ? <span className="ml-1.5 text-xs text-muted">{hint}</span> : null}
         </span>
         {recommended ? (
-          <span title={c.suggested} className="shrink-0 rounded-full bg-[#fbf3e2] px-2 py-0.5 text-[10px] font-medium text-terracotta">
+          <span title={c.suggested} className="shrink-0 rounded-full bg-[#E9F9DC] px-2 py-0.5 text-[10px] font-medium text-terracotta">
             {c.suggestedBadge}
           </span>
         ) : null}
@@ -261,9 +261,9 @@ export function Asistente() {
     return (
       <div className="flex min-h-[calc(100dvh-5rem)] flex-col items-center justify-center px-4 py-8">
         <div className="mx-auto w-full max-w-[460px]">
-          <section className="paper-card rounded-2xl p-5 sm:p-6">
+          <section className="rounded-[1.75rem] border border-line bg-card p-5 shadow-[0_2px_6px_rgba(22,51,0,0.05),0_30px_60px_-28px_rgba(22,51,0,0.25)] sm:p-6">
             <div className="flex items-center justify-between gap-3 text-xs text-muted">
-              <span className="tabular font-medium">{c.stepOf(idx + 1, total)}</span>
+              <span className="tabular font-bold text-ink-soft">{c.stepOf(idx + 1, total)}</span>
               {welcome ? (
                 <button type="button" onClick={skipWelcome} className="text-xs text-muted underline underline-offset-2 hover:text-ink">
                   {c.welcomeSkipShort}
@@ -272,11 +272,11 @@ export function Asistente() {
                 <span className="text-[11px] uppercase tracking-[0.14em] text-muted/80">{c.quizTitle}</span>
               )}
             </div>
-            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-paper-2">
-              <div className="h-full rounded-full bg-olive transition-all" style={{ width: ((idx + (answered ? 1 : 0)) / total) * 100 + "%" }} />
+            <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-[#E8EFEA]">
+              <div className="h-full rounded-full bg-lime transition-all" style={{ width: ((idx + (answered ? 1 : 0)) / total) * 100 + "%" }} />
             </div>
 
-            <h1 className="mt-5 font-display text-lg leading-snug sm:text-xl">{q.title}</h1>
+            <h1 className="mt-5 text-xl font-extrabold leading-tight tracking-[-0.02em] text-ink sm:text-[1.4rem]">{q.title}</h1>
             {q.help ? <p className="mt-1.5 text-xs leading-relaxed text-muted">{q.help}</p> : null}
             {id === "clients" ? <p className="mt-1 text-xs text-muted">{c.multiHint}</p> : null}
 
@@ -288,7 +288,7 @@ export function Asistente() {
                 type="button"
                 onClick={() => setStep(Math.max(0, idx - 1))}
                 disabled={idx === 0}
-                className="rounded-lg px-3 py-2 text-sm text-ink-soft hover:bg-paper-2 disabled:opacity-30"
+                className="rounded-full px-3 py-2 text-sm font-semibold text-ink-soft hover:bg-paper-2 disabled:opacity-30"
               >
                 ← {c.back}
               </button>
@@ -296,7 +296,7 @@ export function Asistente() {
                 type="button"
                 disabled={!answered}
                 onClick={() => (last ? setDone(true) : setStep(idx + 1))}
-                className="rounded-xl bg-terracotta px-4 py-2 text-sm font-medium text-[#fbf6ee] hover:bg-terracotta-deep disabled:opacity-40"
+                className="rounded-full bg-lime px-5 py-2 text-sm font-bold text-forest transition-colors hover:bg-lime-hover disabled:opacity-40"
               >
                 {last ? c.seeResults : c.next} →
               </button>
@@ -328,7 +328,7 @@ export function Asistente() {
       <article className="rounded-2xl border border-line bg-card p-4">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <h3 className="font-display text-lg leading-tight">{c.names[m.id]}</h3>
-          <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium uppercase tracking-wide ${ok ? "bg-olive-mist text-olive" : "bg-[#fbf3e2] text-terracotta"}`}>
+          <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium uppercase tracking-wide ${ok ? "bg-olive-mist text-olive" : "bg-[#E9F9DC] text-terracotta"}`}>
             {ok ? c.obligatorio : c.revisar}
           </span>
         </div>
@@ -454,7 +454,7 @@ export function Asistente() {
         ) : null}
 
         {chatState === "unavailable" ? (
-          <p className="mt-3 rounded-xl border border-sand/60 bg-[#fbf3e2] px-3 py-2 text-sm text-ink-soft">{c.chatUnavailable}</p>
+          <p className="mt-3 rounded-xl border border-[#D8E0DC] bg-[#E9F9DC] px-3 py-2 text-sm text-ink-soft">{c.chatUnavailable}</p>
         ) : null}
         {chatState === "error" ? (
           <p className="mt-3 rounded-xl border border-line bg-paper-2/50 px-3 py-2 text-sm text-ink-soft">{c.chatError}</p>
@@ -539,7 +539,7 @@ export function Asistente() {
           <Link
             href="/"
             onClick={() => markQuizOnboardingDone(userId)}
-            className="inline-flex shrink-0 items-center justify-center rounded-xl bg-terracotta px-4 py-2.5 text-sm font-medium text-[#fbf6ee] hover:bg-terracotta-deep"
+            className="inline-flex shrink-0 items-center justify-center rounded-full bg-lime px-5 py-2.5 text-sm font-bold text-forest transition-colors hover:bg-lime-hover"
           >
             {c.welcomeGoPanel} →
           </Link>

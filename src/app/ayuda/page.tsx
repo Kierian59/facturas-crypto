@@ -96,7 +96,7 @@ export default function AyudaPage() {
         </span>
       </Link>
 
-      <div className="rounded-2xl border border-sand/60 bg-[#fbf3e2] px-4 py-3 text-sm leading-relaxed text-ink-soft">
+      <div className="rounded-2xl border border-[#D8E0DC] bg-[#E9F9DC] px-4 py-3 text-sm leading-relaxed text-ink-soft">
         <strong className="text-ink">Aviso:</strong> esta guía es información general, no es asesoramiento fiscal.
         Cada caso es distinto: revisa tu situación con tu fiscalista antes de presentar cualquier declaración.
         Información revisada en diciembre de 2026 con las páginas oficiales de la AEAT y el BOE.

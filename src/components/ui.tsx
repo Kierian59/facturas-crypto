@@ -14,7 +14,7 @@ export function Button({
   variant?: "primary" | "secondary" | "ghost" | "danger";
 }) {
   const styles = {
-    primary: "bg-terracotta text-[#fbf6ee] hover:bg-terracotta-deep",
+    primary: "bg-lime text-forest hover:bg-lime-hover font-bold",
     secondary: "bg-olive text-[#f6f3ec] hover:bg-olive/90",
     ghost: "bg-transparent text-ink-soft hover:bg-paper-2 border border-line",
     danger: "bg-danger text-white hover:bg-danger/90",
@@ -91,7 +91,7 @@ export function StatusBadge({ status }: { status: InvoiceStatus | "en_retard" })
   const map: Record<string, { label: string; cls: string }> = {
     brouillon: { label: t.status.brouillon, cls: "bg-paper-2 text-ink-soft" },
     emise: { label: t.status.emise, cls: "bg-olive-mist text-olive" },
-    cobrada: { label: t.status.cobrada, cls: "bg-[#e7f0d8] text-[#3d5a2c]" },
+    cobrada: { label: t.status.cobrada, cls: "bg-[#E9F9DC] text-[#163300]" },
     en_retard: { label: t.status.en_retard, cls: "bg-[#f4d9d4] text-danger" },
   };
   const s = map[status] ?? map.brouillon;

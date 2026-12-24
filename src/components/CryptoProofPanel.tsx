@@ -27,7 +27,7 @@ export function ProofBadge({ invoice, showNone = false }: { invoice: Invoice; sh
   const state = proofState(invoice.cryptoProof);
   if (state === "none" && !showNone) return null;
   const map = {
-    complete: { label: t.proof.badgeComplete, cls: "bg-[#e7f0d8] text-[#3d5a2c]" },
+    complete: { label: t.proof.badgeComplete, cls: "bg-[#E9F9DC] text-[#163300]" },
     incomplete: { label: t.proof.badgeIncomplete, cls: "bg-[#f8ead0] text-[#8a5a12]" },
     none: { label: t.proof.badgeNone, cls: "bg-paper-2 text-muted" },
   }[state];

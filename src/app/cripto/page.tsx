@@ -47,8 +47,8 @@ function formFrom(o: CryptoOperation): FormState {
 const TYPE_CLS: Record<CryptoOpType, string> = {
   airdrop: "bg-olive-mist text-olive",
   compra: "bg-paper-2 text-ink-soft",
-  venta: "bg-[#f4e6d4] text-terracotta",
-  swap: "bg-[#e7f0d8] text-[#3d5a2c]",
+  venta: "bg-[#F2F5F7] text-[#163300]",
+  swap: "bg-[#E9F9DC] text-[#163300]",
 };
 
 export default function CriptoPage() {

@@ -410,6 +410,101 @@ const COPY: Record<Lang, Copy> = {
   },
 };
 
+
+/* ---------- textes propres au visuel Wise (3 langues) ---------- */
+
+type HeroCopy = {
+  badgeNew: string;
+  badge: string;
+  titleLead: string;
+  titleMark: string;
+  titleEnd: string;
+  step: string;
+  question: string;
+  euro: string;
+  dollar: string;
+  crypto: string;
+  next: string;
+  resKicker: string;
+  resTitle: string;
+  subs: [string, string, string];
+  chipTitle: string;
+  chipSub: string;
+  trust: { b: string; s: string }[];
+};
+
+const HERO: Record<Lang, HeroCopy> = {
+  es: {
+    badgeNew: "Nuevo",
+    badge: "Quiz IA de modelos de Hacienda en 1 minuto",
+    titleLead: "Factura, controla tus gastos y ",
+    titleMark: "sabe qué modelos",
+    titleEnd: " presentar a Hacienda.",
+    step: "Paso 1 de 6",
+    question: "¿En qué divisa cobras tus facturas?",
+    euro: "Euro (EUR)",
+    dollar: "Dólar (USD) u otra divisa",
+    crypto: "Cripto",
+    next: "Siguiente",
+    resKicker: "Resultado del quiz IA",
+    resTitle: "Tus modelos este trimestre",
+    subs: ["IVA trimestral", "IRPF trimestral", "Operaciones con la UE"],
+    chipTitle: "Factura 2026-042 · 1.452,00 €",
+    chipSub: "Estudio Norte S.L. · Cobrada",
+    trust: [
+      { b: "8,99 €/mes", s: "frente a 80–150 € de gestoría" },
+      { b: "1 minuto", s: "para saber tus modelos" },
+      { b: "100 % en EUR", s: "facturas listas para la AEAT" },
+    ],
+  },
+  en: {
+    badgeNew: "New",
+    badge: "1-minute AI quiz for your Hacienda tax forms",
+    titleLead: "Invoice, track your expenses and ",
+    titleMark: "know which forms",
+    titleEnd: " to file with Hacienda.",
+    step: "Step 1 of 6",
+    question: "Which currency do you get paid in?",
+    euro: "Euro (EUR)",
+    dollar: "Dollar (USD) or another currency",
+    crypto: "Crypto",
+    next: "Next",
+    resKicker: "AI quiz result",
+    resTitle: "Your forms this quarter",
+    subs: ["Quarterly VAT", "Quarterly income tax (IRPF)", "EU transactions"],
+    chipTitle: "Invoice 2026-042 · €1,452.00",
+    chipSub: "Estudio Norte S.L. · Paid",
+    trust: [
+      { b: "€8.99/month", s: "vs €80–150 for an accountant" },
+      { b: "1 minute", s: "to know your tax forms" },
+      { b: "100% in EUR", s: "invoices ready for the AEAT" },
+    ],
+  },
+  fr: {
+    badgeNew: "Nouveau",
+    badge: "Quiz IA des modèles Hacienda en 1 minute",
+    titleLead: "Facture, suis tes dépenses et ",
+    titleMark: "sache quels modèles",
+    titleEnd: " déclarer à Hacienda.",
+    step: "Étape 1 sur 6",
+    question: "Dans quelle devise encaisses-tu tes factures ?",
+    euro: "Euro (EUR)",
+    dollar: "Dollar (USD) ou autre devise",
+    crypto: "Crypto",
+    next: "Suivant",
+    resKicker: "Résultat du quiz IA",
+    resTitle: "Tes modèles ce trimestre",
+    subs: ["TVA trimestrielle", "IRPF trimestriel", "Opérations avec l'UE"],
+    chipTitle: "Facture 2026-042 · 1 452,00 €",
+    chipSub: "Estudio Norte S.L. · Payée",
+    trust: [
+      { b: "8,99 €/mois", s: "contre 80–150 € de gestoría" },
+      { b: "1 minute", s: "pour connaître tes modèles" },
+      { b: "100 % en EUR", s: "factures prêtes pour l'AEAT" },
+    ],
+  },
+};
+
 /* ---------- small UI pieces ---------- */
 
 function Icon({ children, className = "" }: { children: ReactNode; className?: string }) {
@@ -452,6 +547,14 @@ const FEATURE_ICONS: ReactNode[] = [
   </>,
 ];
 
+function Arrow({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden>
+      <path d="M5 12h14M13 6l6 6-6 6" />
+    </svg>
+  );
+}
+
 function Check({ className = "" }: { className?: string }) {
   return (
     <Icon className={className}>
@@ -471,23 +574,22 @@ function Cross({ className = "" }: { className?: string }) {
 function Sparkle({ className = "" }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden>
-      <path d="M12 2.5l2.1 5.6 5.6 2.1-5.6 2.1L12 17.9l-2.1-5.6L4.3 10.2l5.6-2.1L12 2.5z" />
-      <path d="M19 15.5l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9.9-2.3z" opacity=".7" />
+      <path d="M12 2l1.9 6.1L20 10l-6.1 1.9L12 18l-1.9-6.1L4 10l6.1-1.9z" />
     </svg>
   );
 }
 
 function LangSwitch({ lang, onChange }: { lang: Lang; onChange: (l: Lang) => void }) {
   return (
-    <div className="inline-flex rounded-full border border-line bg-card/70 p-0.5" role="group" aria-label="ES / EN / FR">
+    <div className="inline-flex rounded-full bg-paper-2 p-[3px]" role="group" aria-label="ES / EN / FR">
       {LANGS.map((l) => (
         <button
           key={l}
           type="button"
           onClick={() => onChange(l)}
           aria-pressed={lang === l}
-          className={`rounded-full px-2 py-1 text-[11px] font-semibold uppercase tracking-wide transition-colors sm:px-2.5 ${
-            lang === l ? "bg-ink text-[#fbf6ee]" : "text-ink-soft hover:bg-paper-2"
+          className={`rounded-full px-2 py-1 text-[11px] font-bold uppercase transition-colors sm:px-2.5 sm:text-[12.5px] ${
+            lang === l ? "bg-forest text-white" : "text-muted hover:text-forest"
           }`}
         >
           {l}
@@ -499,124 +601,100 @@ function LangSwitch({ lang, onChange }: { lang: Lang; onChange: (l: Lang) => voi
 
 function Brand({ sub }: { sub: string }) {
   return (
-    <Link href="/" className="flex min-w-0 items-center gap-2.5">
-      <span className="stamp shrink-0 text-base">F</span>
-      <span className="flex min-w-0 flex-col leading-none">
-        <span className="whitespace-nowrap font-display text-[1.05rem] tracking-tight max-[389px]:hidden sm:text-[1.15rem]">Facturas Crypto</span>
-        <span className="mt-1 hidden truncate text-[11px] text-muted min-[400px]:block">{sub}</span>
-      </span>
+    <Link href="/" className="flex min-w-0 items-center gap-2.5" aria-label={`Facturas Crypto · ${sub}`}>
+      <span className="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-full bg-lime text-[17px] font-extrabold text-forest">F</span>
+      <span className="whitespace-nowrap text-[1.1rem] font-extrabold tracking-[-0.03em] text-forest max-[389px]:hidden sm:text-[1.2rem]">Facturas Crypto</span>
     </Link>
   );
 }
 
-/* ---------- hero mockup ---------- */
+/* ---------- hero mockup (quiz IA + résultat + facture EUR) ---------- */
 
-function HeroMock({ m }: { m: Copy["mock"] }) {
+function HeroMock({ m, h }: { m: Copy["mock"]; h: HeroCopy }) {
+  const opts = [
+    { e: "€", label: h.euro, sel: true },
+    { e: "$", label: h.dollar, sel: false },
+    { e: "₿", label: h.crypto, sel: false },
+  ];
   return (
-    <div className="relative mx-auto w-full max-w-[520px] lg:max-w-none" aria-hidden>
-      <div className="absolute inset-x-3 bottom-2 top-6 rounded-[2rem] border border-line/70 bg-gradient-to-br from-olive-mist/70 via-card/60 to-[#f1dccb]/70 sm:inset-x-8" />
-      <div
-        className="absolute inset-x-3 bottom-2 top-6 rounded-[2rem] opacity-40 sm:inset-x-8"
-        style={{ backgroundImage: "radial-gradient(rgba(26,23,18,0.16) 1px, transparent 1px)", backgroundSize: "16px 16px" }}
-      />
+    <div className="relative mx-auto w-full max-w-[560px] pb-16 sm:pb-20 lg:max-w-none lg:pb-[70px]" aria-hidden>
+      {/* forme vert clair inclinée */}
+      <div className="absolute bottom-0 right-0 top-0 w-[92%] rotate-3 rounded-[32px] bg-lime-mist sm:rounded-[48px] lg:-right-8 lg:-top-2 lg:h-[640px] lg:w-[600px]" />
 
-      <div className="relative px-1 pb-6 pt-2 sm:px-4 sm:pb-10">
-        {/* Quiz result card */}
-        <div className="paper-card relative z-20 ml-auto w-[88%] rounded-2xl p-4 sm:w-[78%] sm:p-5">
-          <div className="flex items-center gap-2.5">
-            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-olive text-[#f6f3ec]">
-              <Sparkle className="h-4 w-4" />
+      {/* carte Quiz IA */}
+      <div className="relative z-10 mx-auto mt-4 w-[94%] rounded-[24px] border border-[#E6EBEE] bg-white p-5 shadow-[0_2px_6px_rgba(22,51,0,0.06),0_30px_60px_-24px_rgba(22,51,0,0.28)] sm:ml-[4%] sm:mr-0 sm:w-[400px] sm:max-w-[78%] sm:rounded-[28px] sm:p-6 lg:max-w-none">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 text-base font-extrabold text-forest">
+            <span className="grid h-8 w-8 place-items-center rounded-full bg-forest text-lime">
+              <Sparkle className="h-[17px] w-[17px]" />
             </span>
-            <div className="min-w-0">
-              <p className="truncate text-sm font-semibold">{m.quizTitle}</p>
-              <p className="truncate text-[11px] text-muted">{m.quizSub}</p>
-            </div>
-            <span className="ml-auto hidden rounded-full bg-olive-mist px-2 py-0.5 text-[10px] font-medium text-olive sm:inline">IA</span>
+            Quiz IA
           </div>
-          <ul className="mt-3.5 space-y-1.5">
-            {m.modelos.map((mo) => (
-              <li key={mo.name} className="flex items-center justify-between gap-2 rounded-xl border border-line/70 bg-paper/60 px-3 py-2">
-                <span className="flex items-center gap-2 text-[13px] font-medium">
-                  <span className={`h-1.5 w-1.5 rounded-full ${mo.kind === "req" ? "bg-terracotta" : "bg-sand"}`} />
-                  {mo.name}
-                </span>
-                <span
-                  className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[10.5px] font-medium ${
-                    mo.kind === "req" ? "bg-terracotta/10 text-terracotta-deep" : "bg-sand/20 text-warn"
-                  }`}
-                >
-                  {mo.status}
-                </span>
-              </li>
-            ))}
-          </ul>
+          <span className="text-[13px] font-bold text-muted">{h.step}</span>
         </div>
+        <div className="mt-4 h-2 overflow-hidden rounded-full bg-paper-2">
+          <div className="h-full w-[16.6%] rounded-full bg-lime" />
+        </div>
+        <p className="mb-3.5 mt-5 text-[1.3rem] font-extrabold leading-[1.15] tracking-[-0.025em] text-forest sm:text-[22px]">{h.question}</p>
+        <div className="space-y-[9px]">
+          {opts.map((o) => (
+            <div
+              key={o.label}
+              className={`flex items-center gap-3 rounded-2xl border-2 px-3.5 py-3 text-[15px] font-bold text-forest sm:text-[15.5px] ${
+                o.sel ? "border-forest bg-[#F4FCEB]" : "border-[#E6EBEE] bg-white"
+              }`}
+            >
+              <span className="w-[26px] text-center text-[19px]">{o.e}</span>
+              <span className="min-w-0 truncate">{o.label}</span>
+              <span
+                className={`ml-auto grid h-[22px] w-[22px] shrink-0 place-items-center rounded-full border-2 ${
+                  o.sel ? "border-forest bg-forest text-lime" : "border-[#D3DBD6]"
+                }`}
+              >
+                {o.sel ? (
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3.2} strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M5 12.5l4.5 4.5L19 7.5" />
+                  </svg>
+                ) : null}
+              </span>
+            </div>
+          ))}
+        </div>
+        <div className="mt-2 flex justify-end">
+          <span className="inline-flex items-center gap-2 rounded-full bg-lime px-[22px] py-[11px] text-[15px] font-extrabold text-forest">
+            {h.next} <Arrow className="h-[15px] w-[15px]" />
+          </span>
+        </div>
+      </div>
 
-        {/* Invoice card */}
-        <div className="paper-card relative z-10 -mt-6 w-[86%] -rotate-[1.2deg] rounded-2xl p-4 text-[11px] leading-snug sm:-mt-8 sm:w-[70%] sm:p-5">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <p className="font-display text-lg leading-none tracking-tight">{m.invoice}</p>
-              <p className="mt-1 text-[10px] text-muted">{m.issuer}</p>
-            </div>
-            <div className="text-right text-[10px] text-muted tabular">
-              <p className="font-medium text-ink">{m.invoiceNo}</p>
-              <p>15/10/2026</p>
-            </div>
-          </div>
-          <div className="mt-3 rounded-lg bg-paper/70 px-2.5 py-2">
-            <p className="text-[9.5px] text-muted">{m.client}</p>
-            <p className="font-medium">{m.clientName}</p>
-            <p className="text-[10px] text-ink-soft">{m.clientPlace}</p>
-          </div>
-          <div className="mt-3 flex justify-between gap-3 border-b border-line pb-1.5">
-            <span className="min-w-0 truncate">{m.conceptText}</span>
-            <span className="tabular">1.200,00 €</span>
-          </div>
-          <div className="mt-1.5 space-y-0.5 text-ink-soft">
-            <div className="flex justify-between"><span>{m.base}</span><span className="tabular">1.200,00 €</span></div>
-            <div className="flex justify-between"><span>{m.vat}</span><span className="tabular">252,00 €</span></div>
-            <div className="flex justify-between border-t border-line pt-1 text-[12px] font-semibold text-ink"><span>{m.total}</span><span className="tabular">1.452,00 €</span></div>
-          </div>
-          <div className="mt-3 flex items-center justify-between gap-2 pb-9 sm:pb-12">
-            <p className="text-[9.5px] text-muted">
-              {m.payMethod}: <span className="text-ink-soft">{m.payMethodValue}</span>
-            </p>
-            <div className="grid h-8 w-8 shrink-0 grid-cols-4 gap-[1.5px] rounded-sm border border-line bg-white p-1">
-              {Array.from({ length: 16 }).map((_, i) => (
-                <span key={i} className={[0, 1, 3, 4, 6, 9, 10, 12, 15, 7].includes(i) ? "bg-ink" : "bg-white"} />
-              ))}
-            </div>
-          </div>
+      {/* carte résultat vert forêt */}
+      <div className="relative z-20 -mt-6 ml-auto mr-1 w-[80%] max-w-[300px] rounded-[26px] bg-forest p-5 pb-[18px] text-white shadow-[0_30px_60px_-20px_rgba(22,51,0,0.45)] sm:-mt-[120px] sm:mr-0 lg:-mr-2">
+        <div className="flex items-center gap-2 text-[13px] font-bold text-lime">
+          <Sparkle className="h-3.5 w-3.5" /> {h.resKicker}
         </div>
+        <p className="mt-1.5 text-[19px] font-extrabold tracking-[-0.02em]">{h.resTitle}</p>
+        <div className="mt-2">
+          {m.modelos.map((mo, i) => (
+            <div key={mo.name} className="flex items-center justify-between gap-2 border-b border-white/10 py-2.5 text-[14.5px] font-bold last:border-b-0 last:pb-0.5">
+              <span>
+                {mo.name}
+                <small className="mt-px block text-[12px] font-medium text-[#B9C9AE]">{h.subs[i]}</small>
+              </span>
+              <span className={`whitespace-nowrap rounded-full px-[9px] py-1 text-[11.5px] font-extrabold ${mo.kind === "req" ? "bg-lime text-forest" : "bg-white/[0.14] text-white"}`}>
+                {mo.status}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
 
-        {/* Quarterly summary strip */}
-        <div className="paper-card relative z-30 -mt-9 ml-auto w-[92%] rounded-2xl p-3.5 sm:-mt-12 sm:w-[80%] sm:p-4">
-          <div className="flex items-baseline justify-between gap-2">
-            <p className="text-[13px] font-semibold">{m.summary}</p>
-            <p className="text-[10.5px] text-muted">{m.quarter}</p>
-          </div>
-          <div className="mt-2.5 space-y-2">
-            <div>
-              <div className="flex justify-between text-[11px]">
-                <span className="text-ink-soft">{m.income}</span>
-                <span className="font-medium tabular">{m.incomeVal}</span>
-              </div>
-              <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-paper-2">
-                <div className="h-full w-[88%] rounded-full bg-olive" />
-              </div>
-            </div>
-            <div>
-              <div className="flex justify-between text-[11px]">
-                <span className="text-ink-soft">{m.expenses}</span>
-                <span className="font-medium tabular">{m.expensesVal}</span>
-              </div>
-              <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-paper-2">
-                <div className="h-full w-[26%] rounded-full bg-terracotta" />
-              </div>
-            </div>
-          </div>
-        </div>
+      {/* puce facture EUR */}
+      <div className="absolute bottom-2 left-0 z-30 flex items-center gap-3 rounded-[20px] border border-[#E6EBEE] bg-white px-3.5 py-3 shadow-[0_16px_36px_-16px_rgba(22,51,0,0.3)] sm:bottom-4 sm:px-4 lg:-left-1 lg:bottom-9">
+        <span className="grid h-[38px] w-[38px] shrink-0 place-items-center rounded-xl bg-lime-mist text-[13px] font-extrabold text-forest">EUR</span>
+        <span className="min-w-0">
+          <b className="tabular block whitespace-nowrap text-sm font-extrabold text-forest">{h.chipTitle}</b>
+          <span className="block whitespace-nowrap text-[12.5px] font-medium text-muted">{h.chipSub}</span>
+        </span>
       </div>
     </div>
   );
@@ -626,17 +704,17 @@ function StepVisual({ i, c }: { i: number; c: Copy }) {
   const m = c.mock;
   if (i === 0) {
     return (
-      <div className="rounded-xl border border-line/80 bg-paper/60 p-3">
+      <div className="rounded-2xl border border-line bg-white p-3">
         <div className="flex items-center justify-between text-[10.5px] text-muted">
-          <span className="flex items-center gap-1 text-olive"><Sparkle className="h-3 w-3" /> Quiz IA</span>
-          <span className="tabular">5 / 7</span>
+          <span className="flex items-center gap-1 font-bold text-forest"><Sparkle className="h-3 w-3" /> Quiz IA</span>
+          <span className="tabular font-bold">5 / 7</span>
         </div>
-        <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-paper-2"><div className="h-full w-[71%] rounded-full bg-olive" /></div>
+        <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[#E8EFEA]"><div className="h-full w-[71%] rounded-full bg-lime" /></div>
         <div className="mt-2.5 space-y-1">
           {m.modelos.map((mo) => (
-            <div key={mo.name} className="flex items-center justify-between gap-2 rounded-lg border border-line/70 bg-card px-2 py-1 text-[11px]">
-              <span className="font-medium">{mo.name}</span>
-              <span className={mo.kind === "req" ? "text-terracotta-deep" : "text-warn"}>{mo.status}</span>
+            <div key={mo.name} className="flex items-center justify-between gap-2 rounded-lg border border-line bg-surface px-2 py-1 text-[11px]">
+              <span className="font-bold text-forest">{mo.name}</span>
+              <span className={`font-bold ${mo.kind === "req" ? "text-forest" : "text-muted"}`}>{mo.status}</span>
             </div>
           ))}
         </div>
@@ -645,42 +723,42 @@ function StepVisual({ i, c }: { i: number; c: Copy }) {
   }
   if (i === 1) {
     return (
-      <div className="rounded-xl border border-dashed border-terracotta/40 bg-paper/60 p-3">
+      <div className="rounded-2xl border border-dashed border-forest/30 bg-white p-3">
         <div className="flex items-center gap-2.5">
-          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-terracotta/10 text-terracotta">
+          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-lime-mist text-forest">
             <Icon className="h-4 w-4">{FEATURE_ICONS[3]}</Icon>
           </span>
           <div className="min-w-0 flex-1 text-[11px]">
-            <p className="truncate font-medium">factura-proveedor.pdf</p>
-            <div className="mt-1 h-1 overflow-hidden rounded-full bg-paper-2"><div className="h-full w-full rounded-full bg-terracotta/70" /></div>
+            <p className="truncate font-bold text-forest">factura-proveedor.pdf</p>
+            <div className="mt-1 h-1 overflow-hidden rounded-full bg-[#E8EFEA]"><div className="h-full w-full rounded-full bg-lime" /></div>
           </div>
-          <Check className="h-4 w-4 shrink-0 text-olive" />
+          <Check className="h-4 w-4 shrink-0 text-forest" />
         </div>
-        <div className="mt-2.5 rounded-lg bg-card px-2.5 py-2 text-[11px]">
+        <div className="mt-2.5 rounded-lg bg-surface px-2.5 py-2 text-[11px]">
           <div className="flex justify-between gap-2"><span className="truncate text-ink-soft">{m.invoiceNo}</span><span className="text-muted">{m.payMethodValue}</span></div>
-          <div className="mt-1 flex justify-between font-medium"><span>{m.total}</span><span className="tabular">1.452,00 €</span></div>
+          <div className="mt-1 flex justify-between font-bold text-forest"><span>{m.total}</span><span className="tabular">1.452,00 €</span></div>
         </div>
       </div>
     );
   }
   return (
-    <div className="rounded-xl border border-line/80 bg-paper/60 p-3 text-[11px]">
+    <div className="rounded-2xl border border-line bg-white p-3 text-[11px]">
       <div className="flex items-baseline justify-between">
-        <span className="font-medium">{m.summary}</span>
+        <span className="font-bold text-forest">{m.summary}</span>
         <span className="text-[10px] text-muted">{m.quarter}</span>
       </div>
       <div className="mt-2 space-y-1.5">
         <div className="flex items-center gap-2">
           <span className="w-14 shrink-0 text-ink-soft">{m.income}</span>
-          <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-paper-2"><span className="block h-full w-[88%] rounded-full bg-olive" /></span>
+          <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#E8EFEA]"><span className="block h-full w-[88%] rounded-full bg-forest" /></span>
         </div>
         <div className="flex items-center gap-2">
           <span className="w-14 shrink-0 text-ink-soft">{m.expenses}</span>
-          <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-paper-2"><span className="block h-full w-[26%] rounded-full bg-terracotta" /></span>
+          <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#E8EFEA]"><span className="block h-full w-[26%] rounded-full bg-lime" /></span>
         </div>
       </div>
-      <div className="mt-2.5 flex items-center justify-between rounded-lg bg-olive px-2.5 py-1.5 text-[#f6f3ec]">
-        <span className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5" />{m.modelos[0].name} · {m.modelos[1].name}</span>
+      <div className="mt-2.5 flex items-center justify-between rounded-lg bg-forest px-2.5 py-1.5 font-bold text-white">
+        <span className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-lime" />{m.modelos[0].name} · {m.modelos[1].name}</span>
       </div>
     </div>
   );
@@ -706,36 +784,26 @@ export function Landing() {
     } catch {}
   }
   const c = COPY[lang];
+  const h = HERO[lang];
 
   return (
-    <div className="relative min-h-dvh overflow-x-clip">
-      {/* worked background */}
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[1100px] overflow-hidden">
-        <div className="absolute -left-40 -top-40 h-[520px] w-[520px] rounded-full bg-terracotta/[0.10] blur-3xl" />
-        <div className="absolute -right-32 top-10 h-[560px] w-[560px] rounded-full bg-olive/[0.12] blur-3xl" />
-        <div className="absolute left-1/3 top-[520px] h-[380px] w-[520px] rounded-full bg-sand/[0.14] blur-3xl" />
-        <div
-          className="absolute inset-0 opacity-50 [mask-image:linear-gradient(to_bottom,black,transparent)]"
-          style={{ backgroundImage: "radial-gradient(rgba(26,23,18,0.10) 1px, transparent 1px)", backgroundSize: "24px 24px" }}
-        />
-      </div>
-
+    <div className="relative min-h-dvh overflow-x-clip bg-white text-forest">
       {/* header */}
-      <header className="sticky top-0 z-40 border-b border-line/60 bg-paper/75 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-3 sm:gap-3 md:px-8">
+      <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-md">
+        <div className="mx-auto flex h-[68px] max-w-[1200px] items-center gap-2 px-4 sm:gap-3 md:h-[76px] md:px-8">
           <Brand sub={c.brandSub} />
-          <nav className="ml-auto hidden items-center gap-6 text-sm text-ink-soft lg:flex">
-            <a href="#como-funciona" className="transition-colors hover:text-ink">{c.nav.how}</a>
-            <a href="#funciones" className="transition-colors hover:text-ink">{c.nav.features}</a>
-            <a href="#precio" className="transition-colors hover:text-ink">{c.nav.pricing}</a>
-            <a href="#faq" className="transition-colors hover:text-ink">{c.nav.faq}</a>
+          <nav className="ml-auto hidden items-center gap-[30px] text-[15px] font-semibold text-forest lg:flex">
+            <a href="#como-funciona" className="transition-opacity hover:opacity-70">{c.nav.how}</a>
+            <a href="#funciones" className="transition-opacity hover:opacity-70">{c.nav.features}</a>
+            <a href="#precio" className="transition-opacity hover:opacity-70">{c.nav.pricing}</a>
+            <a href="#faq" className="transition-opacity hover:opacity-70">{c.nav.faq}</a>
           </nav>
-          <div className="ml-auto flex items-center gap-2 lg:ml-6">
+          <div className="ml-auto flex items-center gap-2 lg:ml-8 lg:gap-3">
             <LangSwitch lang={lang} onChange={change} />
-            <Link href="/sign-in" className="hidden rounded-full px-3 py-2 text-sm font-medium text-ink-soft transition-colors hover:bg-card hover:text-ink sm:inline-flex">
+            <Link href="/sign-in" className="hidden rounded-full px-2 py-2.5 text-[15px] font-bold text-forest transition-opacity hover:opacity-70 sm:inline-flex">
               {c.nav.signIn}
             </Link>
-            <Link href="/sign-up" className="rounded-full bg-ink px-3.5 py-2 text-[13px] font-medium text-[#fbf6ee] shadow-sm transition-colors hover:bg-olive sm:px-4 sm:text-sm">
+            <Link href="/sign-up" className="rounded-full bg-lime px-3.5 py-2.5 text-[13px] font-bold text-forest transition-colors hover:bg-lime-hover sm:px-5 sm:text-[15px]">
               <span className="sm:hidden">{c.nav.startShort}</span>
               <span className="hidden sm:inline">{c.nav.start}</span>
             </Link>
@@ -745,64 +813,72 @@ export function Landing() {
 
       <main>
         {/* hero */}
-        <section className="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-16 pt-10 md:px-8 md:pt-16 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10 lg:pb-24 lg:pt-20">
+        <section className="mx-auto grid max-w-[1200px] items-start gap-12 px-4 pb-16 pt-8 md:px-8 md:pt-12 lg:grid-cols-[560px_1fr] lg:gap-10 lg:pb-20 lg:pt-[60px]">
           <div className="min-w-0">
             <Link
               href="/sign-up"
-              className="inline-flex max-w-full items-center gap-2 rounded-full border border-olive/25 bg-card/80 py-1 pl-1 pr-3.5 text-xs font-medium text-olive shadow-sm backdrop-blur transition-colors hover:border-olive/50 sm:text-[13px]"
+              className="inline-flex max-w-full items-center gap-2 rounded-full bg-lime-mist py-[7px] pl-2 pr-3.5 text-[13px] font-bold text-forest transition-colors hover:bg-[#DFF6C9] sm:text-[13.5px]"
             >
-              <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-olive text-[#f6f3ec]">
-                <Sparkle className="h-3.5 w-3.5" />
-              </span>
-              <span className="truncate">{c.quizBadge}</span>
+              <b className="rounded-full bg-forest px-[9px] py-0.5 text-[12px] font-bold text-lime">{h.badgeNew}</b>
+              <span className="truncate">{h.badge}</span>
             </Link>
-            <h1 className="mt-6 font-display text-[2.35rem] leading-[1.04] tracking-[-0.02em] sm:text-5xl lg:text-[3.6rem]">
-              {c.titleA} <span className="text-olive">{c.titleB}</span>
+            <h1 className="mt-[22px] text-[2.35rem] font-extrabold leading-[1.3] tracking-[-0.035em] text-forest sm:text-5xl sm:leading-[1.28] lg:text-[54px]">
+              {h.titleLead}
+              <mark className="hl-lime">{h.titleMark}</mark>
+              {h.titleEnd}
             </h1>
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-ink-soft md:text-lg">{c.subtitle}</p>
+            <p className="mt-[22px] max-w-xl text-base font-medium leading-[1.55] text-[#3F5236] md:text-lg">{c.subtitle}</p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
               <Link
                 href="/sign-up"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-terracotta px-6 py-3.5 text-[15px] font-medium text-[#fbf6ee] shadow-[0_10px_24px_-10px_rgba(156,74,43,0.7)] transition-colors hover:bg-terracotta-deep"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-lime px-[26px] py-[15px] text-base font-bold text-forest transition-colors hover:bg-lime-hover"
               >
-                <Sparkle className="h-4 w-4" />
                 {c.ctaQuiz}
+                <Arrow className="h-[15px] w-[15px]" />
               </Link>
               <Link
                 href="/sign-in"
-                className="inline-flex items-center justify-center rounded-full border border-line bg-card/70 px-6 py-3.5 text-[15px] font-medium text-ink transition-colors hover:bg-card"
+                className="inline-flex items-center justify-center rounded-full border-2 border-forest bg-white px-6 py-[13px] text-base font-bold text-forest transition-colors hover:bg-lime-mist"
               >
                 {c.signIn}
               </Link>
             </div>
-            <p className="mt-4 text-[13px] text-muted">{c.trialNote}</p>
-            <div className="mt-6 flex flex-wrap items-center gap-2 text-xs text-ink-soft">
-              <span className="mr-1 text-muted">{c.payWith}</span>
+            <p className="mt-3.5 text-[13.5px] font-medium text-muted">{c.trialNote}</p>
+            <div className="mt-[34px] flex flex-wrap items-center gap-2 text-[13.5px] font-semibold text-muted">
+              <span>{c.payWith}</span>
               {c.payments.map((p) => (
-                <span key={p} className="rounded-full border border-line bg-card/70 px-2.5 py-1">{p}</span>
+                <span key={p} className="rounded-full bg-paper-2 px-[13px] py-1.5 font-bold text-forest">{p}</span>
               ))}
-              <span className="rounded-full border border-dashed border-line px-2.5 py-1 text-muted">+ {c.cryptoTag}</span>
+              <span className="rounded-full border-[1.5px] border-dashed border-[#B9C4B2] bg-white px-[13px] py-[5px] font-bold text-muted">+ {c.cryptoTag}</span>
+            </div>
+            <div className="mt-[34px] grid grid-cols-3 gap-2 sm:gap-3">
+              {h.trust.map((t) => (
+                <div key={t.b} className="rounded-[18px] bg-paper-2 px-3 py-3 sm:px-4">
+                  <b className="tabular block text-base font-extrabold tracking-[-0.02em] text-forest sm:text-xl">{t.b}</b>
+                  <span className="mt-0.5 block text-[11.5px] font-medium leading-snug text-muted sm:text-[12.5px]">{t.s}</span>
+                </div>
+              ))}
             </div>
           </div>
-          <HeroMock m={c.mock} />
+          <HeroMock m={c.mock} h={h} />
         </section>
 
         {/* audience band */}
-        <section className="border-y border-line/70 bg-card/55 backdrop-blur-sm">
-          <div className="mx-auto grid max-w-6xl gap-6 px-4 py-8 md:grid-cols-[auto_1fr] md:items-center md:gap-10 md:px-8">
-            <p className="font-display text-xl leading-tight md:max-w-[12rem]">{c.audienceTitle}</p>
+        <section className="mx-auto max-w-[1200px] px-4 md:px-8">
+          <div className="grid gap-6 rounded-[28px] bg-paper-2 px-5 py-7 md:grid-cols-[auto_1fr] md:items-center md:gap-10 md:px-8">
+            <p className="text-xl font-extrabold leading-tight tracking-[-0.02em] text-forest md:max-w-[12rem]">{c.audienceTitle}</p>
             <div className="space-y-3">
               <div className="flex flex-wrap gap-2">
                 {c.sectors.map((s) => (
-                  <span key={s} className="rounded-full bg-olive-mist/80 px-3.5 py-1.5 text-sm font-medium text-olive">{s}</span>
+                  <span key={s} className="rounded-full bg-lime-mist px-3.5 py-1.5 text-sm font-bold text-forest">{s}</span>
                 ))}
               </div>
               <div className="flex flex-wrap items-center gap-2 text-sm">
-                <span className="mr-1 text-xs text-muted">{c.paymentsLabel}</span>
+                <span className="mr-1 text-xs font-semibold text-muted">{c.paymentsLabel}</span>
                 {["Transferencia SEPA", "Stripe", "PayPal", "Wise", c.cardLabel].map((p) => (
-                  <span key={p} className="rounded-full border border-line bg-card px-3 py-1 text-[13px] text-ink-soft">{p}</span>
+                  <span key={p} className="rounded-full bg-white px-3 py-1 text-[13px] font-bold text-forest">{p}</span>
                 ))}
-                <span className="rounded-full border border-dashed border-line px-3 py-1 text-[13px] text-muted">
+                <span className="rounded-full border-[1.5px] border-dashed border-[#B9C4B2] px-3 py-[3px] text-[13px] font-bold text-muted">
                   {c.cryptoLabel} · {c.optional.toLowerCase()}
                 </span>
               </div>
@@ -811,21 +887,21 @@ export function Landing() {
         </section>
 
         {/* how it works */}
-        <section id="como-funciona" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-20 md:px-8 md:py-24">
+        <section id="como-funciona" className="mx-auto max-w-[1200px] scroll-mt-20 px-4 py-20 md:px-8 md:py-24">
           <div className="max-w-2xl">
-            <h2 className="font-display text-3xl leading-tight tracking-[-0.015em] md:text-[2.6rem]">{c.howTitle}</h2>
-            <p className="mt-3 text-base text-ink-soft">{c.howSub}</p>
+            <h2 className="text-3xl font-extrabold leading-[1.1] tracking-[-0.03em] text-forest md:text-[2.6rem]">{c.howTitle}</h2>
+            <p className="mt-3 text-base font-medium text-ink-soft">{c.howSub}</p>
           </div>
           <ol className="mt-10 grid gap-5 md:grid-cols-3">
             {c.steps.map((s, i) => (
-              <li key={s.title} className="paper-card relative flex flex-col rounded-3xl p-6">
+              <li key={s.title} className="relative flex flex-col rounded-[28px] bg-paper-2 p-6">
                 <div className="flex items-center gap-3">
-                  <span className="grid h-11 w-11 place-items-center rounded-2xl bg-ink font-display text-lg text-[#fbf6ee] tabular">
+                  <span className="tabular grid h-11 w-11 place-items-center rounded-full bg-lime text-base font-extrabold text-forest">
                     {String(i + 1).padStart(2, "0")}
                   </span>
-                  <span aria-hidden className="h-px flex-1 bg-line/70" />
+                  <span aria-hidden className="h-px flex-1 bg-line-strong" />
                 </div>
-                <h3 className="mt-5 font-display text-[1.35rem] leading-snug">{s.title}</h3>
+                <h3 className="mt-5 text-[1.35rem] font-extrabold leading-snug tracking-[-0.02em] text-forest">{s.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-ink-soft">{s.body}</p>
                 <div className="mt-5 md:mt-auto md:pt-5">
                   <StepVisual i={i} c={c} />
@@ -836,35 +912,34 @@ export function Landing() {
         </section>
 
         {/* comparison */}
-        <section className="mx-auto max-w-6xl px-4 pb-20 md:px-8 md:pb-24">
+        <section className="mx-auto max-w-[1200px] px-4 pb-20 md:px-8 md:pb-24">
           <div className="mx-auto max-w-2xl text-center">
-            <h2 className="font-display text-3xl leading-tight tracking-[-0.015em] md:text-[2.6rem]">{c.compareTitle}</h2>
-            <p className="mt-3 text-base text-ink-soft">{c.compareSub}</p>
+            <h2 className="text-3xl font-extrabold leading-[1.1] tracking-[-0.03em] text-forest md:text-[2.6rem]">{c.compareTitle}</h2>
+            <p className="mt-3 text-base font-medium text-ink-soft">{c.compareSub}</p>
           </div>
           <div className="mt-10 grid gap-5 md:grid-cols-2">
-            <div className="rounded-3xl border border-line bg-paper-2/50 p-6 md:p-8">
-              <p className="text-sm font-medium text-ink-soft">{c.gestoria.name}</p>
-              <p className="mt-2 font-display text-4xl tracking-tight text-ink-soft tabular">{c.gestoria.price}</p>
+            <div className="rounded-[28px] bg-paper-2 p-6 md:p-8">
+              <p className="text-sm font-bold text-ink-soft">{c.gestoria.name}</p>
+              <p className="tabular mt-2 text-4xl font-extrabold tracking-[-0.03em] text-ink-soft">{c.gestoria.price}</p>
               <ul className="mt-6 space-y-3 text-sm text-ink-soft">
                 {c.gestoria.items.map((x) => (
                   <li key={x} className="flex gap-3">
-                    <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-ink/[0.07] text-muted"><Cross className="h-3 w-3" /></span>
+                    <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-forest/[0.08] text-muted"><Cross className="h-3 w-3" /></span>
                     <span>{x}</span>
                   </li>
                 ))}
               </ul>
             </div>
-            <div className="relative overflow-hidden rounded-3xl bg-olive p-6 text-[#f6f3ec] shadow-[0_24px_50px_-28px_rgba(47,74,60,0.8)] md:p-8">
-              <div aria-hidden className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-sand/20 blur-2xl" />
+            <div className="relative overflow-hidden rounded-[28px] bg-forest p-6 text-white md:p-8">
               <div className="relative flex flex-wrap items-center justify-between gap-3">
-                <p className="text-sm font-medium text-[#dfe8e1]">{c.ours.name}</p>
-                <span className="rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-medium text-[#f1e3c8]">{c.trial}</span>
+                <p className="text-sm font-bold text-lime">{c.ours.name}</p>
+                <span className="rounded-full bg-lime px-2.5 py-1 text-[11px] font-extrabold text-forest">{c.trial}</span>
               </div>
-              <p className="relative mt-2 font-display text-4xl tracking-tight tabular">{c.ours.price}</p>
+              <p className="tabular relative mt-2 text-4xl font-extrabold tracking-[-0.03em]">{c.ours.price}</p>
               <ul className="relative mt-6 space-y-3 text-sm">
                 {c.ours.items.map((x) => (
                   <li key={x} className="flex gap-3">
-                    <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-sand/25 text-[#f1e3c8]"><Check className="h-3 w-3" /></span>
+                    <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-lime text-forest"><Check className="h-3 w-3" /></span>
                     <span>{x}</span>
                   </li>
                 ))}
@@ -875,62 +950,64 @@ export function Landing() {
         </section>
 
         {/* features */}
-        <section id="funciones" className="scroll-mt-20 border-y border-line/70 bg-card/45">
-          <div className="mx-auto max-w-6xl px-4 py-20 md:px-8 md:py-24">
-            <div className="max-w-2xl">
-              <h2 className="font-display text-3xl leading-tight tracking-[-0.015em] md:text-[2.6rem]">{c.featuresTitle}</h2>
-              <p className="mt-3 text-base text-ink-soft">{c.featuresSub}</p>
-            </div>
-            <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {c.features.map((f, i) => (
-                <article key={f.title} className="paper-card relative rounded-3xl p-6 transition-transform duration-200 hover:-translate-y-0.5">
-                  <div className="flex items-start justify-between gap-3">
-                    <span className={`grid h-11 w-11 place-items-center rounded-2xl ${i === 0 ? "bg-olive text-[#f6f3ec]" : "bg-olive-mist text-olive"}`}>
-                      <Icon className="h-5 w-5">{FEATURE_ICONS[i]}</Icon>
-                    </span>
-                    {i === 5 && <span className="rounded-full border border-line px-2 py-0.5 text-[11px] text-muted">{c.optional}</span>}
-                  </div>
-                  <h3 className="mt-5 font-display text-xl leading-snug">{f.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-ink-soft">{f.body}</p>
-                </article>
-              ))}
+        <section id="funciones" className="scroll-mt-20">
+          <div className="mx-auto max-w-[1200px] px-4 md:px-8">
+            <div className="rounded-[32px] bg-surface px-5 py-14 sm:px-8 md:py-20">
+              <div className="max-w-2xl">
+                <h2 className="text-3xl font-extrabold leading-[1.1] tracking-[-0.03em] text-forest md:text-[2.6rem]">{c.featuresTitle}</h2>
+                <p className="mt-3 text-base font-medium text-ink-soft">{c.featuresSub}</p>
+              </div>
+              <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {c.features.map((f, i) => (
+                  <article key={f.title} className="relative rounded-[24px] border border-line bg-white p-6 transition-transform duration-200 hover:-translate-y-0.5">
+                    <div className="flex items-start justify-between gap-3">
+                      <span className={`grid h-11 w-11 place-items-center rounded-2xl ${i === 0 ? "bg-forest text-lime" : "bg-lime-mist text-forest"}`}>
+                        <Icon className="h-5 w-5">{FEATURE_ICONS[i]}</Icon>
+                      </span>
+                      {i === 5 && <span className="rounded-full border border-line px-2 py-0.5 text-[11px] font-bold text-muted">{c.optional}</span>}
+                    </div>
+                    <h3 className="mt-5 text-xl font-extrabold leading-snug tracking-[-0.02em] text-forest">{f.title}</h3>
+                    <p className="mt-2 text-sm leading-relaxed text-ink-soft">{f.body}</p>
+                  </article>
+                ))}
+              </div>
             </div>
           </div>
         </section>
 
         {/* pricing */}
-        <section id="precio" className="relative mx-auto max-w-6xl scroll-mt-20 px-4 py-20 md:px-8 md:py-24">
+        <section id="precio" className="relative mx-auto max-w-[1200px] scroll-mt-20 px-4 py-20 md:px-8 md:py-24">
           <div className="mx-auto max-w-2xl text-center">
-            <h2 className="font-display text-3xl leading-tight tracking-[-0.015em] md:text-[2.6rem]">{c.pricingTitle}</h2>
-            <p className="mt-3 text-base text-ink-soft">{c.pricingSub}</p>
+            <h2 className="text-3xl font-extrabold leading-[1.1] tracking-[-0.03em] text-forest md:text-[2.6rem]">{c.pricingTitle}</h2>
+            <p className="mt-3 text-base font-medium text-ink-soft">{c.pricingSub}</p>
           </div>
-          <div className="paper-card relative mx-auto mt-10 max-w-lg overflow-hidden rounded-[2rem] p-7 sm:p-9">
-            <div aria-hidden className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-terracotta via-sand to-olive" />
+          <div className="relative mx-auto mt-10 max-w-lg overflow-hidden rounded-[32px] border border-line bg-white p-7 shadow-[0_2px_6px_rgba(22,51,0,0.05),0_30px_60px_-30px_rgba(22,51,0,0.25)] sm:p-9">
+            <div aria-hidden className="absolute inset-x-0 top-0 h-2 bg-lime" />
             <div className="text-center">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-olive-mist px-3 py-1 text-xs font-medium text-olive">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-lime-mist px-3 py-1 text-xs font-bold text-forest">
                 <Check className="h-3.5 w-3.5" />
                 {c.trial}
               </span>
-              <p className="mt-5 font-display text-6xl leading-none tracking-tight tabular">
+              <p className="tabular mt-5 text-6xl font-extrabold leading-none tracking-[-0.04em] text-forest">
                 {c.price}
-                <span className="ml-1.5 font-sans text-lg text-muted">{c.perMonth}</span>
+                <span className="ml-1.5 text-lg font-semibold tracking-normal text-muted">{c.perMonth}</span>
               </p>
               <p className="mt-3 text-sm text-ink-soft">{c.cancel}</p>
             </div>
-            <ul className="mt-7 space-y-2.5 border-t border-line/70 pt-6 text-sm text-ink-soft">
+            <ul className="mt-7 space-y-2.5 border-t border-line pt-6 text-sm text-ink-soft">
               {c.included.map((x) => (
                 <li key={x} className="flex items-start gap-3">
-                  <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-olive-mist text-olive"><Check className="h-3 w-3" /></span>
+                  <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-lime text-forest"><Check className="h-3 w-3" /></span>
                   <span>{x}</span>
                 </li>
               ))}
             </ul>
             <Link
               href="/sign-up"
-              className="mt-8 inline-flex w-full items-center justify-center gap-2 rounded-full bg-terracotta px-5 py-3.5 text-[15px] font-medium text-[#fbf6ee] shadow-[0_10px_24px_-10px_rgba(156,74,43,0.7)] transition-colors hover:bg-terracotta-deep"
+              className="mt-8 inline-flex w-full items-center justify-center gap-2 rounded-full bg-lime px-5 py-3.5 text-[15px] font-bold text-forest transition-colors hover:bg-lime-hover"
             >
-              <Sparkle className="h-4 w-4" />
               {c.pricingCta}
+              <Arrow className="h-[15px] w-[15px]" />
             </Link>
             <p className="mt-3 text-center text-xs text-muted">{c.trialBody}</p>
           </div>
@@ -938,13 +1015,13 @@ export function Landing() {
 
         {/* faq */}
         <section id="faq" className="mx-auto max-w-3xl scroll-mt-20 px-4 pb-20 md:px-8 md:pb-24">
-          <h2 className="text-center font-display text-3xl leading-tight tracking-[-0.015em] md:text-[2.6rem]">{c.faqTitle}</h2>
+          <h2 className="text-center text-3xl font-extrabold leading-[1.1] tracking-[-0.03em] text-forest md:text-[2.6rem]">{c.faqTitle}</h2>
           <div className="mt-8 space-y-3">
             {c.faq.map((f) => (
-              <details key={f.q} className="group paper-card rounded-2xl px-5 py-4">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium [&::-webkit-details-marker]:hidden">
+              <details key={f.q} className="group rounded-[20px] bg-paper-2 px-5 py-4">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-bold text-forest [&::-webkit-details-marker]:hidden">
                   <span>{f.q}</span>
-                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-line text-ink-soft transition-transform group-open:rotate-45">
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-white text-forest transition-transform group-open:rotate-45">
                     <Icon className="h-3.5 w-3.5"><path d="M12 5v14M5 12h14" /></Icon>
                   </span>
                 </summary>
@@ -955,40 +1032,38 @@ export function Landing() {
         </section>
 
         {/* final cta */}
-        <section className="mx-auto max-w-6xl px-4 pb-20 md:px-8">
-          <div className="relative overflow-hidden rounded-[2rem] bg-ink px-6 py-12 text-center text-[#fbf6ee] md:px-12 md:py-16">
-            <div aria-hidden className="pointer-events-none absolute -left-20 -top-24 h-72 w-72 rounded-full bg-terracotta/30 blur-3xl" />
-            <div aria-hidden className="pointer-events-none absolute -bottom-24 -right-16 h-72 w-72 rounded-full bg-olive/60 blur-3xl" />
-            <h2 className="relative mx-auto max-w-2xl font-display text-3xl leading-tight tracking-[-0.015em] md:text-[2.6rem]">{c.finalTitle}</h2>
-            <p className="relative mx-auto mt-3 max-w-xl text-sm text-[#e6dfd2] md:text-base">{c.finalBody}</p>
+        <section className="mx-auto max-w-[1200px] px-4 pb-20 md:px-8">
+          <div className="relative overflow-hidden rounded-[32px] bg-forest px-6 py-12 text-center text-white md:px-12 md:py-16">
+            <h2 className="relative mx-auto max-w-2xl text-3xl font-extrabold leading-[1.1] tracking-[-0.03em] md:text-[2.6rem]">{c.finalTitle}</h2>
+            <p className="relative mx-auto mt-3 max-w-xl text-sm font-medium text-[#C9D8BE] md:text-base">{c.finalBody}</p>
             <div className="relative mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
-              <Link href="/sign-up" className="inline-flex items-center justify-center gap-2 rounded-full bg-[#fbf6ee] px-6 py-3.5 text-[15px] font-medium text-ink transition-colors hover:bg-sand">
-                <Sparkle className="h-4 w-4 text-terracotta" />
+              <Link href="/sign-up" className="inline-flex items-center justify-center gap-2 rounded-full bg-lime px-6 py-3.5 text-[15px] font-bold text-forest transition-colors hover:bg-lime-hover">
                 {c.ctaQuiz}
+                <Arrow className="h-[15px] w-[15px]" />
               </Link>
-              <Link href="/sign-in" className="inline-flex items-center justify-center rounded-full border border-white/25 px-6 py-3.5 text-[15px] font-medium text-[#fbf6ee] transition-colors hover:bg-white/10">
+              <Link href="/sign-in" className="inline-flex items-center justify-center rounded-full border-2 border-white/40 px-6 py-[13px] text-[15px] font-bold text-white transition-colors hover:bg-white/10">
                 {c.signIn}
               </Link>
             </div>
-            <p className="relative mt-4 text-xs text-[#cfc6b6]">{c.trialNote}</p>
+            <p className="relative mt-4 text-xs font-medium text-[#B9C9AE]">{c.trialNote}</p>
           </div>
         </section>
       </main>
 
-      <footer className="border-t border-line/70">
-        <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10 md:flex-row md:items-start md:justify-between md:px-8">
+      <footer className="border-t border-line">
+        <div className="mx-auto flex max-w-[1200px] flex-col gap-6 px-4 py-10 md:flex-row md:items-start md:justify-between md:px-8">
           <div className="max-w-md">
             <Brand sub={c.brandSub} />
             <p className="mt-4 text-xs leading-relaxed text-muted">{c.disclaimer}</p>
           </div>
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-ink-soft">
-            <a href="#como-funciona" className="hover:text-ink">{c.footerLinks.how}</a>
-            <a href="#precio" className="hover:text-ink">{c.footerLinks.pricing}</a>
-            <a href="#faq" className="hover:text-ink">{c.footerLinks.faq}</a>
-            <Link href="/sign-in" className="hover:text-ink">{c.footerLinks.signIn}</Link>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm font-semibold text-forest">
+            <a href="#como-funciona" className="hover:opacity-70">{c.footerLinks.how}</a>
+            <a href="#precio" className="hover:opacity-70">{c.footerLinks.pricing}</a>
+            <a href="#faq" className="hover:opacity-70">{c.footerLinks.faq}</a>
+            <Link href="/sign-in" className="hover:opacity-70">{c.footerLinks.signIn}</Link>
           </div>
         </div>
-        <div className="mx-auto max-w-6xl px-4 pb-8 text-xs text-muted md:px-8">{c.footer}</div>
+        <div className="mx-auto max-w-[1200px] px-4 pb-8 text-xs text-muted md:px-8">{c.footer}</div>
       </footer>
     </div>
   );
