@@ -18,6 +18,11 @@ export default function SignInPage() {
           forceRedirectUrl="/"
           signUpForceRedirectUrl="/asistente?welcome=1"
           appearance={{
+            variables: {
+              colorPrimary: "#163300",
+              borderRadius: "0.75rem",
+              fontFamily: "var(--font-dm-sans), DM Sans, sans-serif",
+            },
             elements: {
               rootBox: "mx-auto w-full",
               card: "shadow-none border border-line bg-card rounded-2xl",

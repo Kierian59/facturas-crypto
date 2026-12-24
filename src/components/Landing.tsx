@@ -617,12 +617,12 @@ function HeroMock({ m, h }: { m: Copy["mock"]; h: HeroCopy }) {
     { e: "₿", label: h.crypto, sel: false },
   ];
   return (
-    <div className="relative mx-auto w-full max-w-[560px] pb-16 sm:pb-20 lg:max-w-none lg:pb-[70px]" aria-hidden>
+    <div className="relative mx-auto w-full max-w-[560px] pb-16 sm:pb-20 lg:h-[700px] lg:max-w-none lg:pb-0" aria-hidden>
       {/* forme vert clair inclinée */}
-      <div className="absolute bottom-0 right-0 top-0 w-[92%] rotate-3 rounded-[32px] bg-lime-mist sm:rounded-[48px] lg:-right-8 lg:-top-2 lg:h-[640px] lg:w-[600px]" />
+      <div className="absolute bottom-0 right-0 top-0 w-[92%] rotate-3 rounded-[32px] bg-lime-mist sm:rounded-[48px] lg:bottom-auto lg:-right-10 lg:-top-[10px] lg:h-[640px] lg:w-[600px]" />
 
       {/* carte Quiz IA */}
-      <div className="relative z-10 mx-auto mt-4 w-[94%] rounded-[24px] border border-[#E6EBEE] bg-white p-5 shadow-[0_2px_6px_rgba(22,51,0,0.06),0_30px_60px_-24px_rgba(22,51,0,0.28)] sm:ml-[4%] sm:mr-0 sm:w-[400px] sm:max-w-[78%] sm:rounded-[28px] sm:p-6 lg:max-w-none">
+      <div className="relative z-10 mx-auto mt-4 w-[94%] rounded-[24px] border border-[#E6EBEE] bg-white p-5 shadow-[0_2px_6px_rgba(22,51,0,0.06),0_30px_60px_-24px_rgba(22,51,0,0.28)] sm:ml-[4%] sm:mr-0 sm:w-[400px] sm:max-w-[78%] sm:rounded-[28px] sm:p-6 lg:absolute lg:left-[30px] lg:top-[14px] lg:mt-0 lg:ml-0 lg:max-w-none">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 text-base font-extrabold text-forest">
             <span className="grid h-8 w-8 place-items-center rounded-full bg-forest text-lime">
@@ -668,7 +668,7 @@ function HeroMock({ m, h }: { m: Copy["mock"]; h: HeroCopy }) {
       </div>
 
       {/* carte résultat vert forêt */}
-      <div className="relative z-20 -mt-6 ml-auto mr-1 w-[80%] max-w-[300px] rounded-[26px] bg-forest p-5 pb-[18px] text-white shadow-[0_30px_60px_-20px_rgba(22,51,0,0.45)] sm:-mt-[120px] sm:mr-0 lg:-mr-2">
+      <div className="relative z-20 -mt-6 ml-auto mr-1 w-[80%] max-w-[300px] rounded-[26px] bg-forest p-5 pb-[18px] text-white shadow-[0_30px_60px_-20px_rgba(22,51,0,0.45)] sm:-mt-[120px] sm:mr-0 lg:absolute lg:bottom-[22px] lg:right-[-10px] lg:mt-0 lg:mr-0 lg:w-[300px]">
         <div className="flex items-center gap-2 text-[13px] font-bold text-lime">
           <Sparkle className="h-3.5 w-3.5" /> {h.resKicker}
         </div>
@@ -689,7 +689,7 @@ function HeroMock({ m, h }: { m: Copy["mock"]; h: HeroCopy }) {
       </div>
 
       {/* puce facture EUR */}
-      <div className="absolute bottom-2 left-0 z-30 flex items-center gap-3 rounded-[20px] border border-[#E6EBEE] bg-white px-3.5 py-3 shadow-[0_16px_36px_-16px_rgba(22,51,0,0.3)] sm:bottom-4 sm:px-4 lg:-left-1 lg:bottom-9">
+      <div className="absolute bottom-2 left-0 z-30 flex items-center gap-3 rounded-[20px] border border-[#E6EBEE] bg-white px-3.5 py-3 shadow-[0_16px_36px_-16px_rgba(22,51,0,0.3)] sm:bottom-4 sm:px-4 lg:bottom-[36px] lg:left-[-6px] lg:px-4">
         <span className="grid h-[38px] w-[38px] shrink-0 place-items-center rounded-xl bg-lime-mist text-[13px] font-extrabold text-forest">EUR</span>
         <span className="min-w-0">
           <b className="tabular block whitespace-nowrap text-sm font-extrabold text-forest">{h.chipTitle}</b>
@@ -820,7 +820,7 @@ export function Landing() {
               className="inline-flex max-w-full items-center gap-2 rounded-full bg-lime-mist py-[7px] pl-2 pr-3.5 text-[13px] font-bold text-forest transition-colors hover:bg-[#DFF6C9] sm:text-[13.5px]"
             >
               <b className="rounded-full bg-forest px-[9px] py-0.5 text-[12px] font-bold text-lime">{h.badgeNew}</b>
-              <span className="truncate">{h.badge}</span>
+              <span className="min-w-0">{h.badge}</span>
             </Link>
             <h1 className="mt-[22px] text-[2.35rem] font-extrabold leading-[1.3] tracking-[-0.035em] text-forest sm:text-5xl sm:leading-[1.28] lg:text-[54px]">
               {h.titleLead}
