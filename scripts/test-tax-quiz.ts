@@ -1,25 +1,25 @@
-import { computePlan, buildSnapshot, suggestAnswers, EMPTY_ANSWERS, type QuizAnswers } from "../src/lib/tax-quiz";
+import { computePlan, buildSnapshot, suggestAnswers, normalizeAnswers, activeSteps, isQuizComplete, EMPTY_ANSWERS, type QuizAnswers } from "../src/lib/tax-quiz";
 import type { Client, Invoice, Expense, CryptoOperation } from "../src/lib/types";
 
 const profiles: { name: string; a: QuizAnswers; expectQ: string[]; expectA: string[]; expectRevisar?: string[] }[] = [
   {
     name: "Kierian: clientes fuera UE + SaaS extranjeros (UE y fuera UE) + trading cripto",
-    a: { ...EMPTY_ANSWERS, clients: ["NOUE"], retention70: "no", foreignExpenses: "both", rent: "no", staff: "no", crypto: "yes", over50k: "no" },
+    a: { ...EMPTY_ANSWERS, currencies: ["crypto"], clients: ["NOUE"], retention70: "no", foreignExpenses: "both", rent: "no", staff: "no", crypto: "yes", over50k: "no" },
     expectQ: ["303", "130", "349"], expectA: ["390", "100"],
   },
   {
     name: "Autónomo español con clientes en España y >70 % con retención",
-    a: { ...EMPTY_ANSWERS, clients: ["ES"], retention70: "yes", foreignExpenses: "none", rent: "no", staff: "no", crypto: "no", over50k: "no" },
+    a: { ...EMPTY_ANSWERS, currencies: ["eur"], clients: ["ES"], retention70: "yes", foreignExpenses: "none", rent: "no", staff: "no", crypto: "no", over50k: "no" },
     expectQ: ["303", "130"], expectA: ["390", "100"], expectRevisar: ["130"],
   },
   {
     name: "B2B UE + más de 50.000 € en exchange extranjero",
-    a: { ...EMPTY_ANSWERS, clients: ["UE"], retention70: "no", foreignExpenses: "none", rent: "no", staff: "no", crypto: "no", over50k: "yes" },
+    a: { ...EMPTY_ANSWERS, currencies: ["eur", "crypto"], clients: ["UE"], retention70: "no", foreignExpenses: "none", rent: "no", staff: "no", crypto: "no", over50k: "yes" },
     expectQ: ["303", "130", "349"], expectA: ["390", "100", "721"],
   },
   {
     name: "Extra: alquiler con retención + empleados + 721 no seguro",
-    a: { ...EMPTY_ANSWERS, clients: ["ES", "NOUE"], retention70: "no", foreignExpenses: "noue", rent: "yes", staff: "yes", crypto: "yes", over50k: "unsure" },
+    a: { ...EMPTY_ANSWERS, currencies: ["crypto"], clients: ["ES", "NOUE"], retention70: "no", foreignExpenses: "noue", rent: "yes", staff: "yes", crypto: "yes", over50k: "unsure" },
     expectQ: ["303", "130", "111", "115"], expectA: ["390", "100", "721", "180", "190"], expectRevisar: ["721"],
   },
 ];
@@ -51,4 +51,54 @@ console.log("\nSnapshot:", JSON.stringify({ quarter: snap.quarter.label, quarter
 console.log("Sugerencias:", JSON.stringify(suggestAnswers(snap)));
 const snapJan = buildSnapshot({ clients: [], invoices: [], expenses: [], cryptoOps: [] }, "2027-01-10", "es");
 console.log("Trimestre en enero 2027 (plazo 4T):", snapJan.quarter.label, "año", snapJan.year);
+
+// ---------------------------------------------------------------------------
+// Divisas de cobro
+// ---------------------------------------------------------------------------
+function check(name: string, ok: boolean, detail = "") {
+  if (!ok) fails++;
+  console.log((ok ? "OK  " : "FAIL") + " " + name + (detail ? "\n     " + detail : ""));
+}
+console.log("\n--- Divisas ---");
+
+// EUR solo: 6 preguntas, sin preguntas cripto, sin 721 aunque queden respuestas cripto antiguas
+const eurOnly: QuizAnswers = { ...EMPTY_ANSWERS, currencies: ["eur"], clients: ["NOUE"], retention70: "no", foreignExpenses: "none", rent: "no", staff: "no", crypto: "yes", over50k: "yes" };
+const eurSteps = activeSteps(eurOnly);
+check("EUR solo: 6 preguntas activas, sin cripto", eurSteps.length === 6 && !eurSteps.includes("crypto") && !eurSteps.includes("over50k"), eurSteps.join(", "));
+const eurPlan = computePlan(eurOnly);
+const eurIds = [...eurPlan.trimestrales, ...eurPlan.anuales];
+check("EUR solo: sin modelo 721 aunque over50k = yes", !eurIds.some((m) => m.id === "721"), eurIds.map((m) => m.id).join(", "));
+check("EUR solo: modelo 100 sin mención cripto", !eurIds.find((m) => m.id === "100")!.reasons.includes("100_crypto"));
+check("EUR solo: sin nota de divisas", !eurPlan.notes.includes("fx_usd"));
+check("EUR solo: quiz completo sin respuestas cripto", isQuizComplete({ ...eurOnly, crypto: null, over50k: null }));
+
+// USD: nota de conversión
+const usdPlan = computePlan({ ...eurOnly, currencies: ["eur", "usd"] });
+check("USD: nota de conversión a euros", usdPlan.notes.includes("fx_usd"), usdPlan.notes.join(", "));
+
+// Cripto: 8 preguntas, 721 incluido
+const cryptoAns: QuizAnswers = { ...EMPTY_ANSWERS, currencies: ["eur", "crypto"], clients: ["NOUE"], retention70: "no", foreignExpenses: "none", rent: "no", staff: "no", crypto: "yes", over50k: "yes" };
+const cryptoSteps = activeSteps(cryptoAns);
+check("Cripto: 8 preguntas activas con preguntas cripto", cryptoSteps.length === 8 && cryptoSteps.includes("crypto") && cryptoSteps.includes("over50k"), cryptoSteps.join(", "));
+const cryptoPlan = computePlan(cryptoAns);
+const cryptoIds = [...cryptoPlan.trimestrales, ...cryptoPlan.anuales];
+check("Cripto: modelo 721 incluido", cryptoIds.some((m) => m.id === "721"));
+check("Cripto: modelo 100 con mención cripto", cryptoIds.find((m) => m.id === "100")!.reasons.includes("100_crypto"));
+check("Cripto: quiz incompleto si falta over50k", !isQuizComplete({ ...cryptoAns, over50k: null }));
+
+// Compatibilidad con guardados antiguos (sin currencies)
+const legacy = normalizeAnswers({ clients: ["NOUE"], retention70: "no", foreignExpenses: "both", rent: "no", staff: "no", crypto: "yes", over50k: "unsure" } as Partial<QuizAnswers>);
+check("Antiguo guardado con respuestas cripto: se considera cripto", legacy.currencies.includes("crypto") && legacy.over50k === "unsure" && computePlan(legacy).anuales.some((m) => m.id === "721"), JSON.stringify(legacy.currencies));
+const legacyEmpty = normalizeAnswers({ clients: ["ES"] } as Partial<QuizAnswers>);
+check("Antiguo guardado sin respuestas cripto: currencies vacío sin crash", Array.isArray(legacyEmpty.currencies) && legacyEmpty.currencies.length === 0);
+const broken = normalizeAnswers(null);
+check("Guardado nulo: sin crash", Array.isArray(broken.currencies) && Array.isArray(broken.clients));
+const unchecked = normalizeAnswers({ currencies: ["eur"], crypto: "yes", over50k: "yes" });
+check("Cripto desmarcado: respuestas cripto ignoradas", unchecked.crypto === null && unchecked.over50k === null && !computePlan(unchecked).anuales.some((m) => m.id === "721"));
+
+// Sugerencia de divisa sin datos: EUR por defecto
+const emptySnap = buildSnapshot({ clients: [], invoices: [], expenses: [], cryptoOps: [] }, "2026-12-23", "es");
+check("Sin datos: divisa sugerida EUR", JSON.stringify(suggestAnswers(emptySnap).currencies) === JSON.stringify(["eur"]), JSON.stringify(suggestAnswers(emptySnap).currencies));
+check("Con operaciones cripto: divisa sugerida cripto", (suggestAnswers(snap).currencies ?? []).includes("crypto"));
+
 process.exit(fails ? 1 : 0);

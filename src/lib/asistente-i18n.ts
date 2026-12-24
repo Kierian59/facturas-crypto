@@ -1,5 +1,6 @@
 import type { Locale } from "./i18n";
-import type { ClientZone, ForeignExpenses, ModeloId, Over50k, YesNo } from "./tax-quiz";
+import type { QuizStepId } from "./tax-quiz";
+import type { ClientZone, Currency, ForeignExpenses, ModeloId, Over50k, YesNo } from "./tax-quiz";
 
 type Opt<T extends string> = { value: T; label: string; hint?: string };
 
@@ -19,7 +20,9 @@ export type AsistenteCopy = {
   multiHint: string;
   suggested: string;
   useSuggestion: string;
-  questions: { title: string; help?: string }[];
+  questions: Record<QuizStepId, { title: string; help?: string }>;
+  currencyOpts: Opt<Currency>[];
+  chipsNoCrypto: string[];
   clientOpts: Opt<ClientZone>[];
   yesNo: Opt<YesNo>[];
   foreignOpts: Opt<ForeignExpenses>[];
@@ -99,14 +102,20 @@ const es: AsistenteCopy = {
   multiHint: "Puedes marcar varias opciones.",
   suggested: "Según tus datos en la app",
   useSuggestion: "Usar esta sugerencia",
-  questions: [
-    { title: "¿Dónde están tus clientes?", help: "Cuenta los clientes a los que has facturado este año." },
-    { title: "¿Más del 70 % de tus ingresos llevan retención de IRPF en factura?", help: "Típico en facturas a empresas españolas; con clientes extranjeros normalmente no hay retención." },
-    { title: "¿Tienes gastos con proveedores extranjeros (SaaS, servidores, herramientas)?", help: "Por ejemplo, suscripciones a herramientas online facturadas desde Irlanda, EE. UU., etc." },
-    { title: "¿Alquilas una oficina o local comercial con retención?", help: "Si el casero es empresa o profesional, normalmente te retiene el IRPF del alquiler." },
-    { title: "¿Tienes empleados o pagas a profesionales españoles con retención de IRPF?", help: "Por ejemplo, nóminas o facturas de un gestor con retención." },
-    { title: "¿Has vendido o intercambiado criptos (swaps, paso a EUR, trading) o recibido airdrops / staking este año?" },
-    { title: "¿Tus criptos en exchanges o custodios extranjeros superan 50.000 € al 31 de diciembre?", help: "Suma todas tus monedas guardadas en exchanges o custodios de fuera de España." },
+  questions: {
+    currencies: { title: "¿En qué divisa cobras tus facturas?", help: "Puedes marcar varias opciones." },
+    clients: { title: "¿Dónde están tus clientes?", help: "Cuenta los clientes a los que has facturado este año." },
+    retention70: { title: "¿Más del 70 % de tus ingresos llevan retención de IRPF en factura?", help: "Típico en facturas a empresas españolas; con clientes extranjeros normalmente no hay retención." },
+    foreignExpenses: { title: "¿Tienes gastos con proveedores extranjeros (SaaS, servidores, herramientas)?", help: "Por ejemplo, suscripciones a herramientas online facturadas desde Irlanda, EE. UU., etc." },
+    rent: { title: "¿Alquilas una oficina o local comercial con retención?", help: "Si el casero es empresa o profesional, normalmente te retiene el IRPF del alquiler." },
+    staff: { title: "¿Tienes empleados o pagas a profesionales españoles con retención de IRPF?", help: "Por ejemplo, nóminas o facturas de un gestor con retención." },
+    crypto: { title: "¿Has vendido o intercambiado criptos (swaps, paso a EUR, trading) o recibido airdrops / staking este año?" },
+    over50k: { title: "¿Tus criptos en exchanges o custodios extranjeros superan 50.000 € al 31 de diciembre?", help: "Suma todas tus monedas guardadas en exchanges o custodios de fuera de España." },
+  },
+  currencyOpts: [
+    { value: "eur", label: "Euro (EUR)", hint: "Transferencia, tarjeta, Stripe, Bizum…" },
+    { value: "usd", label: "Dólar (USD) u otra divisa", hint: "Wise, PayPal, Stripe…" },
+    { value: "crypto", label: "Cripto", hint: "USDC, USDT, SOL, BTC…" },
   ],
   clientOpts: [
     { value: "ES", label: "España" },
@@ -180,6 +189,7 @@ const es: AsistenteCopy = {
   notes: {
     "303_exempt": "Algunas actividades exentas de IVA (por ejemplo, ciertas actividades sanitarias o de enseñanza) no presentan el 303 ni el 390.",
     "349_roi": "Para operar con empresas de la UE normalmente necesitas estar inscrito en el ROI (NIF-IVA).",
+    "fx_usd": "Cobros en dólares u otra divisa: conviértelos a euros al tipo de cambio del BCE del día de emisión o de cobro, y declara el importe en euros.",
   },
   notesTitle: "A tener en cuenta",
   figuresTitle: "Tus cifras en facturas-crypto",
@@ -206,6 +216,12 @@ const es: AsistenteCopy = {
     "¿Dónde pongo una factura a EE. UU. en el 303?",
     "¿Cómo declaro un gasto de un SaaS extranjero?",
     "¿Debo declarar si no he pasado mis USDC a euros?",
+    "¿Qué documentos guardo para el trimestre?",
+  ],
+  chipsNoCrypto: [
+    "¿Dónde pongo una factura a EE. UU. en el 303?",
+    "¿Cómo declaro un gasto de un SaaS extranjero?",
+    "¿Cómo declaro una factura cobrada en dólares?",
     "¿Qué documentos guardo para el trimestre?",
   ],
   chatUnavailable: "El chat con IA todavía no está activado (falta activar Vercel AI Gateway en el proyecto). El quiz y tu plan de modelos funcionan igualmente.",
@@ -247,14 +263,20 @@ const fr: AsistenteCopy = {
   multiHint: "Tu peux cocher plusieurs options.",
   suggested: "D'après tes données dans l'app",
   useSuggestion: "Utiliser cette suggestion",
-  questions: [
-    { title: "Où sont tes clients ?", help: "Compte les clients à qui tu as facturé cette année." },
-    { title: "Plus de 70 % de tes revenus ont-ils une retenue IRPF sur la facture ?", help: "Typique des factures aux entreprises espagnoles ; avec des clients étrangers, en général pas de retenue." },
-    { title: "As-tu des dépenses chez des fournisseurs étrangers (SaaS, serveurs, outils) ?", help: "Par exemple, des abonnements à des outils en ligne facturés depuis l'Irlande, les États-Unis, etc." },
-    { title: "Loues-tu un bureau ou un local commercial avec retenue ?", help: "Si le bailleur est une entreprise ou un professionnel, il retient en général l'IRPF sur le loyer." },
-    { title: "As-tu des salariés ou paies-tu des professionnels espagnols avec retenue IRPF ?", help: "Par exemple, des salaires ou la facture d'un gestor avec retenue." },
-    { title: "As-tu vendu ou échangé des cryptos (swaps, passage en EUR, trading) ou reçu des airdrops / du staking cette année ?" },
-    { title: "Tes cryptos sur des exchanges ou dépositaires étrangers dépassent-elles 50 000 € au 31 décembre ?", help: "Additionne toutes tes cryptos gardées sur des exchanges ou dépositaires hors d'Espagne." },
+  questions: {
+    currencies: { title: "En quelle devise reçois-tu tes paiements ?", help: "Tu peux choisir plusieurs options." },
+    clients: { title: "Où sont tes clients ?", help: "Compte les clients à qui tu as facturé cette année." },
+    retention70: { title: "Plus de 70 % de tes revenus ont-ils une retenue IRPF sur la facture ?", help: "Typique des factures aux entreprises espagnoles ; avec des clients étrangers, en général pas de retenue." },
+    foreignExpenses: { title: "As-tu des dépenses chez des fournisseurs étrangers (SaaS, serveurs, outils) ?", help: "Par exemple, des abonnements à des outils en ligne facturés depuis l'Irlande, les États-Unis, etc." },
+    rent: { title: "Loues-tu un bureau ou un local commercial avec retenue ?", help: "Si le bailleur est une entreprise ou un professionnel, il retient en général l'IRPF sur le loyer." },
+    staff: { title: "As-tu des salariés ou paies-tu des professionnels espagnols avec retenue IRPF ?", help: "Par exemple, des salaires ou la facture d'un gestor avec retenue." },
+    crypto: { title: "As-tu vendu ou échangé des cryptos (swaps, passage en EUR, trading) ou reçu des airdrops / du staking cette année ?" },
+    over50k: { title: "Tes cryptos sur des exchanges ou dépositaires étrangers dépassent-elles 50 000 € au 31 décembre ?", help: "Additionne toutes tes cryptos gardées sur des exchanges ou dépositaires hors d'Espagne." },
+  },
+  currencyOpts: [
+    { value: "eur", label: "Euro (EUR)", hint: "Virement, carte, Stripe, Bizum…" },
+    { value: "usd", label: "Dollar (USD) ou autre devise", hint: "Wise, PayPal, Stripe…" },
+    { value: "crypto", label: "Crypto", hint: "USDC, USDT, SOL, BTC…" },
   ],
   clientOpts: [
     { value: "ES", label: "Espagne" },
@@ -328,6 +350,7 @@ const fr: AsistenteCopy = {
   notes: {
     "303_exempt": "Certaines activités exonérées de TVA (par exemple certaines activités médicales ou d'enseignement) ne déposent ni le 303 ni le 390.",
     "349_roi": "Pour travailler avec des entreprises de l'UE, il faut en général être inscrit au ROI (numéro de TVA intracommunautaire).",
+    "fx_usd": "Paiements en dollars ou autre devise : convertis-les en euros au taux de la BCE du jour d'émission ou d'encaissement, et déclare le montant en euros.",
   },
   notesTitle: "À savoir",
   figuresTitle: "Tes chiffres dans facturas-crypto",
@@ -354,6 +377,12 @@ const fr: AsistenteCopy = {
     "Où mettre une facture aux États-Unis dans le 303 ?",
     "Comment déclarer une dépense SaaS étrangère ?",
     "Dois-je déclarer si je n'ai pas converti mes USDC en euros ?",
+    "Quels documents garder pour le trimestre ?",
+  ],
+  chipsNoCrypto: [
+    "Où mettre une facture aux États-Unis dans le 303 ?",
+    "Comment déclarer une dépense SaaS étrangère ?",
+    "Comment déclarer une facture payée en dollars ?",
     "Quels documents garder pour le trimestre ?",
   ],
   chatUnavailable: "Le chat IA n'est pas encore activé (il faut activer Vercel AI Gateway sur le projet). Le quiz et ton plan de modèles fonctionnent quand même.",

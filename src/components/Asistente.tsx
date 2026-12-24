@@ -9,8 +9,8 @@ import { markQuizOnboardingDone } from "@/lib/quiz-onboarding";
 import { formatEur, isoDate } from "@/lib/format";
 import { asistenteCopy } from "@/lib/asistente-i18n";
 import {
-  EMPTY_ANSWERS, QUIZ_STEPS, buildSnapshot, computePlan, isStepAnswered, suggestAnswers,
-  type ClientZone, type ModeloResult, type QuizAnswers,
+  EMPTY_ANSWERS, activeSteps, buildSnapshot, computePlan, isStepIdAnswered, normalizeAnswers, suggestAnswers, usesCrypto,
+  type ClientZone, type Currency, type ModeloResult, type QuizAnswers, type QuizStepId,
 } from "@/lib/tax-quiz";
 
 const STORAGE_KEY = "facturas-crypto-asistente-quiz-v1";
@@ -23,7 +23,10 @@ function loadSaved(): { answers: QuizAnswers; done: boolean } | null {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
     const p = JSON.parse(raw) as { answers?: Partial<QuizAnswers>; done?: boolean };
-    return { answers: { ...EMPTY_ANSWERS, ...(p.answers ?? {}) }, done: !!p.done };
+    const answers = normalizeAnswers(p.answers);
+    // Un quiz antiguo marcado como terminado sigue terminado solo si todas sus preguntas activas tienen respuesta.
+    return { answers, done: !!p.done };
+
   } catch {
     return null;
   }
@@ -94,6 +97,7 @@ export function Asistente() {
     return {
       quizTerminado: done,
       respuestas: done ? answers : null,
+      divisasDeCobro: answers.currencies.length ? answers.currencies : null,
       modelosTrimestrales: p ? p.trimestrales.map((m) => `${m.id} (${m.status})`) : null,
       modelosAnuales: p ? p.anuales.map((m) => `${m.id} (${m.status})`) : null,
       cifras: {
@@ -107,9 +111,11 @@ export function Asistente() {
         inversionSujetoPasivoFueraUETrimestreBaseEur: snapshot.rcNoUeBaseQuarter,
         modelo130IngresosAcumuladosEur: snapshot.m130?.ingresosYtd ?? null,
         modelo130GastosAcumuladosEur: snapshot.m130?.gastosYtd ?? null,
-        criptoAirdropsEur: snapshot.crypto.airdropEur,
-        criptoVentasSwapsEur: snapshot.crypto.salesEur,
-        criptoOperaciones: snapshot.crypto.opsCount,
+        ...(usesCrypto(answers) ? {
+          criptoAirdropsEur: snapshot.crypto.airdropEur,
+          criptoVentasSwapsEur: snapshot.crypto.salesEur,
+          criptoOperaciones: snapshot.crypto.opsCount,
+        } : {}),
       },
     };
   }, [answers, done, snapshot]);
@@ -170,19 +176,44 @@ export function Asistente() {
     );
   }
 
-  function bodyHasSuggestion(st: number): boolean {
-    if (st === 0) return !!suggestions.clients?.length;
-    if (st === 1) return !!suggestions.retention70;
-    if (st === 2) return !!suggestions.foreignExpenses;
-    if (st === 5) return !!suggestions.crypto;
+  const steps = activeSteps(answers);
+  const cryptoUser = usesCrypto(answers);
+
+  function stepHasSuggestion(id: QuizStepId): boolean {
+    if (id === "currencies") return !!suggestions.currencies?.length;
+    if (id === "clients") return !!suggestions.clients?.length;
+    if (id === "retention70") return !!suggestions.retention70;
+    if (id === "foreignExpenses") return !!suggestions.foreignExpenses;
+    if (id === "crypto") return !!suggestions.crypto;
     return false;
   }
 
+  function toggleCurrency(cur: Currency) {
+    setAnswers((a) => {
+      const has = a.currencies.includes(cur);
+      const currencies = has ? a.currencies.filter((x) => x !== cur) : [...a.currencies, cur];
+      // Si se desmarca "Cripto", se olvidan las respuestas cripto.
+      const dropCrypto = !currencies.includes("crypto");
+      return { ...a, currencies, crypto: dropCrypto ? null : a.crypto, over50k: dropCrypto ? null : a.over50k };
+    });
+  }
+
   function renderStep() {
-    const q = c.questions[step];
+    const idx = Math.min(step, steps.length - 1);
+    const id = steps[idx];
+    const q = c.questions[id];
     let body: React.ReactNode = null;
 
-    if (step === 0) {
+    if (id === "currencies") {
+      const sug = suggestions.currencies ?? [];
+      body = (
+        <div className="grid gap-2">
+          {c.currencyOpts.map((o) => (
+            <OptionButton key={o.value} multi recommended={sug.includes(o.value)} selected={answers.currencies.includes(o.value)} label={o.label} hint={o.hint} onClick={() => toggleCurrency(o.value)} />
+          ))}
+        </div>
+      );
+    } else if (id === "clients") {
       const toggle = (z: ClientZone) =>
         setAnswers((a) => ({ ...a, clients: a.clients.includes(z) ? a.clients.filter((x) => x !== z) : [...a.clients, z] }));
       const sug = suggestions.clients ?? [];
@@ -193,9 +224,9 @@ export function Asistente() {
           ))}
         </div>
       );
-    } else if (step === 1 || step === 3 || step === 4 || step === 5) {
-      const key = step === 1 ? "retention70" : step === 3 ? "rent" : step === 4 ? "staff" : "crypto";
-      const sug = step === 1 ? suggestions.retention70 : step === 5 ? suggestions.crypto : undefined;
+    } else if (id === "retention70" || id === "rent" || id === "staff" || id === "crypto") {
+      const key = id;
+      const sug = id === "retention70" ? suggestions.retention70 : id === "crypto" ? suggestions.crypto : undefined;
       body = (
         <div className="grid gap-2">
           {c.yesNo.map((o) => (
@@ -203,7 +234,7 @@ export function Asistente() {
           ))}
         </div>
       );
-    } else if (step === 2) {
+    } else if (id === "foreignExpenses") {
       const sug = suggestions.foreignExpenses;
       body = (
         <div className="grid gap-2">
@@ -212,7 +243,7 @@ export function Asistente() {
           ))}
         </div>
       );
-    } else if (step === 6) {
+    } else if (id === "over50k") {
       body = (
         <div className="grid gap-2">
           {c.over50kOpts.map((o) => (
@@ -222,16 +253,17 @@ export function Asistente() {
       );
     }
 
-    const answered = isStepAnswered(answers, step);
-    const last = step === QUIZ_STEPS - 1;
-    const hasSuggestion = bodyHasSuggestion(step);
+    const answered = isStepIdAnswered(answers, id);
+    const last = idx === steps.length - 1;
+    const hasSuggestion = stepHasSuggestion(id);
+    const total = steps.length;
 
     return (
       <div className="flex min-h-[calc(100dvh-5rem)] flex-col items-center justify-center px-4 py-8">
         <div className="mx-auto w-full max-w-[460px]">
           <section className="paper-card rounded-2xl p-5 sm:p-6">
             <div className="flex items-center justify-between gap-3 text-xs text-muted">
-              <span className="tabular font-medium">{c.stepOf(step + 1, QUIZ_STEPS)}</span>
+              <span className="tabular font-medium">{c.stepOf(idx + 1, total)}</span>
               {welcome ? (
                 <button type="button" onClick={skipWelcome} className="text-xs text-muted underline underline-offset-2 hover:text-ink">
                   {c.welcomeSkipShort}
@@ -241,12 +273,12 @@ export function Asistente() {
               )}
             </div>
             <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-paper-2">
-              <div className="h-full rounded-full bg-olive transition-all" style={{ width: `${((step + (answered ? 1 : 0)) / QUIZ_STEPS) * 100}%` }} />
+              <div className="h-full rounded-full bg-olive transition-all" style={{ width: ((idx + (answered ? 1 : 0)) / total) * 100 + "%" }} />
             </div>
 
             <h1 className="mt-5 font-display text-lg leading-snug sm:text-xl">{q.title}</h1>
             {q.help ? <p className="mt-1.5 text-xs leading-relaxed text-muted">{q.help}</p> : null}
-            {step === 0 ? <p className="mt-1 text-xs text-muted">{c.multiHint}</p> : null}
+            {id === "clients" ? <p className="mt-1 text-xs text-muted">{c.multiHint}</p> : null}
 
             <div className="mt-4">{body}</div>
             {hasSuggestion ? <p className="mt-2 text-[11px] text-muted">{c.suggestedBadge} = {c.suggested}</p> : null}
@@ -254,8 +286,8 @@ export function Asistente() {
             <div className="mt-5 flex items-center justify-between gap-2">
               <button
                 type="button"
-                onClick={() => setStep((s) => Math.max(0, s - 1))}
-                disabled={step === 0}
+                onClick={() => setStep(Math.max(0, idx - 1))}
+                disabled={idx === 0}
                 className="rounded-lg px-3 py-2 text-sm text-ink-soft hover:bg-paper-2 disabled:opacity-30"
               >
                 ← {c.back}
@@ -263,7 +295,7 @@ export function Asistente() {
               <button
                 type="button"
                 disabled={!answered}
-                onClick={() => (last ? setDone(true) : setStep((s) => s + 1))}
+                onClick={() => (last ? setDone(true) : setStep(idx + 1))}
                 className="rounded-xl bg-terracotta px-4 py-2 text-sm font-medium text-[#fbf6ee] hover:bg-terracotta-deep disabled:opacity-40"
               >
                 {last ? c.seeResults : c.next} →
@@ -362,7 +394,7 @@ export function Asistente() {
             </ul>
           </div>
         ) : null}
-        {s.crypto.opsCount ? (
+        {cryptoUser && s.crypto.opsCount ? (
           <ul className="mt-3 space-y-0.5 text-sm text-ink-soft">
             <li>{c.figCryptoAirdrops}: <span className="tabular">{eur(s.crypto.airdropEur)}</span> ({s.crypto.airdropCount})</li>
             <li>{c.figCryptoSales}: <span className="tabular">{eur(s.crypto.salesEur)}</span> ({s.crypto.salesCount})</li>
@@ -371,7 +403,7 @@ export function Asistente() {
         <p className="mt-3 flex flex-wrap gap-3 text-sm">
           <Link href="/" className="text-terracotta underline underline-offset-2">{c.figuresLinks.panel}</Link>
           <Link href="/gastos" className="text-terracotta underline underline-offset-2">{c.figuresLinks.gastos}</Link>
-          <Link href="/cripto" className="text-terracotta underline underline-offset-2">{c.figuresLinks.cripto}</Link>
+          {cryptoUser ? <Link href="/cripto" className="text-terracotta underline underline-offset-2">{c.figuresLinks.cripto}</Link> : null}
         </p>
       </section>
     );
@@ -392,7 +424,7 @@ export function Asistente() {
         <p className="mt-1 text-xs text-muted">{done ? c.chatContextQuiz : c.chatContextNoQuiz}</p>
 
         <div className="mt-3 flex flex-wrap gap-2">
-          {c.chips.map((chip) => (
+          {(cryptoUser ? c.chips : c.chipsNoCrypto).map((chip) => (
             <button
               key={chip}
               type="button"

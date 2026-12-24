@@ -12,8 +12,12 @@ export type ClientZone = "ES" | "UE" | "NOUE";
 export type YesNo = "yes" | "no";
 export type ForeignExpenses = "none" | "ue" | "noue" | "both";
 export type Over50k = "yes" | "no" | "unsure";
+/** Divisa en la que el autónomo cobra sus facturas. */
+export type Currency = "eur" | "usd" | "crypto";
 
 export type QuizAnswers = {
+  /** Divisas de cobro (multi-selección). Pregunta 1 del quiz. */
+  currencies: Currency[];
   clients: ClientZone[];
   retention70: YesNo | null;
   foreignExpenses: ForeignExpenses | null;
@@ -24,6 +28,7 @@ export type QuizAnswers = {
 };
 
 export const EMPTY_ANSWERS: QuizAnswers = {
+  currencies: [],
   clients: [],
   retention70: null,
   foreignExpenses: null,
@@ -33,23 +38,71 @@ export const EMPTY_ANSWERS: QuizAnswers = {
   over50k: null,
 };
 
-export const QUIZ_STEPS = 7;
+const CURRENCIES: Currency[] = ["eur", "usd", "crypto"];
 
-export function isStepAnswered(a: QuizAnswers, step: number): boolean {
-  switch (step) {
-    case 0: return a.clients.length > 0;
-    case 1: return a.retention70 !== null;
-    case 2: return a.foreignExpenses !== null;
-    case 3: return a.rent !== null;
-    case 4: return a.staff !== null;
-    case 5: return a.crypto !== null;
-    case 6: return a.over50k !== null;
+/**
+ * Normaliza respuestas guardadas (incluidas las antiguas sin "currencies").
+ * - Antiguas guardadas que ya habían contestado las preguntas cripto: se considera que cobran en cripto,
+ *   para conservar sus respuestas y su plan.
+ * - Si "crypto" no está entre las divisas, se ignoran las respuestas cripto.
+ */
+export function normalizeAnswers(raw: Partial<QuizAnswers> | null | undefined): QuizAnswers {
+  const src = raw && typeof raw === "object" ? raw : {};
+  const a: QuizAnswers = { ...EMPTY_ANSWERS, ...src };
+  a.clients = Array.isArray(a.clients) ? a.clients.filter((z) => z === "ES" || z === "UE" || z === "NOUE") : [];
+  if (!Array.isArray(src.currencies)) {
+    const legacyCrypto = src.crypto != null || src.over50k != null;
+    a.currencies = legacyCrypto ? ["crypto"] : [];
+  } else {
+    a.currencies = CURRENCIES.filter((cur) => src.currencies!.includes(cur));
+  }
+  if (!a.currencies.includes("crypto")) {
+    a.crypto = null;
+    a.over50k = null;
+  }
+  return a;
+}
+
+/** ¿El usuario cobra (también) en cripto? Determina si se hacen las preguntas cripto. */
+export function usesCrypto(a: QuizAnswers): boolean {
+  return Array.isArray(a.currencies) && a.currencies.includes("crypto");
+}
+
+export type QuizStepId = "currencies" | "clients" | "retention70" | "foreignExpenses" | "rent" | "staff" | "crypto" | "over50k";
+
+const BASE_STEPS: QuizStepId[] = ["currencies", "clients", "retention70", "foreignExpenses", "rent", "staff"];
+const CRYPTO_STEPS: QuizStepId[] = ["crypto", "over50k"];
+
+/** Preguntas activas para este usuario: 6 sin cripto, 8 con cripto. */
+export function activeSteps(a: QuizAnswers): QuizStepId[] {
+  return usesCrypto(a) ? [...BASE_STEPS, ...CRYPTO_STEPS] : [...BASE_STEPS];
+}
+
+/** Número máximo de preguntas (perfil cripto). */
+export const QUIZ_STEPS = BASE_STEPS.length + CRYPTO_STEPS.length;
+
+export function isStepIdAnswered(a: QuizAnswers, id: QuizStepId): boolean {
+  switch (id) {
+    case "currencies": return Array.isArray(a.currencies) && a.currencies.length > 0;
+    case "clients": return a.clients.length > 0;
+    case "retention70": return a.retention70 !== null;
+    case "foreignExpenses": return a.foreignExpenses !== null;
+    case "rent": return a.rent !== null;
+    case "staff": return a.staff !== null;
+    case "crypto": return a.crypto !== null;
+    case "over50k": return a.over50k !== null;
     default: return false;
   }
 }
 
+/** Compatibilidad: step = índice dentro de las preguntas activas. */
+export function isStepAnswered(a: QuizAnswers, step: number): boolean {
+  const id = activeSteps(a)[step];
+  return id ? isStepIdAnswered(a, id) : false;
+}
+
 export function isQuizComplete(a: QuizAnswers): boolean {
-  return [0, 1, 2, 3, 4, 5, 6].every((s) => isStepAnswered(a, s));
+  return activeSteps(a).every((id) => isStepIdAnswered(a, id));
 }
 
 export type ModeloId = "303" | "130" | "349" | "111" | "115" | "390" | "100" | "721" | "180" | "190";
@@ -136,15 +189,18 @@ export function computePlan(a: QuizAnswers): QuizPlan {
   // Anuales
   anuales.push({ id: "390", period: "anual", status: "obligatorio", reasons: ["390_base"], casillas: [], link: MODELO_LINKS["390"] });
 
+  const crypto = usesCrypto(a);
   const r100 = ["100_activity"];
-  if (a.crypto === "yes") r100.push("100_crypto");
+  if (crypto && a.crypto === "yes") r100.push("100_crypto");
   anuales.push({ id: "100", period: "anual", status: "obligatorio", reasons: r100, casillas: [], link: MODELO_LINKS["100"] });
 
-  if (a.over50k === "yes") {
+  if (crypto && a.over50k === "yes") {
     anuales.push({ id: "721", period: "anual", status: "obligatorio", reasons: ["721_yes"], casillas: [], link: MODELO_LINKS["721"] });
-  } else if (a.over50k === "unsure") {
+  } else if (crypto && a.over50k === "unsure") {
     anuales.push({ id: "721", period: "anual", status: "revisar", reasons: ["721_unsure"], casillas: [], link: MODELO_LINKS["721"] });
   }
+  if (Array.isArray(a.currencies) && a.currencies.includes("usd")) notes.push("fx_usd");
+
   if (a.rent === "yes") {
     anuales.push({ id: "180", period: "anual", status: "obligatorio", reasons: ["180_rent"], casillas: [], link: MODELO_LINKS["180"] });
   }
@@ -188,6 +244,9 @@ export type AppSnapshot = {
     expensesEU: boolean;
     expensesNoEU: boolean;
     cryptoOps: boolean;
+    cryptoPaid: boolean;
+    eurPaid: boolean;
+    usdPaid: boolean;
     irpfSharePct: number | null;
   };
   counts: { invoices: number; clients: number; expenses: number; cryptoOps: number };
@@ -280,6 +339,7 @@ export function buildSnapshot(data: AppData, todayIso: string, locale: "es" | "f
       expensesEU: foreignExp("UE"),
       expensesNoEU: foreignExp("NOUE"),
       cryptoOps: ops.length > 0,
+      ...paidCurrencies(data.invoices),
       irpfSharePct,
     },
     counts: { invoices: data.invoices.length, clients: data.clients.length, expenses: data.expenses.length, cryptoOps: data.cryptoOps.length },
@@ -289,6 +349,14 @@ export function buildSnapshot(data: AppData, todayIso: string, locale: "es" | "f
 /** Sugerencias de respuesta a partir de los datos de la app (null = sin sugerencia). */
 export function suggestAnswers(s: AppSnapshot): Partial<QuizAnswers> {
   const out: Partial<QuizAnswers> = {};
+  // Divisas: cripto si hay operaciones cripto o facturas cobradas en cripto; si no, EUR por defecto.
+  const paidCrypto = s.detected.cryptoPaid;
+  const paidUsd = s.detected.usdPaid;
+  const cur: Currency[] = [];
+  if (s.detected.cryptoOps || paidCrypto) cur.push("crypto");
+  if (paidUsd) cur.unshift("usd");
+  if (!cur.length || s.detected.eurPaid) cur.unshift("eur");
+  out.currencies = cur;
   const zones: ClientZone[] = [];
   if (s.detected.clientsES) zones.push("ES");
   if (s.detected.clientsEU) zones.push("UE");
@@ -301,4 +369,16 @@ export function suggestAnswers(s: AppSnapshot): Partial<QuizAnswers> {
   }
   if (s.detected.cryptoOps) out.crypto = "yes";
   return out;
+}
+
+/** Divisas de cobro detectadas en las facturas cobradas (asset del pago). */
+function paidCurrencies(invoices: Invoice[]): { cryptoPaid: boolean; eurPaid: boolean; usdPaid: boolean } {
+  const assets = invoices
+    .filter((i) => i.status === "cobrada" && i.payment?.asset)
+    .map((i) => (i.payment?.asset || "").trim().toUpperCase());
+  return {
+    cryptoPaid: assets.some((x) => x !== "EUR" && x !== "USD" && x !== "GBP" && x !== "CHF"),
+    eurPaid: assets.includes("EUR"),
+    usdPaid: assets.includes("USD"),
+  };
 }
