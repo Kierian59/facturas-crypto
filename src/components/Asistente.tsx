@@ -7,7 +7,6 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@clerk/nextjs";
 import { markQuizOnboardingDone } from "@/lib/quiz-onboarding";
 import { formatEur, isoDate } from "@/lib/format";
-import { PageTitle } from "@/components/ui";
 import { asistenteCopy } from "@/lib/asistente-i18n";
 import {
   EMPTY_ANSWERS, QUIZ_STEPS, buildSnapshot, computePlan, isStepAnswered, suggestAnswers,
@@ -49,6 +48,7 @@ export function Asistente() {
   const [step, setStep] = useState(0);
   const [done, setDone] = useState(false);
   const [hydrated, setHydrated] = useState(false);
+  const [quizChatOpen, setQuizChatOpen] = useState(false);
 
   useEffect(() => {
     const s = loadSaved();
@@ -143,7 +143,7 @@ export function Asistente() {
   }
 
   // ---------------- Render helpers ----------------
-  function OptionButton({ selected, label, hint, onClick, multi }: { selected: boolean; label: string; hint?: string; onClick: () => void; multi?: boolean }) {
+  function OptionButton({ selected, label, hint, onClick, multi, recommended }: { selected: boolean; label: string; hint?: string; onClick: () => void; multi?: boolean; recommended?: boolean }) {
     return (
       <button
         type="button"
@@ -154,102 +154,67 @@ export function Asistente() {
           selected ? "border-olive bg-olive-mist text-ink" : "border-line bg-card text-ink-soft hover:border-olive/50"
         }`}
       >
-        <span className={`grid h-5 w-5 shrink-0 place-items-center border ${multi ? "rounded-md" : "rounded-full"} ${selected ? "border-olive bg-olive text-white" : "border-line"}`}>
+        <span className={`grid h-[18px] w-[18px] shrink-0 place-items-center border text-[11px] ${multi ? "rounded-md" : "rounded-full"} ${selected ? "border-olive bg-olive text-white" : "border-line"}`}>
           {selected ? "✓" : ""}
         </span>
-        <span>
+        <span className="min-w-0 flex-1">
           <span className="font-medium">{label}</span>
-          {hint ? <span className="block text-xs text-muted">{hint}</span> : null}
+          {hint ? <span className="ml-1.5 text-xs text-muted">{hint}</span> : null}
         </span>
+        {recommended ? (
+          <span title={c.suggested} className="shrink-0 rounded-full bg-[#fbf3e2] px-2 py-0.5 text-[10px] font-medium text-terracotta">
+            {c.suggestedBadge}
+          </span>
+        ) : null}
       </button>
     );
   }
 
-  function Suggestion({ text, onUse, active }: { text: string; onUse: () => void; active: boolean }) {
-    return (
-      <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-sand/60 bg-[#fbf3e2] px-3 py-2 text-xs text-ink-soft">
-        <span>💡 <strong>{c.suggested}:</strong> {text}</span>
-        {!active ? (
-          <button type="button" onClick={onUse} className="font-medium text-terracotta underline underline-offset-2">
-            {c.useSuggestion}
-          </button>
-        ) : null}
-      </div>
-    );
+  function bodyHasSuggestion(st: number): boolean {
+    if (st === 0) return !!suggestions.clients?.length;
+    if (st === 1) return !!suggestions.retention70;
+    if (st === 2) return !!suggestions.foreignExpenses;
+    if (st === 5) return !!suggestions.crypto;
+    return false;
   }
-
-  const zoneLabel = (z: ClientZone) => c.clientOpts.find((o) => o.value === z)?.label ?? z;
 
   function renderStep() {
     const q = c.questions[step];
     let body: React.ReactNode = null;
-    let suggestion: React.ReactNode = null;
 
     if (step === 0) {
       const toggle = (z: ClientZone) =>
         setAnswers((a) => ({ ...a, clients: a.clients.includes(z) ? a.clients.filter((x) => x !== z) : [...a.clients, z] }));
+      const sug = suggestions.clients ?? [];
       body = (
         <div className="grid gap-2">
           {c.clientOpts.map((o) => (
-            <OptionButton key={o.value} multi selected={answers.clients.includes(o.value)} label={o.label} hint={o.hint} onClick={() => toggle(o.value)} />
+            <OptionButton key={o.value} multi recommended={sug.includes(o.value)} selected={answers.clients.includes(o.value)} label={o.label} hint={o.hint} onClick={() => toggle(o.value)} />
           ))}
         </div>
       );
-      const s = suggestions.clients;
-      if (s?.length) {
-        const same = s.length === answers.clients.length && s.every((z) => answers.clients.includes(z));
-        suggestion = <Suggestion text={s.map(zoneLabel).join(", ")} active={same} onUse={() => setAnswers((a) => ({ ...a, clients: s }))} />;
-      }
     } else if (step === 1 || step === 3 || step === 4 || step === 5) {
       const key = step === 1 ? "retention70" : step === 3 ? "rent" : step === 4 ? "staff" : "crypto";
+      const sug = step === 1 ? suggestions.retention70 : step === 5 ? suggestions.crypto : undefined;
       body = (
-        <div className="grid gap-2 sm:grid-cols-2">
+        <div className="grid gap-2">
           {c.yesNo.map((o) => (
-            <OptionButton key={o.value} selected={answers[key] === o.value} label={o.label} onClick={() => setAnswers((a) => ({ ...a, [key]: o.value }))} />
+            <OptionButton key={o.value} recommended={sug === o.value} selected={answers[key] === o.value} label={o.label} onClick={() => setAnswers((a) => ({ ...a, [key]: o.value }))} />
           ))}
         </div>
       );
-      if (step === 1 && suggestions.retention70) {
-        const s = suggestions.retention70;
-        const pct = snapshot.detected.irpfSharePct;
-        suggestion = (
-          <Suggestion
-            text={`${pct} % ${locale === "fr" ? "de ta base facturée cette année a une retenue IRPF" : "de tu base facturada este año lleva retención de IRPF"}`}
-            active={answers.retention70 === s}
-            onUse={() => setAnswers((a) => ({ ...a, retention70: s }))}
-          />
-        );
-      }
-      if (step === 5 && suggestions.crypto) {
-        suggestion = (
-          <Suggestion
-            text={`${snapshot.crypto.opsCount} ${locale === "fr" ? "opération(s) crypto enregistrée(s) dans Cripto cette année" : "operación(es) cripto registradas en Cripto este año"}`}
-            active={answers.crypto === "yes"}
-            onUse={() => setAnswers((a) => ({ ...a, crypto: "yes" }))}
-          />
-        );
-      }
     } else if (step === 2) {
+      const sug = suggestions.foreignExpenses;
       body = (
-        <div className="grid gap-2 sm:grid-cols-2">
+        <div className="grid gap-2">
           {c.foreignOpts.map((o) => (
-            <OptionButton key={o.value} selected={answers.foreignExpenses === o.value} label={o.label} onClick={() => setAnswers((a) => ({ ...a, foreignExpenses: o.value }))} />
+            <OptionButton key={o.value} recommended={sug === o.value} selected={answers.foreignExpenses === o.value} label={o.label} onClick={() => setAnswers((a) => ({ ...a, foreignExpenses: o.value }))} />
           ))}
         </div>
       );
-      const s = suggestions.foreignExpenses;
-      if (s) {
-        suggestion = (
-          <Suggestion
-            text={c.foreignOpts.find((o) => o.value === s)?.label ?? s}
-            active={answers.foreignExpenses === s}
-            onUse={() => setAnswers((a) => ({ ...a, foreignExpenses: s }))}
-          />
-        );
-      }
     } else if (step === 6) {
       body = (
-        <div className="grid gap-2 sm:grid-cols-3">
+        <div className="grid gap-2">
           {c.over50kOpts.map((o) => (
             <OptionButton key={o.value} selected={answers.over50k === o.value} label={o.label} onClick={() => setAnswers((a) => ({ ...a, over50k: o.value }))} />
           ))}
@@ -259,40 +224,69 @@ export function Asistente() {
 
     const answered = isStepAnswered(answers, step);
     const last = step === QUIZ_STEPS - 1;
+    const hasSuggestion = bodyHasSuggestion(step);
 
     return (
-      <section className="paper-card rounded-2xl p-5 md:p-6">
-        <div className="flex items-center justify-between text-xs text-muted">
-          <span className="uppercase tracking-[0.16em] text-terracotta">{c.quizTitle}</span>
-          <span className="tabular">{c.stepOf(step + 1, QUIZ_STEPS)}</span>
+      <div className="flex min-h-[calc(100dvh-5rem)] flex-col items-center justify-center px-4 py-8">
+        <div className="mx-auto w-full max-w-[460px]">
+          <section className="paper-card rounded-2xl p-5 sm:p-6">
+            <div className="flex items-center justify-between gap-3 text-xs text-muted">
+              <span className="tabular font-medium">{c.stepOf(step + 1, QUIZ_STEPS)}</span>
+              {welcome ? (
+                <button type="button" onClick={skipWelcome} className="text-xs text-muted underline underline-offset-2 hover:text-ink">
+                  {c.welcomeSkipShort}
+                </button>
+              ) : (
+                <span className="text-[11px] uppercase tracking-[0.14em] text-muted/80">{c.quizTitle}</span>
+              )}
+            </div>
+            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-paper-2">
+              <div className="h-full rounded-full bg-olive transition-all" style={{ width: `${((step + (answered ? 1 : 0)) / QUIZ_STEPS) * 100}%` }} />
+            </div>
+
+            <h1 className="mt-5 font-display text-lg leading-snug sm:text-xl">{q.title}</h1>
+            {q.help ? <p className="mt-1.5 text-xs leading-relaxed text-muted">{q.help}</p> : null}
+            {step === 0 ? <p className="mt-1 text-xs text-muted">{c.multiHint}</p> : null}
+
+            <div className="mt-4">{body}</div>
+            {hasSuggestion ? <p className="mt-2 text-[11px] text-muted">{c.suggestedBadge} = {c.suggested}</p> : null}
+
+            <div className="mt-5 flex items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={() => setStep((s) => Math.max(0, s - 1))}
+                disabled={step === 0}
+                className="rounded-lg px-3 py-2 text-sm text-ink-soft hover:bg-paper-2 disabled:opacity-30"
+              >
+                ← {c.back}
+              </button>
+              <button
+                type="button"
+                disabled={!answered}
+                onClick={() => (last ? setDone(true) : setStep((s) => s + 1))}
+                className="rounded-xl bg-terracotta px-4 py-2 text-sm font-medium text-[#fbf6ee] hover:bg-terracotta-deep disabled:opacity-40"
+              >
+                {last ? c.seeResults : c.next} →
+              </button>
+            </div>
+          </section>
+
+          <div className="mt-3 text-center">
+            {!quizChatOpen ? (
+              <button
+                type="button"
+                onClick={() => setQuizChatOpen(true)}
+                className="text-xs text-muted underline underline-offset-2 hover:text-ink"
+              >
+                {c.chatDirect}
+              </button>
+            ) : null}
+            <p className="mt-2 text-center text-[11px] leading-relaxed text-ink-soft/80">{c.disclaimerShort}</p>
+          </div>
+
+          {quizChatOpen ? <Chat /> : null}
         </div>
-        <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-paper-2">
-          <div className="h-full rounded-full bg-olive transition-all" style={{ width: `${((step + (answered ? 1 : 0)) / QUIZ_STEPS) * 100}%` }} />
-        </div>
-        <h2 className="mt-5 font-display text-xl leading-tight md:text-2xl">{q.title}</h2>
-        {q.help ? <p className="mt-1.5 text-sm text-muted">{q.help}</p> : null}
-        {step === 0 ? <p className="mt-1 text-xs text-muted">{c.multiHint}</p> : null}
-        <div className="mt-4">{body}</div>
-        {suggestion}
-        <div className="mt-6 flex items-center justify-between gap-2">
-          <button
-            type="button"
-            onClick={() => setStep((s) => Math.max(0, s - 1))}
-            disabled={step === 0}
-            className="rounded-xl border border-line px-4 py-2.5 text-sm text-ink-soft hover:bg-paper-2 disabled:opacity-40"
-          >
-            ← {c.back}
-          </button>
-          <button
-            type="button"
-            disabled={!answered}
-            onClick={() => (last ? setDone(true) : setStep((s) => s + 1))}
-            className="rounded-xl bg-terracotta px-5 py-2.5 text-sm font-medium text-[#fbf6ee] hover:bg-terracotta-deep disabled:opacity-40"
-          >
-            {last ? c.seeResults : c.next} →
-          </button>
-        </div>
-      </section>
+      </div>
     );
   }
 
@@ -385,9 +379,9 @@ export function Asistente() {
 
   function Chat() {
     return (
-      <section id="chat" className="paper-card mt-6 rounded-2xl p-5 md:p-6">
+      <section id="chat" className="paper-card mt-6 rounded-2xl p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-display text-xl md:text-2xl">{c.chatTitle}</h2>
+          <h2 className="font-display text-lg sm:text-xl">{c.chatTitle}</h2>
           {chat.length ? (
             <button type="button" onClick={() => { setChat([]); setChatState("idle"); }} className="text-xs text-muted underline underline-offset-2">
               {c.chatClear}
@@ -463,32 +457,14 @@ export function Asistente() {
     );
   }
 
+  if (!done) return renderStep();
+
   return (
-    <div>
-      {welcome && !done ? (
-        <div className="mb-5 flex flex-col gap-3 rounded-2xl border border-olive/30 bg-olive px-5 py-4 text-[#f6f3ec] sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p className="font-display text-lg">{c.welcomeTitle}</p>
-            <p className="mt-1 text-sm opacity-90">{c.welcomeBody}</p>
-          </div>
-          <button type="button" onClick={skipWelcome} className="shrink-0 self-start text-sm underline underline-offset-2 opacity-90 hover:opacity-100 sm:self-center">
-            {c.welcomeSkip}
-          </button>
-        </div>
-      ) : null}
-
-      <PageTitle kicker={c.kicker} title={c.title} />
-      <p className="-mt-2 mb-4 text-sm leading-relaxed text-ink-soft">{c.intro}</p>
-      <div className="mb-5 rounded-2xl border border-sand/60 bg-[#fbf3e2] px-4 py-3 text-sm leading-relaxed text-ink-soft">
-        <strong className="text-ink">{c.disclaimerTitle}:</strong> {c.disclaimer}
-      </div>
-
-      {!done ? (
-        renderStep()
-      ) : plan ? (
+    <div className="mx-auto w-full max-w-2xl px-4 py-2 sm:py-4">
+      {plan ? (
         <div className="space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-display text-2xl">{c.resultsTitle}</h2>
+            <h1 className="font-display text-xl sm:text-2xl">{c.resultsTitle}</h1>
             <div className="flex gap-2">
               <button type="button" onClick={() => { setDone(false); setStep(0); }} className="rounded-xl border border-line px-3 py-2 text-sm text-ink-soft hover:bg-paper-2">
                 {c.editAnswers}
@@ -498,7 +474,7 @@ export function Asistente() {
               </button>
             </div>
           </div>
-          <div className="grid gap-5 lg:grid-cols-[1.6fr_1fr]">
+          <div className="space-y-5">
             <div className="space-y-5">
               <div>
                 <h3 className="mb-2 text-[11px] uppercase tracking-[0.18em] text-terracotta">{c.quarterly}</h3>
@@ -540,7 +516,7 @@ export function Asistente() {
 
       <Chat />
 
-      <p className="mt-6 text-xs leading-relaxed text-muted">{c.disclaimer}</p>
+      <p className="mt-5 text-center text-xs leading-relaxed text-muted">{c.disclaimer}</p>
     </div>
   );
 }

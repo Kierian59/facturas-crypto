@@ -84,7 +84,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   if (isPrint) return <>{children}</>;
 
   if (!settings.onboarded) {
-    return <>{children}</>;
+    // Sin menú todavía, pero con el mismo margen horizontal que el resto de la app
+    // (p. ej. /asistente?welcome=1 justo después del registro).
+    return <main className="mx-auto w-full max-w-5xl px-4 py-5 md:px-8 md:py-8">{children}</main>;
   }
 
   const banner =

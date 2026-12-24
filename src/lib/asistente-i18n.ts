@@ -77,6 +77,10 @@ export type AsistenteCopy = {
   welcomeDoneTitle: string;
   welcomeDoneBody: string;
   welcomeGoPanel: string;
+  welcomeSkipShort: string;
+  suggestedBadge: string;
+  chatDirect: string;
+  disclaimerShort: string;
 };
 
 const es: AsistenteCopy = {
@@ -86,7 +90,7 @@ const es: AsistenteCopy = {
   disclaimerTitle: "Herramienta de orientación",
   disclaimer: "Este asistente es una herramienta de orientación general. No es asesoramiento fiscal oficial y no sustituye tu responsabilidad como contribuyente ante la AEAT. Comprueba siempre los modelos, casillas y plazos en la sede de la AEAT.",
   quizTitle: "Quiz de modelos",
-  stepOf: (n, t) => `Pregunta ${n} de ${t}`,
+  stepOf: (n, t) => `Paso ${n} de ${t}`,
   back: "Atrás",
   next: "Siguiente",
   seeResults: "Ver mis modelos",
@@ -97,7 +101,7 @@ const es: AsistenteCopy = {
   useSuggestion: "Usar esta sugerencia",
   questions: [
     { title: "¿Dónde están tus clientes?", help: "Cuenta los clientes a los que has facturado este año." },
-    { title: "¿Más del 70 % de tus ingresos llevan retención de IRPF en factura?", help: "Las retenciones aparecen en facturas a empresas o profesionales españoles. Si cobras de clientes extranjeros, normalmente no hay retención." },
+    { title: "¿Más del 70 % de tus ingresos llevan retención de IRPF en factura?", help: "Típico en facturas a empresas españolas; con clientes extranjeros normalmente no hay retención." },
     { title: "¿Tienes gastos con proveedores extranjeros (SaaS, servidores, herramientas)?", help: "Por ejemplo, suscripciones a herramientas online facturadas desde Irlanda, EE. UU., etc." },
     { title: "¿Alquilas una oficina o local comercial con retención?", help: "Si el casero es empresa o profesional, normalmente te retiene el IRPF del alquiler." },
     { title: "¿Tienes empleados o pagas a profesionales españoles con retención de IRPF?", help: "Por ejemplo, nóminas o facturas de un gestor con retención." },
@@ -218,6 +222,10 @@ const es: AsistenteCopy = {
   welcomeTitle: "¡Bienvenido/a a Facturas Crypto!",
   welcomeBody: "Paso 1: responde 7 preguntas (1 min) para saber exactamente qué modelos de Hacienda necesitas.",
   welcomeSkip: "Saltar e ir al panel",
+  welcomeSkipShort: "Saltar",
+  suggestedBadge: "Sugerido",
+  chatDirect: "¿Prefieres preguntar directo a la IA?",
+  disclaimerShort: "Herramienta de orientación general, no asesoramiento fiscal oficial. Comprueba siempre en la sede de la AEAT.",
   welcomeDoneTitle: "¡Listo! Ya sabes qué modelos te tocan.",
   welcomeDoneBody: "Siguiente paso: configura tus datos si aún no lo has hecho y crea tu primera factura.",
   welcomeGoPanel: "Ir a mi panel y crear mi primera factura",
@@ -230,7 +238,7 @@ const fr: AsistenteCopy = {
   disclaimerTitle: "Outil d'orientation",
   disclaimer: "Cet assistant est un outil d'orientation générale. Ce n'est pas un conseil fiscal officiel et il ne remplace pas ta responsabilité de contribuable devant l'AEAT. Vérifie toujours les modèles, cases et délais sur le site de l'AEAT.",
   quizTitle: "Quiz des modèles",
-  stepOf: (n, t) => `Question ${n} sur ${t}`,
+  stepOf: (n, t) => `Étape ${n} sur ${t}`,
   back: "Retour",
   next: "Suivant",
   seeResults: "Voir mes modèles",
@@ -241,7 +249,7 @@ const fr: AsistenteCopy = {
   useSuggestion: "Utiliser cette suggestion",
   questions: [
     { title: "Où sont tes clients ?", help: "Compte les clients à qui tu as facturé cette année." },
-    { title: "Plus de 70 % de tes revenus ont-ils une retenue IRPF sur la facture ?", help: "Les retenues apparaissent sur les factures aux entreprises ou professionnels espagnols. Avec des clients étrangers, il n'y a en général pas de retenue." },
+    { title: "Plus de 70 % de tes revenus ont-ils une retenue IRPF sur la facture ?", help: "Typique des factures aux entreprises espagnoles ; avec des clients étrangers, en général pas de retenue." },
     { title: "As-tu des dépenses chez des fournisseurs étrangers (SaaS, serveurs, outils) ?", help: "Par exemple, des abonnements à des outils en ligne facturés depuis l'Irlande, les États-Unis, etc." },
     { title: "Loues-tu un bureau ou un local commercial avec retenue ?", help: "Si le bailleur est une entreprise ou un professionnel, il retient en général l'IRPF sur le loyer." },
     { title: "As-tu des salariés ou paies-tu des professionnels espagnols avec retenue IRPF ?", help: "Par exemple, des salaires ou la facture d'un gestor avec retenue." },
@@ -362,6 +370,10 @@ const fr: AsistenteCopy = {
   welcomeTitle: "Bienvenue sur Facturas Crypto !",
   welcomeBody: "Étape 1 : réponds à 7 questions (1 min) pour savoir exactement quels modèles Hacienda tu dois remplir.",
   welcomeSkip: "Passer et aller au tableau",
+  welcomeSkipShort: "Passer",
+  suggestedBadge: "Suggéré",
+  chatDirect: "Tu préfères poser ta question directement à l'IA ?",
+  disclaimerShort: "Outil d'orientation générale, pas un conseil fiscal officiel. Vérifie toujours sur le site de l'AEAT.",
   welcomeDoneTitle: "C'est fait ! Tu sais quels modèles te concernent.",
   welcomeDoneBody: "Étape suivante : configure tes données si ce n'est pas déjà fait et crée ta première facture.",
   welcomeGoPanel: "Aller à mon tableau et créer ma première facture",
