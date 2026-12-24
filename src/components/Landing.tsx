@@ -502,7 +502,7 @@ function Brand({ sub }: { sub: string }) {
     <Link href="/" className="flex min-w-0 items-center gap-2.5">
       <span className="stamp shrink-0 text-base">F</span>
       <span className="flex min-w-0 flex-col leading-none">
-        <span className="whitespace-nowrap font-display text-[1.05rem] tracking-tight max-[359px]:hidden sm:text-[1.15rem]">Facturas Crypto</span>
+        <span className="whitespace-nowrap font-display text-[1.05rem] tracking-tight max-[389px]:hidden sm:text-[1.15rem]">Facturas Crypto</span>
         <span className="mt-1 hidden truncate text-[11px] text-muted min-[400px]:block">{sub}</span>
       </span>
     </Link>
