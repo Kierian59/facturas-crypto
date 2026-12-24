@@ -502,8 +502,8 @@ function Brand({ sub }: { sub: string }) {
     <Link href="/" className="flex min-w-0 items-center gap-2.5">
       <span className="stamp shrink-0 text-base">F</span>
       <span className="flex min-w-0 flex-col leading-none">
-        <span className="whitespace-nowrap font-display text-[1.05rem] tracking-tight sm:text-[1.15rem]">Facturas Crypto</span>
-        <span className="mt-1 truncate text-[11px] text-muted">{sub}</span>
+        <span className="whitespace-nowrap font-display text-[1.05rem] tracking-tight max-[359px]:hidden sm:text-[1.15rem]">Facturas Crypto</span>
+        <span className="mt-1 hidden truncate text-[11px] text-muted min-[400px]:block">{sub}</span>
       </span>
     </Link>
   );
@@ -722,7 +722,7 @@ export function Landing() {
 
       {/* header */}
       <header className="sticky top-0 z-40 border-b border-line/60 bg-paper/75 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 md:px-8">
+        <div className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-3 sm:gap-3 md:px-8">
           <Brand sub={c.brandSub} />
           <nav className="ml-auto hidden items-center gap-6 text-sm text-ink-soft lg:flex">
             <a href="#como-funciona" className="transition-colors hover:text-ink">{c.nav.how}</a>
