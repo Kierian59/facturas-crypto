@@ -13,7 +13,7 @@ import { PaywallCard } from "@/components/BillingActions";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { ready, settings, updateSettings, subscription, invoices } = useStore();
-  const { userId } = useAuth();
+  const { userId, isSignedIn } = useAuth();
   const b = billingCopy(settings.locale);
   const expired = subscription?.access === "expired";
   const t = useT();
@@ -63,6 +63,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     { href: "/asistente", label: settings.locale === "fr" ? "Assistant fiscal" : "Asistente fiscal", icon: IconSpark },
     ...NAV.slice(6),
   ];
+
+  // Landing pública en "/" para visitantes: sin menú de la app.
+  if (pathname === "/" && !isSignedIn) {
+    return <>{children}</>;
+  }
 
   if (!ready) {
     return (
