@@ -4,7 +4,7 @@ import { PageTitle } from "@/components/ui";
 import { AEAT_LINKS } from "@/lib/aeat";
 
 export const metadata: Metadata = {
-  title: "Ayuda · Declarar tus criptos a Hacienda · Sinfisca",
+  title: "Ayuda · Declarar tus criptos a Hacienda · SINFISCA",
   description:
     "Guía paso a paso para autónomos cobrados en crypto: facturas en EUR, modelos 303 y 130, Renta, modelo 721 y documentos a conservar.",
 };

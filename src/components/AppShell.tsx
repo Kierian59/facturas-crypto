@@ -74,7 +74,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="min-h-dvh grid place-items-center">
         <div className="text-center">
           <div className="stamp mx-auto text-lg">S</div>
-          <p className="mt-3 font-display text-lg">Sinfisca</p>
+          <p className="mt-3 font-display text-lg">SINFISCA</p>
           <p className="text-sm text-muted">{t.loading}</p>
         </div>
       </div>
@@ -118,7 +118,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <Link href="/" className="flex items-center gap-3 mb-8">
           <span className="stamp text-base">S</span>
           <span>
-            <span className="block font-display text-[1.15rem] leading-tight">Sinfisca</span>
+            <span className="block font-display text-[1.15rem] leading-tight">SINFISCA</span>
             <span className="block text-[11px] uppercase tracking-[0.16em] text-muted">
               {t.cryptoEur}
             </span>
@@ -168,7 +168,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="pb-24 md:pb-0">
         <header className="no-print md:hidden sticky top-0 z-20 flex items-center gap-3 border-b border-line bg-paper/90 px-4 py-3 backdrop-blur">
           <span className="stamp text-sm">S</span>
-          <span className="font-display text-lg">Sinfisca</span>
+          <span className="font-display text-lg">SINFISCA</span>
           <span className="ml-auto flex items-center gap-2">
             <LanguageToggle locale={settings.locale} onChange={setLocale} />
             <UserButton />

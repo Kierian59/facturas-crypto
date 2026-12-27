@@ -12,7 +12,7 @@ const dmSans = DM_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Sinfisca · Facturación y asistente fiscal para autónomos en España",
+  title: "SINFISCA · Facturación y asistente fiscal para autónomos en España",
   description:
     "Facturas en EUR, gastos deducibles y quiz IA que te dice qué modelos de Hacienda presentar (303, 130, 349, 100…). Para autónomos en España, cobres por transferencia, tarjeta, Stripe, PayPal o Wise.",
 };

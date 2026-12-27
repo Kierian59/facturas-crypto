@@ -65,7 +65,7 @@ export default function BienvenuePage() {
         <div className="flex items-center gap-3 mb-6">
           <span className="stamp">S</span>
           <div className="flex-1">
-            <p className="font-display text-2xl leading-tight">Sinfisca</p>
+            <p className="font-display text-2xl leading-tight">SINFISCA</p>
             <p className="text-xs uppercase tracking-[0.16em] text-muted">{t.onboarding.tagline}</p>
           </div>
           <LanguageToggle locale={form.locale} onChange={setLocale} />

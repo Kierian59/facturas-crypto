@@ -6,7 +6,7 @@ export default function SignInPage() {
       <div className="w-full max-w-md space-y-6">
         <div className="text-center space-y-2">
           <span className="stamp mx-auto text-lg inline-grid place-items-center">S</span>
-          <h1 className="font-display text-2xl">Sinfisca</h1>
+          <h1 className="font-display text-2xl">SINFISCA</h1>
           <p className="text-sm text-muted">
             Continuer avec Google · Continuar con Google
           </p>

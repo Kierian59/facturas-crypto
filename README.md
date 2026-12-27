@@ -1,4 +1,4 @@
-# Sinfisca
+# SINFISCA
 
 Outil de facturation avec comptes Google (Clerk) + Neon Postgres.
 
