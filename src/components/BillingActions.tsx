@@ -74,7 +74,7 @@ export function PaywallCard() {
   const b = billingCopy(settings.locale);
   return (
     <div className="mx-auto max-w-lg paper-card rounded-3xl p-7 text-center">
-      <span className="stamp mx-auto text-base">F</span>
+      <span className="stamp mx-auto text-base">S</span>
       <p className="mt-4 text-[11px] uppercase tracking-[0.18em] text-terracotta">{b.readOnly}</p>
       <h1 className="mt-1 font-display text-3xl">{b.expiredTitle}</h1>
       <p className="mt-3 text-sm leading-relaxed text-ink-soft">{b.expiredBody}</p>

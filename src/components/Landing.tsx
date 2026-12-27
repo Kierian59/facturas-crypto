@@ -142,11 +142,11 @@ const COPY: Record<Lang, Copy> = {
       items: ["Esperas a que te contesten", "Intercambios de emails cada trimestre", "Facturas, gastos y declaraciones en sitios distintos", "Difícil saber qué modelos te tocan sin preguntar"],
     },
     ours: {
-      name: "Facturas Crypto",
+      name: "Sinfisca",
       price: "8,99 €/mes",
       items: ["Quiz IA inmediato con tus modelos", "Facturas, gastos y guía 303 / 130 en el mismo sitio", "Tus cifras del trimestre preparadas al momento", "7 días gratis para probarlo, sin tarjeta"],
     },
-    compareNote: "Facturas Crypto es una herramienta de orientación y gestión: no presenta tus impuestos ni sustituye el consejo de un profesional cuando tu caso lo requiere.",
+    compareNote: "Sinfisca es una herramienta de orientación y gestión: no presenta tus impuestos ni sustituye el consejo de un profesional cuando tu caso lo requiere.",
     featuresTitle: "Todo lo que necesita tu actividad, en un solo sitio",
     featuresSub: "Desde la primera factura hasta el resumen del trimestre, sin hojas de cálculo.",
     features: [
@@ -186,9 +186,9 @@ const COPY: Record<Lang, Copy> = {
     ],
     finalTitle: "Descubre en 1 minuto qué tienes que declarar",
     finalBody: "Haz el quiz IA gratis y empieza a ordenar tus facturas y gastos hoy mismo.",
-    disclaimer: "Facturas Crypto es una herramienta de gestión y orientación. No es asesoramiento fiscal ni un sistema VERI*FACTU.",
+    disclaimer: "Sinfisca es una herramienta de gestión y orientación. No es asesoramiento fiscal ni un sistema VERI*FACTU.",
     footerLinks: { how: "Cómo funciona", pricing: "Precio", faq: "Preguntas", signIn: "Iniciar sesión" },
-    footer: "© 2026 Facturas Crypto",
+    footer: "© 2026 Sinfisca",
   },
   en: {
     brandSub: "Self-employed in Spain",
@@ -251,11 +251,11 @@ const COPY: Record<Lang, Copy> = {
       items: ["You wait for replies", "Email back-and-forth every quarter", "Invoices, expenses and filings in different places", "Hard to know which forms apply without asking"],
     },
     ours: {
-      name: "Facturas Crypto",
+      name: "Sinfisca",
       price: "€8.99/month",
       items: ["Instant AI quiz with your forms", "Invoices, expenses and 303 / 130 guide in one place", "Your quarterly figures ready right away", "7 days free to try it, no card"],
     },
-    compareNote: "Facturas Crypto is a guidance and management tool: it does not file your taxes and does not replace professional advice when your situation calls for it.",
+    compareNote: "Sinfisca is a guidance and management tool: it does not file your taxes and does not replace professional advice when your situation calls for it.",
     featuresTitle: "Everything your business needs, in one place",
     featuresSub: "From your first invoice to the quarterly summary, without spreadsheets.",
     features: [
@@ -295,9 +295,9 @@ const COPY: Record<Lang, Copy> = {
     ],
     finalTitle: "Find out in 1 minute what you need to declare",
     finalBody: "Take the AI quiz for free and start organising your invoices and expenses today.",
-    disclaimer: "Facturas Crypto is a management and guidance tool. It is not tax advice and not a VERI*FACTU system.",
+    disclaimer: "Sinfisca is a management and guidance tool. It is not tax advice and not a VERI*FACTU system.",
     footerLinks: { how: "How it works", pricing: "Pricing", faq: "FAQ", signIn: "Sign in" },
-    footer: "© 2026 Facturas Crypto",
+    footer: "© 2026 Sinfisca",
   },
   fr: {
     brandSub: "Autónomos Espagne",
@@ -360,11 +360,11 @@ const COPY: Record<Lang, Copy> = {
       items: ["Tu attends qu'on te réponde", "Des échanges d'emails chaque trimestre", "Factures, dépenses et déclarations à des endroits différents", "Difficile de savoir quels modèles te concernent sans demander"],
     },
     ours: {
-      name: "Facturas Crypto",
+      name: "Sinfisca",
       price: "8,99 €/mois",
       items: ["Quiz IA immédiat avec tes modèles", "Factures, dépenses et guide 303 / 130 au même endroit", "Tes chiffres du trimestre prêts tout de suite", "7 jours gratuits pour essayer, sans carte"],
     },
-    compareNote: "Facturas Crypto est un outil d'orientation et de gestion : il ne dépose pas tes déclarations et ne remplace pas l'avis d'un professionnel quand ta situation le demande.",
+    compareNote: "Sinfisca est un outil d'orientation et de gestion : il ne dépose pas tes déclarations et ne remplace pas l'avis d'un professionnel quand ta situation le demande.",
     featuresTitle: "Tout ce dont ton activité a besoin, au même endroit",
     featuresSub: "De la première facture au résumé du trimestre, sans tableur.",
     features: [
@@ -404,9 +404,9 @@ const COPY: Record<Lang, Copy> = {
     ],
     finalTitle: "Découvre en 1 minute ce que tu dois déclarer",
     finalBody: "Fais le quiz IA gratuitement et commence à organiser tes factures et tes dépenses dès aujourd'hui.",
-    disclaimer: "Facturas Crypto est un outil de gestion et d'orientation. Ce n'est pas un conseil fiscal ni un système VERI*FACTU.",
+    disclaimer: "Sinfisca est un outil de gestion et d'orientation. Ce n'est pas un conseil fiscal ni un système VERI*FACTU.",
     footerLinks: { how: "Comment ça marche", pricing: "Tarif", faq: "Questions", signIn: "Se connecter" },
-    footer: "© 2026 Facturas Crypto",
+    footer: "© 2026 Sinfisca",
   },
 };
 
@@ -601,9 +601,9 @@ function LangSwitch({ lang, onChange }: { lang: Lang; onChange: (l: Lang) => voi
 
 function Brand({ sub }: { sub: string }) {
   return (
-    <Link href="/" className="flex min-w-0 items-center gap-2.5" aria-label={`Facturas Crypto · ${sub}`}>
-      <span className="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-full bg-lime text-[17px] font-extrabold text-forest">F</span>
-      <span className="whitespace-nowrap text-[1.1rem] font-extrabold tracking-[-0.03em] text-forest max-[389px]:hidden sm:text-[1.2rem]">Facturas Crypto</span>
+    <Link href="/" className="flex min-w-0 items-center gap-2.5" aria-label={`Sinfisca · ${sub}`}>
+      <span className="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-full bg-lime text-[17px] font-extrabold text-forest">S</span>
+      <span className="whitespace-nowrap text-[1.1rem] font-extrabold tracking-[-0.03em] text-forest max-[389px]:hidden sm:text-[1.2rem]">Sinfisca</span>
     </Link>
   );
 }

@@ -63,9 +63,9 @@ export default function BienvenuePage() {
     <div className="min-h-dvh flex items-center justify-center px-4 py-10">
       <div className="w-full max-w-lg">
         <div className="flex items-center gap-3 mb-6">
-          <span className="stamp">F</span>
+          <span className="stamp">S</span>
           <div className="flex-1">
-            <p className="font-display text-2xl leading-tight">Facturas</p>
+            <p className="font-display text-2xl leading-tight">Sinfisca</p>
             <p className="text-xs uppercase tracking-[0.16em] text-muted">{t.onboarding.tagline}</p>
           </div>
           <LanguageToggle locale={form.locale} onChange={setLocale} />

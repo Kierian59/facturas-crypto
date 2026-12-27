@@ -1,4 +1,4 @@
-# Facturas Crypto
+# Sinfisca
 
 Outil de facturation avec comptes Google (Clerk) + Neon Postgres.
 

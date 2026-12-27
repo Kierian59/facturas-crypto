@@ -14,7 +14,7 @@ const es = {
   disclaimer:
     "Herramienta de seguimiento local — no es un depósito AEAT / Verifactu. Los importes « a declarar » son orientativos, no es un asesoramiento fiscal.",
   lang: "Idioma",
-  cryptoEur: "crypto · EUR",
+  cryptoEur: "Autónomos España",
   networkOther: "Otro",
   horsUE: "fuera de la UE",
   inUE: "UE",
@@ -129,7 +129,7 @@ const es = {
   },
 
   onboarding: {
-    tagline: "archivo crypto · EUR",
+    tagline: "Autónomos España",
     stepOf: (n: number, total: number) => `Paso ${n} / ${total}`,
     step0Title: "Tú, en la factura",
     step0Body: "Estos campos aparecen en cada documento. Podrás cambiarlos más tarde.",
@@ -605,7 +605,7 @@ const fr: Dict = {
   disclaimer:
     "Outil de suivi local — pas un dépôt AEAT / Verifactu. Les montants « à déclarer » sont indicatifs, ce n’est pas un conseil fiscal.",
   lang: "Langue",
-  cryptoEur: "crypto · EUR",
+  cryptoEur: "Autónomos Espagne",
   networkOther: "Autre",
   horsUE: "hors UE",
   inUE: "UE",
@@ -715,7 +715,7 @@ const fr: Dict = {
   },
 
   onboarding: {
-    tagline: "classeur crypto · EUR",
+    tagline: "Autónomos Espagne",
     stepOf: (n: number, total: number) => `Étape ${n} / ${total}`,
     step0Title: "Toi, sur la factura",
     step0Body: "Ces champs figurent sur chaque document. Tu pourras les modifier plus tard.",

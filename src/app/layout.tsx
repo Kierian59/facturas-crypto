@@ -12,9 +12,9 @@ const dmSans = DM_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Facturas Crypto · Facturación y asistente fiscal para autónomos en España",
+  title: "Sinfisca · Facturación y asistente fiscal para autónomos en España",
   description:
-    "Facturas en EUR, gastos deducibles y quiz IA que te dice qué modelos de Hacienda presentar (303, 130, 349, 100…). Para autónomos en España, cobres por transferencia, Stripe, PayPal, Wise o cripto.",
+    "Facturas en EUR, gastos deducibles y quiz IA que te dice qué modelos de Hacienda presentar (303, 130, 349, 100…). Para autónomos en España, cobres por transferencia, tarjeta, Stripe, PayPal o Wise.",
 };
 
 export const viewport: Viewport = {

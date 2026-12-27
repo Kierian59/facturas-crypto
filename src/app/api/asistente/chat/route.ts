@@ -14,7 +14,7 @@ const MAX_CHARS = 1500;
 
 type ChatMsg = { role: "user" | "assistant"; content: string };
 
-const SYSTEM = `Eres el asistente fiscal de la app Facturas Crypto. Ayudas a autónomos en España (cobren por transferencia, tarjeta, Stripe, PayPal, Wise o crypto) a entender qué modelos de Hacienda deben presentar y cómo prepararlos.
+const SYSTEM = `Eres el asistente fiscal de la app Sinfisca. Ayudas a autónomos en España (cobren por transferencia, tarjeta, Stripe, PayPal, Wise o crypto) a entender qué modelos de Hacienda deben presentar y cómo prepararlos.
 
 Reglas:
 - Responde en el idioma del usuario: español si escribe en español, francés si escribe en francés. Si no está claro, usa el idioma de la interfaz indicado.
