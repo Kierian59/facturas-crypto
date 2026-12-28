@@ -438,11 +438,11 @@ const HERO: Record<Lang, HeroCopy> = {
     titleLead: "Factura, controla tus gastos y ",
     titleMark: "sabe qué modelos",
     titleEnd: " presentar a Hacienda.",
-    step: "Paso 1 de 6",
-    question: "¿En qué divisa cobras tus facturas?",
-    euro: "Euro (EUR)",
-    dollar: "Dólar (USD) u otra divisa",
-    crypto: "Cripto",
+    step: "Paso 2 de 6",
+    question: "¿Dónde están tus clientes?",
+    euro: "España",
+    dollar: "Otros países de la UE",
+    crypto: "Fuera de la UE",
     next: "Siguiente",
     resKicker: "Resultado del quiz IA",
     resTitle: "Tus modelos este trimestre",
@@ -461,11 +461,11 @@ const HERO: Record<Lang, HeroCopy> = {
     titleLead: "Invoice, track your expenses and ",
     titleMark: "know which forms",
     titleEnd: " to file with Hacienda.",
-    step: "Step 1 of 6",
-    question: "Which currency do you get paid in?",
-    euro: "Euro (EUR)",
-    dollar: "Dollar (USD) or another currency",
-    crypto: "Crypto",
+    step: "Step 2 of 6",
+    question: "Where are your clients?",
+    euro: "Spain",
+    dollar: "Other EU countries",
+    crypto: "Outside the EU",
     next: "Next",
     resKicker: "AI quiz result",
     resTitle: "Your forms this quarter",
@@ -484,11 +484,11 @@ const HERO: Record<Lang, HeroCopy> = {
     titleLead: "Facture, suis tes dépenses et ",
     titleMark: "sache quels modèles",
     titleEnd: " déclarer à Hacienda.",
-    step: "Étape 1 sur 6",
-    question: "Dans quelle devise encaisses-tu tes factures ?",
-    euro: "Euro (EUR)",
-    dollar: "Dollar (USD) ou autre devise",
-    crypto: "Crypto",
+    step: "Étape 2 sur 6",
+    question: "Où sont tes clients ?",
+    euro: "Espagne",
+    dollar: "Autres pays de l'UE",
+    crypto: "Hors UE",
     next: "Suivant",
     resKicker: "Résultat du quiz IA",
     resTitle: "Tes modèles ce trimestre",
@@ -610,9 +610,9 @@ function Brand({ sub }: { sub: string }) {
 
 function HeroMock({ m, h }: { m: Copy["mock"]; h: HeroCopy }) {
   const opts = [
-    { e: "€", label: h.euro, sel: true },
-    { e: "$", label: h.dollar, sel: false },
-    { e: "₿", label: h.crypto, sel: false },
+    { e: "🇪🇸", label: h.euro, sel: true },
+    { e: "🇪🇺", label: h.dollar, sel: true },
+    { e: "🌍", label: h.crypto, sel: false },
   ];
   return (
     <div className="relative mx-auto w-full max-w-[560px] pb-16 sm:pb-20 lg:h-[700px] lg:max-w-none lg:pb-0" aria-hidden>
@@ -631,7 +631,7 @@ function HeroMock({ m, h }: { m: Copy["mock"]; h: HeroCopy }) {
           <span className="text-[13px] font-bold text-muted">{h.step}</span>
         </div>
         <div className="mt-4 h-2 overflow-hidden rounded-full bg-paper-2">
-          <div className="h-full w-[16.6%] rounded-full bg-lime" />
+          <div className="h-full w-[33.3%] rounded-full bg-lime" />
         </div>
         <p className="mb-3.5 mt-5 text-[1.3rem] font-extrabold leading-[1.15] tracking-[-0.025em] text-forest sm:text-[22px]">{h.question}</p>
         <div className="space-y-[9px]">
