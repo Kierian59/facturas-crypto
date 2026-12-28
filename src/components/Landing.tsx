@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useAuth } from "@clerk/nextjs";
 import { useEffect, useState, type ReactNode } from "react";
+import { SinfiscaMark } from "@/components/SinfiscaMark";
 
 type Lang = "es" | "en" | "fr";
 const LANGS: Lang[] = ["es", "en", "fr"];
@@ -600,7 +601,7 @@ function LangSwitch({ lang, onChange }: { lang: Lang; onChange: (l: Lang) => voi
 function Brand({ sub }: { sub: string }) {
   return (
     <Link href="/" className="flex min-w-0 items-center gap-2.5" aria-label={`SINFISCA · ${sub}`}>
-      <span className="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-full bg-lime text-[17px] font-extrabold text-forest">S</span>
+      <SinfiscaMark size={34} />
       <span className="whitespace-nowrap text-[1.1rem] font-extrabold tracking-[0.04em] text-forest max-[389px]:hidden sm:text-[1.2rem]">SINFISCA</span>
     </Link>
   );

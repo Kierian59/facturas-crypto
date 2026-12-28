@@ -10,6 +10,7 @@ import { LanguageToggle } from "@/components/ui";
 import { activityForLocale, type Locale } from "@/lib/i18n";
 import { billingCopy } from "@/lib/billing-i18n";
 import { PaywallCard } from "@/components/BillingActions";
+import { SinfiscaMark } from "@/components/SinfiscaMark";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { ready, settings, updateSettings, subscription, invoices } = useStore();
@@ -73,7 +74,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     return (
       <div className="min-h-dvh grid place-items-center">
         <div className="text-center">
-          <div className="stamp mx-auto text-lg">S</div>
+          <SinfiscaMark size={44} className="mx-auto" />
           <p className="mt-3 font-display text-lg">SINFISCA</p>
           <p className="text-sm text-muted">{t.loading}</p>
         </div>
@@ -91,7 +92,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     return (
       <>
         <header className="no-print sticky top-0 z-20 flex items-center gap-3 border-b border-line bg-paper/90 px-4 py-3 backdrop-blur md:px-8">
-          <span className="stamp text-sm">S</span>
+          <SinfiscaMark size={34} />
           <span className="font-display text-lg">SINFISCA</span>
           <span className="ml-auto flex items-center gap-2">
             <LanguageToggle locale={settings.locale} onChange={setLocale} />
@@ -133,7 +134,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <aside className="no-print hidden md:sticky md:top-0 md:flex md:h-dvh md:flex-col md:self-start overflow-hidden border-r border-line bg-paper-2/50 px-5 py-6">
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
         <Link href="/panel" className="flex shrink-0 items-center gap-3 mb-8">
-          <span className="stamp text-base">S</span>
+          <SinfiscaMark size={38} />
           <span>
             <span className="block font-display text-[1.15rem] leading-tight">SINFISCA</span>
             <span className="block text-[11px] uppercase tracking-[0.16em] text-muted">
@@ -186,7 +187,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       <div className="pb-24 md:pb-0">
         <header className="no-print md:hidden sticky top-0 z-20 flex items-center gap-2 border-b border-line bg-paper/90 px-3 py-3 backdrop-blur sm:gap-3 sm:px-4">
-          <span className="stamp text-sm shrink-0">S</span>
+          <SinfiscaMark size={34} />
           <span className="font-display text-lg max-[419px]:hidden">SINFISCA</span>
           <span className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
             <LanguageToggle locale={settings.locale} onChange={setLocale} />
