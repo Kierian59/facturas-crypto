@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useStore, useT } from "@/lib/store";
-import { SignOutButton, UserButton, useAuth } from "@clerk/nextjs";
+import { UserButton, useAuth, useClerk } from "@clerk/nextjs";
 import { isQuizOnboardingDone, QUIZ_WELCOME_URL } from "@/lib/quiz-onboarding";
 import { LanguageToggle } from "@/components/ui";
 import { activityForLocale, type Locale } from "@/lib/i18n";
@@ -86,7 +86,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   if (!settings.onboarded) {
     // Sin menú todavía, pero con el mismo margen horizontal que el resto de la app
     // (p. ej. /asistente?welcome=1 justo después del registro).
-    return <main className="mx-auto w-full max-w-5xl px-4 py-5 md:px-8 md:py-8">{children}</main>;
+    // Barra mínima con «Cerrar sesión»: sin ella, una cuenta conectada sin perfil emisor
+    // no tenía ningún botón de desconexión visible.
+    return (
+      <>
+        <header className="no-print sticky top-0 z-20 flex items-center gap-3 border-b border-line bg-paper/90 px-4 py-3 backdrop-blur md:px-8">
+          <span className="stamp text-sm">S</span>
+          <span className="font-display text-lg">SINFISCA</span>
+          <span className="ml-auto flex items-center gap-2">
+            <LanguageToggle locale={settings.locale} onChange={setLocale} />
+            <SignOutControl locale={settings.locale} />
+          </span>
+        </header>
+        <main className="mx-auto w-full max-w-5xl px-4 py-5 md:px-8 md:py-8">{children}</main>
+      </>
+    );
   }
 
   const banner =
@@ -114,8 +128,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-dvh md:grid md:grid-cols-[15.5rem_1fr]">
-      <aside className="no-print hidden md:flex md:flex-col border-r border-line bg-paper-2/50 px-5 py-6">
-        <Link href="/panel" className="flex items-center gap-3 mb-8">
+      {/* Escritorio: barra lateral fija a la altura de la ventana; el menú se desplaza y el pie
+          (con «Cerrar sesión») queda siempre visible, aunque la página sea larga o la pantalla baja. */}
+      <aside className="no-print hidden md:sticky md:top-0 md:flex md:h-dvh md:flex-col md:self-start overflow-hidden border-r border-line bg-paper-2/50 px-5 py-6">
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+        <Link href="/panel" className="flex shrink-0 items-center gap-3 mb-8">
           <span className="stamp text-base">S</span>
           <span>
             <span className="block font-display text-[1.15rem] leading-tight">SINFISCA</span>
@@ -143,7 +160,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             );
           })}
         </nav>
-        <div className="mt-auto pt-8 space-y-3">
+        </div>
+        <div className="shrink-0 space-y-3 border-t border-line pt-4">
           <div className="flex items-center justify-between gap-2">
             <span className="text-[11px] uppercase tracking-wide text-muted">{t.lang}</span>
             <LanguageToggle locale={settings.locale} onChange={setLocale} />
@@ -159,12 +177,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <span className="text-[11px] uppercase tracking-wide text-muted">{settings.locale === "fr" ? "Compte" : "Cuenta"}</span>
             <UserButton />
           </div>
-          <SignOutButton redirectUrl="/">
-            <button type="button" className="flex w-full items-center justify-center gap-2 rounded-full border border-forest/20 px-4 py-2 text-sm font-bold text-forest transition-colors hover:border-forest hover:bg-lime">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path d="M16 17l5-5-5-5" /><path d="M21 12H9" /></svg>
-              {settings.locale === "fr" ? "Déconnexion" : "Cerrar sesión"}
-            </button>
-          </SignOutButton>
+          <SignOutControl locale={settings.locale} fullWidth />
           <p className="text-[11px] leading-relaxed text-muted">
             {t.localTool}
           </p>
@@ -172,12 +185,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </aside>
 
       <div className="pb-24 md:pb-0">
-        <header className="no-print md:hidden sticky top-0 z-20 flex items-center gap-3 border-b border-line bg-paper/90 px-4 py-3 backdrop-blur">
-          <span className="stamp text-sm">S</span>
-          <span className="font-display text-lg">SINFISCA</span>
-          <span className="ml-auto flex items-center gap-2">
+        <header className="no-print md:hidden sticky top-0 z-20 flex items-center gap-2 border-b border-line bg-paper/90 px-3 py-3 backdrop-blur sm:gap-3 sm:px-4">
+          <span className="stamp text-sm shrink-0">S</span>
+          <span className="font-display text-lg max-[419px]:hidden">SINFISCA</span>
+          <span className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
             <LanguageToggle locale={settings.locale} onChange={setLocale} />
             <UserButton />
+            <SignOutControl locale={settings.locale} />
           </span>
         </header>
         <main className="mx-auto w-full max-w-5xl px-4 py-5 md:px-8 md:py-8">{banner}{content}</main>
@@ -204,6 +218,36 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </ul>
       </nav>
     </div>
+  );
+}
+
+function signOutLabel(locale: Locale) {
+  return locale === "fr" ? "Déconnexion" : "Cerrar sesión";
+}
+
+/**
+ * Botón de desconexión visible (escritorio: pie de la barra lateral; móvil: cabecera superior).
+ * Llama a Clerk signOut y vuelve a la landing «/».
+ */
+function SignOutControl({ locale, fullWidth = false }: { locale: Locale; fullWidth?: boolean }) {
+  const { signOut } = useClerk();
+  const label = signOutLabel(locale);
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        void signOut({ redirectUrl: "/" });
+      }}
+      aria-label={label}
+      title={label}
+      className={
+        "flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full border-2 border-forest bg-white font-bold text-forest transition-colors hover:bg-lime " +
+        (fullWidth ? "w-full px-4 py-2 text-sm" : "px-2.5 py-1.5 text-xs sm:px-3 sm:text-sm")
+      }
+    >
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path d="M16 17l5-5-5-5" /><path d="M21 12H9" /></svg>
+      <span>{label}</span>
+    </button>
   );
 }
 
