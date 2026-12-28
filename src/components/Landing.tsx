@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useAuth } from "@clerk/nextjs";
 import { useEffect, useState, type ReactNode } from "react";
 import { SinfiscaMark } from "@/components/SinfiscaMark";
+import { DashboardPreview } from "@/components/DashboardPreview";
 
 type Lang = "es" | "en" | "fr";
 const LANGS: Lang[] = ["es", "en", "fr"];
@@ -848,6 +849,9 @@ export function Landing() {
           </div>
           <HeroMock m={c.mock} h={h} />
         </section>
+
+        {/* dashboard preview */}
+        <DashboardPreview lang={lang} />
 
         {/* audience band */}
         <section className="mx-auto max-w-[1200px] px-4 md:px-8">
