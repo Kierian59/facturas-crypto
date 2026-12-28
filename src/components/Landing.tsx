@@ -90,7 +90,7 @@ const COPY: Record<Lang, Copy> = {
     titleA: "Factura, controla tus gastos y sabe qué modelos",
     titleB: "presentar a Hacienda.",
     subtitle:
-      "Facturación e IA fiscal para autónomos en España. Descubre tus modelos en 1 minuto y prepara tu trimestre sin gestoría.",
+      "Facturación para autónomos en España. Descubre tus modelos en 1 minuto y prepara tu trimestre sin gestoría.",
     ctaQuiz: "Empieza gratis con el quiz",
     signIn: "Iniciar sesión",
     trialNote: "7 días gratis · sin tarjeta · luego 8,99 €/mes · cancela cuando quieras",
@@ -198,7 +198,7 @@ const COPY: Record<Lang, Copy> = {
     titleA: "Invoice, track your expenses and know which tax forms",
     titleB: "to file with Hacienda.",
     subtitle:
-      "Invoicing and tax AI for autónomos in Spain. Find your required forms in 1 minute and prep your quarter without a gestoría.",
+      "Invoicing for autónomos in Spain. Find your required forms in 1 minute and prep your quarter without a gestoría.",
     ctaQuiz: "Start free with the quiz",
     signIn: "Sign in",
     trialNote: "7 days free · no card · then €8.99/month · cancel anytime",
@@ -306,7 +306,7 @@ const COPY: Record<Lang, Copy> = {
     titleA: "Facture, suis tes dépenses et sache quels modèles",
     titleB: "déclarer à Hacienda.",
     subtitle:
-      "Facturation et IA fiscale pour autónomos en Espagne. Découvre tes modelos en 1 minute et prépare ton trimestre sans gestoría.",
+      "Facturation pour autónomos en Espagne. Découvre tes modelos en 1 minute et prépare ton trimestre sans gestoría.",
     ctaQuiz: "Commence gratuitement avec le quiz",
     signIn: "Se connecter",
     trialNote: "7 jours gratuits · sans carte · puis 8,99 €/mois · résiliable à tout moment",
