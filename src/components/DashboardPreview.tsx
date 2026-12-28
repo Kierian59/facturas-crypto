@@ -175,7 +175,7 @@ const COPY: Record<PreviewLang, Copy> = {
 
 function money(n: number, lang: PreviewLang): string {
   const tag = lang === "en" ? "en-IE" : lang === "fr" ? "fr-FR" : "es-ES";
-  return new Intl.NumberFormat(tag, { style: "currency", currency: "EUR", minimumFractionDigits: 2 }).format(n);
+  return new Intl.NumberFormat(tag, { style: "currency", currency: "EUR", minimumFractionDigits: 2, useGrouping: "always" }).format(n);
 }
 
 function PdfIcon() {
