@@ -3,7 +3,7 @@ import type { UserSubscription } from "@prisma/client";
 import { prisma } from "./db";
 
 export const TRIAL_DAYS = 7;
-export const PRICE_EUR = 8.99;
+export const PRICE_EUR = 14.99;
 const DAY_MS = 86_400_000;
 
 export type AccessLevel = "owner" | "active" | "trialing" | "expired";

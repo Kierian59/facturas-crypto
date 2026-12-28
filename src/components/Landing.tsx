@@ -90,7 +90,7 @@ const COPY: Record<Lang, Copy> = {
       "Facturación para autónomos en España. Descubre tus modelos en 1 minuto y prepara tu trimestre sin gestoría.",
     ctaQuiz: "Empieza gratis con el quiz",
     signIn: "Iniciar sesión",
-    trialNote: "7 días gratis · sin tarjeta · luego 8,99 €/mes · cancela cuando quieras",
+    trialNote: "7 días gratis · sin tarjeta · luego 14,99 €/mes · cancela cuando quieras",
     mock: {
       quizTitle: "Tu plan de modelos",
       quizSub: "Resultado del quiz IA",
@@ -139,7 +139,7 @@ const COPY: Record<Lang, Copy> = {
     },
     ours: {
       name: "SINFISCA",
-      price: "8,99 €/mes",
+      price: "14,99 €/mes",
       items: ["Quiz IA inmediato con tus modelos", "Facturas, gastos y guía 303 / 130 en el mismo sitio", "Tus cifras del trimestre preparadas al momento", "7 días gratis para probarlo, sin tarjeta"],
     },
     compareNote: "SINFISCA es una herramienta de orientación y gestión: no presenta tus impuestos ni sustituye el consejo de un profesional cuando tu caso lo requiere.",
@@ -158,9 +158,9 @@ const COPY: Record<Lang, Copy> = {
     pricingSub: "Todo incluido desde el primer día de la prueba.",
     trial: "7 días gratis sin tarjeta",
     trialBody: "Prueba todas las funciones durante 7 días. No pedimos tarjeta.",
-    price: "8,99 €",
+    price: "14,99 €",
     perMonth: "/ mes",
-    cancel: "Después, 8,99 € al mes. Cancela cuando quieras.",
+    cancel: "Después, 14,99 € al mes. Cancela cuando quieras.",
     included: [
       "Quiz IA + asistente IA de modelos Hacienda",
       "Facturas ilimitadas en EUR con PDF",
@@ -175,7 +175,7 @@ const COPY: Record<Lang, Copy> = {
     faqTitle: "Preguntas frecuentes",
     faq: [
       { q: "¿Sustituye a un fiscalista?", a: "No del todo. Te dice qué modelos te tocan y te guía con tus cifras, pero es una herramienta de orientación, no asesoramiento fiscal. Si tu caso es complejo, un profesional puede revisar lo que prepares." },
-      { q: "¿Qué pasa tras los 7 días?", a: "Si decides seguir, la suscripción cuesta 8,99 € al mes y puedes cancelarla cuando quieras desde la sección Suscripción. Durante la prueba no pedimos tarjeta." },
+      { q: "¿Qué pasa tras los 7 días?", a: "Si decides seguir, la suscripción cuesta 14,99 € al mes y puedes cancelarla cuando quieras desde la sección Suscripción. Durante la prueba no pedimos tarjeta." },
       { q: "¿Sirve si facturo a España, la UE o EE. UU.?", a: "Sí. La app aplica el IVA según el país de tu cliente: IVA español para clientes en España, inversión del sujeto pasivo para empresas de la UE y operación no sujeta para clientes fuera de la UE. Y te indica si necesitas el modelo 349." },
       { q: "¿La app presenta mis impuestos?", a: "No. Prepara tus datos y te explica paso a paso qué declarar. La presentación la haces tú (o tu gestor) en la sede electrónica de la AEAT." },
     ],
@@ -195,7 +195,7 @@ const COPY: Record<Lang, Copy> = {
       "Invoicing for autónomos in Spain. Find your required forms in 1 minute and prep your quarter without a gestoría.",
     ctaQuiz: "Start free with the quiz",
     signIn: "Sign in",
-    trialNote: "7 days free · no card · then €8.99/month · cancel anytime",
+    trialNote: "7 days free · no card · then €14.99/month · cancel anytime",
     mock: {
       quizTitle: "Your tax form plan",
       quizSub: "AI quiz result",
@@ -244,7 +244,7 @@ const COPY: Record<Lang, Copy> = {
     },
     ours: {
       name: "SINFISCA",
-      price: "€8.99/month",
+      price: "€14.99/month",
       items: ["Instant AI quiz with your forms", "Invoices, expenses and 303 / 130 guide in one place", "Your quarterly figures ready right away", "7 days free to try it, no card"],
     },
     compareNote: "SINFISCA is a guidance and management tool: it does not file your taxes and does not replace professional advice when your situation calls for it.",
@@ -263,9 +263,9 @@ const COPY: Record<Lang, Copy> = {
     pricingSub: "Everything included from the first day of your trial.",
     trial: "7 days free, no card",
     trialBody: "Try every feature for 7 days. We don't ask for a card.",
-    price: "€8.99",
+    price: "€14.99",
     perMonth: "/ month",
-    cancel: "Then €8.99 per month. Cancel anytime.",
+    cancel: "Then €14.99 per month. Cancel anytime.",
     included: [
       "AI quiz + AI assistant for Hacienda forms",
       "Unlimited invoices in EUR with PDF",
@@ -280,7 +280,7 @@ const COPY: Record<Lang, Copy> = {
     faqTitle: "Frequently asked questions",
     faq: [
       { q: "Does it replace a tax advisor?", a: "Not entirely. It tells you which forms apply and guides you with your figures, but it is a guidance tool, not tax advice. If your situation is complex, a professional can review what you prepare." },
-      { q: "What happens after the 7 days?", a: "If you decide to continue, the subscription costs €8.99 per month and you can cancel anytime from the Subscription section. We don't ask for a card during the trial." },
+      { q: "What happens after the 7 days?", a: "If you decide to continue, the subscription costs €14.99 per month and you can cancel anytime from the Subscription section. We don't ask for a card during the trial." },
       { q: "Does it work if I invoice Spain, the EU or the US?", a: "Yes. The app applies VAT based on your client's country: Spanish VAT for clients in Spain, reverse charge for EU businesses and not subject for clients outside the EU. It also tells you whether you need form 349." },
       { q: "Does the app file my taxes?", a: "No. It prepares your data and explains step by step what to declare. You (or your accountant) file on the AEAT online portal." },
     ],
@@ -300,7 +300,7 @@ const COPY: Record<Lang, Copy> = {
       "Facturation pour autónomos en Espagne. Découvre tes modelos en 1 minute et prépare ton trimestre sans gestoría.",
     ctaQuiz: "Commence gratuitement avec le quiz",
     signIn: "Se connecter",
-    trialNote: "7 jours gratuits · sans carte · puis 8,99 €/mois · résiliable à tout moment",
+    trialNote: "7 jours gratuits · sans carte · puis 14,99 €/mois · résiliable à tout moment",
     mock: {
       quizTitle: "Ton plan de modèles",
       quizSub: "Résultat du quiz IA",
@@ -349,7 +349,7 @@ const COPY: Record<Lang, Copy> = {
     },
     ours: {
       name: "SINFISCA",
-      price: "8,99 €/mois",
+      price: "14,99 €/mois",
       items: ["Quiz IA immédiat avec tes modèles", "Factures, dépenses et guide 303 / 130 au même endroit", "Tes chiffres du trimestre prêts tout de suite", "7 jours gratuits pour essayer, sans carte"],
     },
     compareNote: "SINFISCA est un outil d'orientation et de gestion : il ne dépose pas tes déclarations et ne remplace pas l'avis d'un professionnel quand ta situation le demande.",
@@ -368,9 +368,9 @@ const COPY: Record<Lang, Copy> = {
     pricingSub: "Tout est inclus dès le premier jour de l'essai.",
     trial: "7 jours gratuits sans carte",
     trialBody: "Teste toutes les fonctions pendant 7 jours. Sans carte bancaire.",
-    price: "8,99 €",
+    price: "14,99 €",
     perMonth: "/ mois",
-    cancel: "Ensuite, 8,99 € par mois. Résiliable à tout moment.",
+    cancel: "Ensuite, 14,99 € par mois. Résiliable à tout moment.",
     included: [
       "Quiz IA + assistant IA des modèles Hacienda",
       "Factures illimitées en EUR avec PDF",
@@ -385,7 +385,7 @@ const COPY: Record<Lang, Copy> = {
     faqTitle: "Questions fréquentes",
     faq: [
       { q: "Est-ce que ça remplace un fiscaliste ?", a: "Pas entièrement. L'outil t'indique quels modèles te concernent et te guide avec tes chiffres, mais c'est un outil d'orientation, pas un conseil fiscal. Si ta situation est complexe, un professionnel peut vérifier ce que tu prépares." },
-      { q: "Que se passe-t-il après les 7 jours ?", a: "Si tu décides de continuer, l'abonnement coûte 8,99 € par mois et tu peux le résilier à tout moment depuis la section Abonnement. Aucune carte n'est demandée pendant l'essai." },
+      { q: "Que se passe-t-il après les 7 jours ?", a: "Si tu décides de continuer, l'abonnement coûte 14,99 € par mois et tu peux le résilier à tout moment depuis la section Abonnement. Aucune carte n'est demandée pendant l'essai." },
       { q: "Est-ce adapté si je facture l'Espagne, l'UE ou les États-Unis ?", a: "Oui. L'app applique la TVA selon le pays du client : TVA espagnole pour les clients en Espagne, autoliquidation pour les entreprises de l'UE et opération non soumise pour les clients hors UE. Elle t'indique aussi si tu as besoin du modèle 349." },
       { q: "L'app dépose-t-elle mes déclarations ?", a: "Non. Elle prépare tes données et t'explique pas à pas quoi déclarer. Le dépôt se fait par toi (ou ton gestionnaire) sur le site de l'AEAT." },
     ],
@@ -439,7 +439,7 @@ const HERO: Record<Lang, HeroCopy> = {
     chipTitle: "Factura 2026-042 · 1.452,00 €",
     chipSub: "Estudio Norte S.L. · Cobrada",
     trust: [
-      { b: "8,99 €/mes", s: "frente a 80–150 € de gestoría" },
+      { b: "14,99 €/mes", s: "frente a 80–150 € de gestoría" },
       { b: "1 minuto", s: "para saber tus modelos" },
       { b: "100 % en EUR", s: "facturas listas para la AEAT" },
     ],
@@ -462,7 +462,7 @@ const HERO: Record<Lang, HeroCopy> = {
     chipTitle: "Invoice 2026-042 · €1,452.00",
     chipSub: "Estudio Norte S.L. · Paid",
     trust: [
-      { b: "€8.99/month", s: "vs €80–150 for an accountant" },
+      { b: "€14.99/month", s: "vs €80–150 for an accountant" },
       { b: "1 minute", s: "to know your tax forms" },
       { b: "100% in EUR", s: "invoices ready for the AEAT" },
     ],
@@ -485,7 +485,7 @@ const HERO: Record<Lang, HeroCopy> = {
     chipTitle: "Facture 2026-042 · 1 452,00 €",
     chipSub: "Estudio Norte S.L. · Payée",
     trust: [
-      { b: "8,99 €/mois", s: "contre 80–150 € de gestoría" },
+      { b: "14,99 €/mois", s: "contre 80–150 € de gestoría" },
       { b: "1 minute", s: "pour connaître tes modèles" },
       { b: "100 % en EUR", s: "factures prêtes pour l'AEAT" },
     ],

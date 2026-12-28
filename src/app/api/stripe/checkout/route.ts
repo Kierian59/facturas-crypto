@@ -6,7 +6,7 @@ import { appOrigin, getStripe } from "@/lib/stripe";
 
 export const runtime = "nodejs";
 
-/** Crée une session Stripe Checkout (abonnement mensuel 8,99 €). */
+/** Crée une session Stripe Checkout (abonnement mensuel 14,99 €). */
 export async function POST(req: Request) {
   const { userId } = await auth();
   if (!userId) return NextResponse.json({ error: "Non authentifié" }, { status: 401 });
