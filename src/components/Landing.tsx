@@ -21,9 +21,6 @@ type Copy = {
   ctaQuiz: string;
   signIn: string;
   trialNote: string;
-  payWith: string;
-  payments: string[];
-  cryptoTag: string;
   mock: {
     quizTitle: string;
     quizSub: string;
@@ -94,9 +91,6 @@ const COPY: Record<Lang, Copy> = {
     ctaQuiz: "Empieza gratis con el quiz",
     signIn: "Iniciar sesión",
     trialNote: "7 días gratis · sin tarjeta · luego 8,99 €/mes · cancela cuando quieras",
-    payWith: "Cobra por",
-    payments: ["Transferencia", "Stripe", "PayPal", "Wise"],
-    cryptoTag: "cripto",
     mock: {
       quizTitle: "Tu plan de modelos",
       quizSub: "Resultado del quiz IA",
@@ -202,9 +196,6 @@ const COPY: Record<Lang, Copy> = {
     ctaQuiz: "Start free with the quiz",
     signIn: "Sign in",
     trialNote: "7 days free · no card · then €8.99/month · cancel anytime",
-    payWith: "Get paid by",
-    payments: ["Bank transfer", "Stripe", "PayPal", "Wise"],
-    cryptoTag: "crypto",
     mock: {
       quizTitle: "Your tax form plan",
       quizSub: "AI quiz result",
@@ -310,9 +301,6 @@ const COPY: Record<Lang, Copy> = {
     ctaQuiz: "Commence gratuitement avec le quiz",
     signIn: "Se connecter",
     trialNote: "7 jours gratuits · sans carte · puis 8,99 €/mois · résiliable à tout moment",
-    payWith: "Encaisse par",
-    payments: ["Virement", "Stripe", "PayPal", "Wise"],
-    cryptoTag: "crypto",
     mock: {
       quizTitle: "Ton plan de modèles",
       quizSub: "Résultat du quiz IA",
@@ -849,13 +837,6 @@ export function Landing() {
               </Link>
             </div>
             <p className="mt-3.5 text-[13.5px] font-medium text-muted">{c.trialNote}</p>
-            <div className="mt-[34px] flex flex-wrap items-center gap-2 text-[13.5px] font-semibold text-muted">
-              <span>{c.payWith}</span>
-              {c.payments.map((p) => (
-                <span key={p} className="rounded-full bg-paper-2 px-[13px] py-1.5 font-bold text-forest">{p}</span>
-              ))}
-              <span className="rounded-full border-[1.5px] border-dashed border-[#B9C4B2] bg-white px-[13px] py-[5px] font-bold text-muted">+ {c.cryptoTag}</span>
-            </div>
             <div className="mt-[34px] grid grid-cols-3 gap-2 sm:gap-3">
               {h.trust.map((t) => (
                 <div key={t.b} className="rounded-[18px] bg-paper-2 px-3 py-3 sm:px-4">
