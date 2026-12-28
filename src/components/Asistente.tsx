@@ -42,7 +42,7 @@ export function Asistente() {
   }, []);
   function skipWelcome() {
     markQuizOnboardingDone(userId);
-    router.push("/");
+    router.push("/panel");
   }
   const locale = settings.locale === "fr" ? "fr" : "es";
   const c = asistenteCopy(locale);
@@ -401,7 +401,7 @@ export function Asistente() {
           </ul>
         ) : null}
         <p className="mt-3 flex flex-wrap gap-3 text-sm">
-          <Link href="/" className="text-terracotta underline underline-offset-2">{c.figuresLinks.panel}</Link>
+          <Link href="/panel" className="text-terracotta underline underline-offset-2">{c.figuresLinks.panel}</Link>
           <Link href="/gastos" className="text-terracotta underline underline-offset-2">{c.figuresLinks.gastos}</Link>
           {cryptoUser ? <Link href="/cripto" className="text-terracotta underline underline-offset-2">{c.figuresLinks.cripto}</Link> : null}
         </p>
@@ -537,7 +537,7 @@ export function Asistente() {
             <p className="mt-1 text-sm text-ink-soft">{c.welcomeDoneBody}</p>
           </div>
           <Link
-            href="/"
+            href="/panel"
             onClick={() => markQuizOnboardingDone(userId)}
             className="inline-flex shrink-0 items-center justify-center rounded-full bg-lime px-5 py-2.5 text-sm font-bold text-forest transition-colors hover:bg-lime-hover"
           >

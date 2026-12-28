@@ -31,7 +31,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     if (settings.onboarded && isWelcome) {
       // Cuenta nueva sin facturas que aún no ha visto el quiz: primer paso = asistente fiscal.
       const fresh = invoices.length === 0 && !isQuizOnboardingDone(userId);
-      router.replace(fresh ? QUIZ_WELCOME_URL : "/");
+      router.replace(fresh ? QUIZ_WELCOME_URL : "/panel");
     }
   }, [ready, settings.onboarded, isWelcome, pathname, router, invoices.length, userId]);
 
@@ -48,7 +48,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   const NAV = [
-    { href: "/", label: t.nav.dashboard, icon: IconHome },
+    { href: "/panel", label: t.nav.dashboard, icon: IconHome },
     { href: "/facturas", label: t.nav.facturas, icon: IconSheet },
     { href: "/clients", label: t.nav.clients, icon: IconPeople },
     { href: "/gastos", label: t.nav.expenses, icon: IconReceipt },
@@ -65,7 +65,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   ];
 
   // Landing pública en "/" para visitantes: sin menú de la app.
-  if (pathname === "/" && !isSignedIn) {
+  if (pathname === "/") {
     return <>{children}</>;
   }
 
@@ -115,7 +115,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-dvh md:grid md:grid-cols-[15.5rem_1fr]">
       <aside className="no-print hidden md:flex md:flex-col border-r border-line bg-paper-2/50 px-5 py-6">
-        <Link href="/" className="flex items-center gap-3 mb-8">
+        <Link href="/panel" className="flex items-center gap-3 mb-8">
           <span className="stamp text-base">S</span>
           <span>
             <span className="block font-display text-[1.15rem] leading-tight">SINFISCA</span>
@@ -126,7 +126,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </Link>
         <nav className="flex flex-col gap-1">
           {SIDE_NAV.map((item) => {
-            const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+            const active = item.href === "/panel" ? pathname === "/panel" : pathname.startsWith(item.href);
             return (
               <Link
                 key={item.href}
@@ -180,7 +180,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <nav className="no-print md:hidden fixed bottom-0 inset-x-0 z-20 border-t border-line bg-card/95 backdrop-blur">
         <ul className="grid grid-cols-7">
           {NAV.map((item) => {
-            const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+            const active = item.href === "/panel" ? pathname === "/panel" : pathname.startsWith(item.href);
             return (
               <li key={item.href}>
                 <Link

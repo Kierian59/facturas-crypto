@@ -87,7 +87,7 @@ export default function BillingPage() {
       </section>
 
       <p className="mt-5 text-sm">
-        <Link href="/" className="text-olive underline">
+        <Link href="/panel" className="text-olive underline">
           ← {b.backToApp}
         </Link>
       </p>

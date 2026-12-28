@@ -46,12 +46,12 @@ export default function BienvenuePage() {
   function finish() {
     completeOnboarding(form);
     // AppShell decide después: quiz del asistente fiscal si la cuenta es nueva y sin facturas, si no el Panel.
-    router.replace("/");
+    router.replace("/panel");
   }
 
   function sample() {
     const r = loadSample();
-    if (r.ok) router.replace("/");
+    if (r.ok) router.replace("/panel");
     else setError(r.error);
   }
 

@@ -220,7 +220,7 @@ export default function AyudaPage() {
         </ul>
         <p>
           El Panel de la app te da una estimación orientativa de los dos modelos.{" "}
-          <Link href="/" className="text-terracotta underline underline-offset-2 hover:text-terracotta-deep">
+          <Link href="/panel" className="text-terracotta underline underline-offset-2 hover:text-terracotta-deep">
             Ver el Panel →
           </Link>
         </p>
@@ -241,7 +241,7 @@ export default function AyudaPage() {
         <Steps
           items={[
             <>
-              En el <Link href="/" className="text-terracotta underline underline-offset-2">Panel</Link>, mira{" "}
+              En el <Link href="/panel" className="text-terracotta underline underline-offset-2">Panel</Link>, mira{" "}
               <strong>«Declarado por cobro»</strong>: lo que cuenta son las facturas <strong>cobradas</strong>, por su fecha de
               cobro y su equivalente en euros (no la fecha de emisión).
             </>,

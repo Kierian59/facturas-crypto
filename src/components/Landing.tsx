@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useAuth } from "@clerk/nextjs";
 import { useEffect, useState, type ReactNode } from "react";
 
 type Lang = "es" | "en" | "fr";
@@ -783,6 +784,8 @@ export function Landing() {
       window.localStorage.setItem(KEY, l);
     } catch {}
   }
+  const { isSignedIn } = useAuth();
+  const panelLabel = lang === "fr" ? "Mon espace" : lang === "en" ? "Dashboard" : "Mi panel";
   const c = COPY[lang];
   const h = HERO[lang];
 
@@ -800,6 +803,9 @@ export function Landing() {
           </nav>
           <div className="ml-auto flex items-center gap-2 lg:ml-8 lg:gap-3">
             <LangSwitch lang={lang} onChange={change} />
+            {isSignedIn ? (
+              <Link href="/panel" className="rounded-full bg-lime px-3.5 py-2.5 text-[13px] font-bold text-forest transition-colors hover:bg-lime-hover sm:px-5 sm:text-[15px]">{panelLabel}</Link>
+            ) : (<>
             <Link href="/sign-in" className="hidden rounded-full px-2 py-2.5 text-[15px] font-bold text-forest transition-opacity hover:opacity-70 sm:inline-flex">
               {c.nav.signIn}
             </Link>
@@ -807,6 +813,7 @@ export function Landing() {
               <span className="sm:hidden">{c.nav.startShort}</span>
               <span className="hidden sm:inline">{c.nav.start}</span>
             </Link>
+            </>)}
           </div>
         </div>
       </header>
