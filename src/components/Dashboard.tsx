@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@clerk/nextjs";
 import { isQuizOnboardingDone, QUIZ_WELCOME_URL } from "@/lib/quiz-onboarding";
 import { useStore, useT } from "@/lib/store";
-import { Button, Disclaimer, PageTitle, StatusBadge } from "@/components/ui";
+import { Button, Disclaimer, StatusBadge } from "@/components/ui";
 import { formatDate, formatEur, isoDate } from "@/lib/format";
 import {
   cobradoEur,
@@ -26,6 +26,7 @@ import type { Client, Invoice } from "@/lib/types";
 import type { Locale } from "@/lib/i18n";
 import { inQuarter, model130, reverseChargeSummary, sumExpenses } from "@/lib/expenses";
 import { QuarterlySummary } from "@/components/quarterly-summary";
+import { PanelOverview } from "@/components/PanelOverview";
 
 export function Dashboard() {
   const { invoices, clients, expenses, settings, loadSample, sampleAvailable } = useStore();
@@ -71,37 +72,7 @@ export function Dashboard() {
 
   return (
     <div>
-      <PageTitle
-        kicker={settings.nombre || t.dash.kickerFallback}
-        title={t.dash.title}
-        action={
-          <Link href="/facturas/nouvelle">
-            <Button>{t.dash.newInvoice}</Button>
-          </Link>
-        }
-      />
-
-      <Link
-        href="/asistente"
-        className="mb-4 flex items-center justify-between gap-3 rounded-2xl border border-olive/25 bg-olive-mist px-4 py-3 text-sm font-medium text-olive hover:border-olive/50"
-      >
-        <span>{locale === "fr" ? "Quels modèles dois-tu déposer ? Fais le quiz de l'assistant fiscal →" : "¿Qué modelos te toca presentar? Haz el quiz del asistente fiscal →"}</span>
-      </Link>
-
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label={t.dash.cobrado} value={formatEur(stats.cobradoQ, locale)} hint={stats.f.current.label} />
-        <Stat label={t.dash.unpaid} value={formatEur(stats.unpaid, locale)} hint={t.dash.unpaidHint} />
-        <Stat
-          label={t.dash.toDeclare}
-          value={formatEur(stats.aDeclarer, locale)}
-          hint={t.dash.toDeclareHint(stats.f.toFile.label)}
-        />
-        <Stat
-          label={t.dash.billedVs}
-          value={`${formatEur(stats.factureQ, locale)} / ${formatEur(stats.cobradoQ, locale)}`}
-          hint={t.dash.billedHint}
-        />
-      </div>
+      <PanelOverview />
 
       <DeclaredSection invoices={invoices} clients={clients} locale={locale} today={today} />
 
