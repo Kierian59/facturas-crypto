@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useStore, useT } from "@/lib/store";
-import { UserButton, useAuth } from "@clerk/nextjs";
+import { SignOutButton, UserButton, useAuth } from "@clerk/nextjs";
 import { isQuizOnboardingDone, QUIZ_WELCOME_URL } from "@/lib/quiz-onboarding";
 import { LanguageToggle } from "@/components/ui";
 import { activityForLocale, type Locale } from "@/lib/i18n";
@@ -156,9 +156,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             {subscription?.access === "trialing" ? <span className="tabular normal-case">{subscription.daysLeft} d</span> : null}
           </Link>
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] uppercase tracking-wide text-muted">Compte</span>
+            <span className="text-[11px] uppercase tracking-wide text-muted">{settings.locale === "fr" ? "Compte" : "Cuenta"}</span>
             <UserButton />
           </div>
+          <SignOutButton redirectUrl="/">
+            <button type="button" className="flex w-full items-center justify-center gap-2 rounded-full border border-forest/20 px-4 py-2 text-sm font-bold text-forest transition-colors hover:border-forest hover:bg-lime">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path d="M16 17l5-5-5-5" /><path d="M21 12H9" /></svg>
+              {settings.locale === "fr" ? "Déconnexion" : "Cerrar sesión"}
+            </button>
+          </SignOutButton>
           <p className="text-[11px] leading-relaxed text-muted">
             {t.localTool}
           </p>

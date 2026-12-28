@@ -179,7 +179,6 @@ const COPY: Record<Lang, Copy> = {
     pricingCta: "Empezar mi prueba gratis",
     faqTitle: "Preguntas frecuentes",
     faq: [
-      { q: "¿Necesito cobrar en cripto?", a: "¡No! Funciona para cualquier autónomo que cobre por transferencia, tarjeta, Stripe, PayPal o Wise. La cripto es solo una opción más para quien la necesite." },
       { q: "¿Sustituye a un fiscalista?", a: "No del todo. Te dice qué modelos te tocan y te guía con tus cifras, pero es una herramienta de orientación, no asesoramiento fiscal. Si tu caso es complejo, un profesional puede revisar lo que prepares." },
       { q: "¿Qué pasa tras los 7 días?", a: "Si decides seguir, la suscripción cuesta 8,99 € al mes y puedes cancelarla cuando quieras desde la sección Suscripción. Durante la prueba no pedimos tarjeta." },
       { q: "¿Sirve si facturo a España, la UE o EE. UU.?", a: "Sí. La app aplica el IVA según el país de tu cliente: IVA español para clientes en España, inversión del sujeto pasivo para empresas de la UE y operación no sujeta para clientes fuera de la UE. Y te indica si necesitas el modelo 349." },
@@ -288,7 +287,6 @@ const COPY: Record<Lang, Copy> = {
     pricingCta: "Start my free trial",
     faqTitle: "Frequently asked questions",
     faq: [
-      { q: "Do I need to get paid in crypto?", a: "No! It works for any self-employed professional paid by bank transfer, card, Stripe, PayPal or Wise. Crypto is just one more option for those who need it." },
       { q: "Does it replace a tax advisor?", a: "Not entirely. It tells you which forms apply and guides you with your figures, but it is a guidance tool, not tax advice. If your situation is complex, a professional can review what you prepare." },
       { q: "What happens after the 7 days?", a: "If you decide to continue, the subscription costs €8.99 per month and you can cancel anytime from the Subscription section. We don't ask for a card during the trial." },
       { q: "Does it work if I invoice Spain, the EU or the US?", a: "Yes. The app applies VAT based on your client's country: Spanish VAT for clients in Spain, reverse charge for EU businesses and not subject for clients outside the EU. It also tells you whether you need form 349." },
@@ -397,7 +395,6 @@ const COPY: Record<Lang, Copy> = {
     pricingCta: "Commencer mon essai gratuit",
     faqTitle: "Questions fréquentes",
     faq: [
-      { q: "Faut-il être payé en crypto ?", a: "Non ! Ça marche pour tout autónomo payé par virement, carte, Stripe, PayPal ou Wise. La crypto n'est qu'une option de plus pour ceux qui en ont besoin." },
       { q: "Est-ce que ça remplace un fiscaliste ?", a: "Pas entièrement. L'outil t'indique quels modèles te concernent et te guide avec tes chiffres, mais c'est un outil d'orientation, pas un conseil fiscal. Si ta situation est complexe, un professionnel peut vérifier ce que tu prépares." },
       { q: "Que se passe-t-il après les 7 jours ?", a: "Si tu décides de continuer, l'abonnement coûte 8,99 € par mois et tu peux le résilier à tout moment depuis la section Abonnement. Aucune carte n'est demandée pendant l'essai." },
       { q: "Est-ce adapté si je facture l'Espagne, l'UE ou les États-Unis ?", a: "Oui. L'app applique la TVA selon le pays du client : TVA espagnole pour les clients en Espagne, autoliquidation pour les entreprises de l'UE et opération non soumise pour les clients hors UE. Elle t'indique aussi si tu as besoin du modèle 349." },
