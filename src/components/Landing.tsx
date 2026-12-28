@@ -90,7 +90,7 @@ const COPY: Record<Lang, Copy> = {
     titleA: "Factura, controla tus gastos y sabe qué modelos",
     titleB: "presentar a Hacienda.",
     subtitle:
-      "La herramienta de facturación y el asistente fiscal para autónomos en España. Un quiz IA de 1 minuto te dice qué modelos te tocan (303, 130, 349, 390, 100…) y la app prepara tus cifras de cada trimestre, sin pagar 80–150 € al mes de gestoría.",
+      "Facturación e IA fiscal para autónomos en España. Descubre tus modelos en 1 minuto y prepara tu trimestre sin gestoría.",
     ctaQuiz: "Empieza gratis con el quiz",
     signIn: "Iniciar sesión",
     trialNote: "7 días gratis · sin tarjeta · luego 8,99 €/mes · cancela cuando quieras",
@@ -198,7 +198,7 @@ const COPY: Record<Lang, Copy> = {
     titleA: "Invoice, track your expenses and know which tax forms",
     titleB: "to file with Hacienda.",
     subtitle:
-      "The invoicing tool and tax assistant for self-employed professionals (autónomos) in Spain. A 1-minute AI quiz tells you which forms you need (303, 130, 349, 390, 100…) and the app prepares your figures for every quarter, without paying €80–150 a month for an accountant.",
+      "Invoicing and tax AI for autónomos in Spain. Find your required forms in 1 minute and prep your quarter without a gestoría.",
     ctaQuiz: "Start free with the quiz",
     signIn: "Sign in",
     trialNote: "7 days free · no card · then €8.99/month · cancel anytime",
@@ -306,7 +306,7 @@ const COPY: Record<Lang, Copy> = {
     titleA: "Facture, suis tes dépenses et sache quels modèles",
     titleB: "déclarer à Hacienda.",
     subtitle:
-      "L'outil de facturation et l'assistant fiscal pour les autónomos en Espagne. Un quiz IA d'1 minute t'indique les modèles à remplir (303, 130, 349, 390, 100…) et l'app prépare tes chiffres de chaque trimestre, sans payer 80 à 150 € par mois de gestoría.",
+      "Facturation et IA fiscale pour autónomos en Espagne. Découvre tes modelos en 1 minute et prépare ton trimestre sans gestoría.",
     ctaQuiz: "Commence gratuitement avec le quiz",
     signIn: "Se connecter",
     trialNote: "7 jours gratuits · sans carte · puis 8,99 €/mois · résiliable à tout moment",
