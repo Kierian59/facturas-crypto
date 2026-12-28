@@ -26,14 +26,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!ready) return;
-    // El asistente fiscal puede verse antes de rellenar el perfil (primer paso tras el registro).
-    if (!settings.onboarded && !isWelcome && !isAsistente) router.replace("/bienvenue");
+    // El perfil emisor (/bienvenue) solo se exige al crear una factura; el panel y el asistente quedan libres.
+    if (!settings.onboarded && pathname.startsWith("/facturas/nouvelle")) router.replace("/bienvenue");
     if (settings.onboarded && isWelcome) {
       // Cuenta nueva sin facturas que aún no ha visto el quiz: primer paso = asistente fiscal.
       const fresh = invoices.length === 0 && !isQuizOnboardingDone(userId);
       router.replace(fresh ? QUIZ_WELCOME_URL : "/");
     }
-  }, [ready, settings.onboarded, isWelcome, isAsistente, router, invoices.length, userId]);
+  }, [ready, settings.onboarded, isWelcome, pathname, router, invoices.length, userId]);
 
   useEffect(() => {
     if (!ready) return;
