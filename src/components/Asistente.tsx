@@ -97,6 +97,7 @@ export function Asistente() {
     return {
       quizTerminado: done,
       respuestas: done ? answers : null,
+      retencionIrpfEnFacturas: answers.irpfRate ? `${answers.irpfRate}%` : null,
       divisasDeCobro: answers.currencies.length ? answers.currencies : null,
       modelosTrimestrales: p ? p.trimestrales.map((m) => `${m.id} (${m.status})`) : null,
       modelosAnuales: p ? p.anuales.map((m) => `${m.id} (${m.status})`) : null,
@@ -224,9 +225,18 @@ export function Asistente() {
           ))}
         </div>
       );
-    } else if (id === "retention70" || id === "rent" || id === "staff" || id === "crypto") {
+    } else if (id === "retention70") {
+      const sug = suggestions.irpfRate ?? (suggestions.retention70 === "no" ? "0" : undefined);
+      body = (
+        <div className="grid gap-2">
+          {c.irpfOpts.map((o) => (
+            <OptionButton key={o.value} recommended={sug === o.value} selected={answers.irpfRate === o.value} label={o.label} hint={o.hint} onClick={() => setAnswers((a) => ({ ...a, irpfRate: o.value, retention70: o.value === "0" ? "no" : "yes" }))} />
+          ))}
+        </div>
+      );
+    } else if (id === "rent" || id === "staff" || id === "crypto") {
       const key = id;
-      const sug = id === "retention70" ? suggestions.retention70 : id === "crypto" ? suggestions.crypto : undefined;
+      const sug = id === "crypto" ? suggestions.crypto : undefined;
       body = (
         <div className="grid gap-2">
           {c.yesNo.map((o) => (

@@ -1,6 +1,6 @@
 import type { Locale } from "./i18n";
 import type { QuizStepId } from "./tax-quiz";
-import type { ClientZone, Currency, ForeignExpenses, ModeloId, Over50k, YesNo } from "./tax-quiz";
+import type { ClientZone, Currency, ForeignExpenses, IrpfRate, ModeloId, Over50k, YesNo } from "./tax-quiz";
 
 type Opt<T extends string> = { value: T; label: string; hint?: string };
 
@@ -25,6 +25,7 @@ export type AsistenteCopy = {
   chipsNoCrypto: string[];
   clientOpts: Opt<ClientZone>[];
   yesNo: Opt<YesNo>[];
+  irpfOpts: Opt<IrpfRate>[];
   foreignOpts: Opt<ForeignExpenses>[];
   over50kOpts: Opt<Over50k>[];
   resultsTitle: string;
@@ -105,7 +106,7 @@ const es: AsistenteCopy = {
   questions: {
     currencies: { title: "¿En qué divisa cobras tus facturas?", help: "Puedes marcar varias opciones." },
     clients: { title: "¿Dónde están tus clientes?", help: "Cuenta los clientes a los que has facturado este año." },
-    retention70: { title: "¿Más del 70 % de tus ingresos llevan retención de IRPF en factura?", help: "Típico en facturas a empresas españolas; con clientes extranjeros normalmente no hay retención." },
+    retention70: { title: "¿Cómo aplicas el IRPF en tus facturas?", help: "Elige el tipo de retención que aparece en tus facturas." },
     foreignExpenses: { title: "¿Tienes gastos con proveedores extranjeros (SaaS, servidores, herramientas)?", help: "Por ejemplo, suscripciones a herramientas online facturadas desde Irlanda, EE. UU., etc." },
     rent: { title: "¿Alquilas una oficina o local comercial con retención?", help: "Si el casero es empresa o profesional, normalmente te retiene el IRPF del alquiler." },
     staff: { title: "¿Tienes empleados o pagas a profesionales españoles con retención de IRPF?", help: "Por ejemplo, nóminas o facturas de un gestor con retención." },
@@ -123,6 +124,11 @@ const es: AsistenteCopy = {
     { value: "NOUE", label: "Fuera de la UE", hint: "EE. UU., Reino Unido, Dubái…" },
   ],
   yesNo: [{ value: "yes", label: "Sí" }, { value: "no", label: "No" }],
+  irpfOpts: [
+    { value: "0", label: "Sin retención (0 %)", hint: "Modelo 130 obligatorio (20 % trimestral sobre beneficio)" },
+    { value: "7", label: "7 % (nuevo autónomo)", hint: "Sin Modelo 130 si >70 % de tus facturas llevan retención" },
+    { value: "15", label: "15 % (retención general)", hint: "Sin Modelo 130 si >70 % de tus facturas llevan retención" },
+  ],
   foreignOpts: [
     { value: "none", label: "Ninguno" },
     { value: "ue", label: "Solo UE" },
@@ -266,7 +272,7 @@ const fr: AsistenteCopy = {
   questions: {
     currencies: { title: "En quelle devise reçois-tu tes paiements ?", help: "Tu peux choisir plusieurs options." },
     clients: { title: "Où sont tes clients ?", help: "Compte les clients à qui tu as facturé cette année." },
-    retention70: { title: "Plus de 70 % de tes revenus ont-ils une retenue IRPF sur la facture ?", help: "Typique des factures aux entreprises espagnoles ; avec des clients étrangers, en général pas de retenue." },
+    retention70: { title: "Comment appliques-tu l'IRPF sur tes factures ?", help: "Choisis le type de retenue qui figure sur tes factures." },
     foreignExpenses: { title: "As-tu des dépenses chez des fournisseurs étrangers (SaaS, serveurs, outils) ?", help: "Par exemple, des abonnements à des outils en ligne facturés depuis l'Irlande, les États-Unis, etc." },
     rent: { title: "Loues-tu un bureau ou un local commercial avec retenue ?", help: "Si le bailleur est une entreprise ou un professionnel, il retient en général l'IRPF sur le loyer." },
     staff: { title: "As-tu des salariés ou paies-tu des professionnels espagnols avec retenue IRPF ?", help: "Par exemple, des salaires ou la facture d'un gestor avec retenue." },
@@ -284,6 +290,11 @@ const fr: AsistenteCopy = {
     { value: "NOUE", label: "Hors UE", hint: "États-Unis, Royaume-Uni, Dubaï…" },
   ],
   yesNo: [{ value: "yes", label: "Oui" }, { value: "no", label: "Non" }],
+  irpfOpts: [
+    { value: "0", label: "Sans retenue (0 %)", hint: "Modelo 130 obligatoire (20 % trimestriel sur bénéfice)" },
+    { value: "7", label: "7 % (nouvel autónomo)", hint: "Dispensé de Modelo 130 si >70 % des factures ont retenue" },
+    { value: "15", label: "15 % (retenue générale)", hint: "Dispensé de Modelo 130 si >70 % des factures ont retenue" },
+  ],
   foreignOpts: [
     { value: "none", label: "Aucun" },
     { value: "ue", label: "UE seulement" },

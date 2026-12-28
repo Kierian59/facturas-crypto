@@ -14,12 +14,16 @@ export type ForeignExpenses = "none" | "ue" | "noue" | "both";
 export type Over50k = "yes" | "no" | "unsure";
 /** Divisa en la que el autónomo cobra sus facturas. */
 export type Currency = "eur" | "usd" | "crypto";
+/** Retención de IRPF aplicada en las facturas: 0 % (sin retención), 7 % (nuevo autónomo) o 15 % (general). */
+export type IrpfRate = "0" | "7" | "15";
 
 export type QuizAnswers = {
   /** Divisas de cobro (multi-selección). Pregunta 1 del quiz. */
   currencies: Currency[];
   clients: ClientZone[];
   retention70: YesNo | null;
+  /** Tipo de retención IRPF en factura (sustituye a la pregunta sí/no retention70). */
+  irpfRate: IrpfRate | null;
   foreignExpenses: ForeignExpenses | null;
   rent: YesNo | null;
   staff: YesNo | null;
@@ -31,6 +35,7 @@ export const EMPTY_ANSWERS: QuizAnswers = {
   currencies: [],
   clients: [],
   retention70: null,
+  irpfRate: null,
   foreignExpenses: null,
   rent: null,
   staff: null,
@@ -55,6 +60,12 @@ export function normalizeAnswers(raw: Partial<QuizAnswers> | null | undefined): 
     a.currencies = legacyCrypto ? ["crypto"] : [];
   } else {
     a.currencies = CURRENCIES.filter((cur) => src.currencies!.includes(cur));
+  }
+  // Compatibilidad: respuestas antiguas solo con retention70 sí/no.
+  if (a.irpfRate !== "0" && a.irpfRate !== "7" && a.irpfRate !== "15") {
+    a.irpfRate = a.retention70 === "yes" ? "15" : a.retention70 === "no" ? "0" : null;
+  } else {
+    a.retention70 = a.irpfRate === "0" ? "no" : "yes";
   }
   if (!a.currencies.includes("crypto")) {
     a.crypto = null;
@@ -85,7 +96,7 @@ export function isStepIdAnswered(a: QuizAnswers, id: QuizStepId): boolean {
   switch (id) {
     case "currencies": return Array.isArray(a.currencies) && a.currencies.length > 0;
     case "clients": return a.clients.length > 0;
-    case "retention70": return a.retention70 !== null;
+    case "retention70": return a.irpfRate !== null || a.retention70 !== null;
     case "foreignExpenses": return a.foreignExpenses !== null;
     case "rent": return a.rent !== null;
     case "staff": return a.staff !== null;
@@ -164,7 +175,8 @@ export function computePlan(a: QuizAnswers): QuizPlan {
   notes.push("303_exempt");
 
   // 130 — pago fraccionado IRPF, salvo si > 70 % de los ingresos llevan retención.
-  if (a.retention70 === "yes") {
+  const withheld = a.irpfRate ? a.irpfRate === "7" || a.irpfRate === "15" : a.retention70 === "yes";
+  if (withheld) {
     trimestrales.push({ id: "130", period: "trimestral", status: "revisar", reasons: ["130_exempt"], casillas: [], link: MODELO_LINKS["130"] });
   } else {
     trimestrales.push({ id: "130", period: "trimestral", status: "obligatorio", reasons: ["130_required"], casillas: ["01", "02", "03", "04", "05", "06", "07"], link: MODELO_LINKS["130"] });
