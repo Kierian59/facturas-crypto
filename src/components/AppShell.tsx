@@ -48,21 +48,30 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     });
   }
 
-  const NAV = [
+  const calendarLabel = settings.locale === "fr" ? "Calendrier fiscal" : "Calendario fiscal";
+  const BASE_NAV = [
     { href: "/panel", label: t.nav.dashboard, icon: IconHome },
     { href: "/facturas", label: t.nav.facturas, icon: IconSheet },
     { href: "/clients", label: t.nav.clients, icon: IconPeople },
     { href: "/gastos", label: t.nav.expenses, icon: IconReceipt },
-    { href: "/cripto", label: t.nav.cripto, icon: IconCoins },
     { href: "/parametres", label: t.nav.settings, icon: IconGear },
-    { href: "/ayuda", label: t.nav.help, icon: IconHelp },
+  ];
+  const CALENDAR_NAV = { href: "/calendario", label: calendarLabel, icon: IconCalendar };
+  const HELP_NAV = { href: "/ayuda", label: t.nav.help, icon: IconHelp };
+
+  // La barra móvil muestra una etiqueta corta para que quepan las 7 entradas.
+  const NAV = [
+    ...BASE_NAV,
+    { ...CALENDAR_NAV, label: settings.locale === "fr" ? "Calendrier" : "Calendario" },
+    HELP_NAV,
   ];
 
-  // Barra lateral (escritorio): incluye el Asistente fiscal. La barra inferior móvil se queda en 7 entradas.
+  // Barra lateral (escritorio): incluye el Asistente fiscal y el calendario fiscal.
   const SIDE_NAV = [
-    ...NAV.slice(0, 6),
+    ...BASE_NAV,
     { href: "/asistente", label: settings.locale === "fr" ? "Assistant fiscal" : "Asistente fiscal", icon: IconSpark },
-    ...NAV.slice(6),
+    CALENDAR_NAV,
+    HELP_NAV,
   ];
 
   // Landing pública en "/" para visitantes: sin menú de la app.
@@ -206,6 +215,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <li key={item.href}>
                 <Link
                   href={item.href}
+                  aria-label={item.href === "/calendario" ? calendarLabel : undefined}
+                  title={item.href === "/calendario" ? calendarLabel : undefined}
                   className={`flex flex-col items-center gap-0.5 py-2.5 text-[11px] ${
                     active ? "text-terracotta" : "text-muted"
                   }`}
@@ -294,6 +305,14 @@ function IconHelp() {
     </svg>
   );
 }
+function IconCalendar() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <rect x="3" y="5" width="18" height="16" rx="2" />
+      <path d="M16 3v4M8 3v4M3 10h18" />
+    </svg>
+  );
+}
 function IconSpark() {
   return (
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
@@ -307,15 +326,6 @@ function IconReceipt() {
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
       <path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" />
       <path d="M9 8h6M9 12h6M9 16h3" />
-    </svg>
-  );
-}
-function IconCoins() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-      <ellipse cx="12" cy="6" rx="7" ry="3" />
-      <path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6" />
-      <path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6" />
     </svg>
   );
 }

@@ -1,6 +1,7 @@
 import type { Invoice } from "./types";
 import { invoiceBase, invoiceTotal } from "./format";
 import { dict, type Locale } from "./i18n";
+import { nextBusinessDay } from "./fiscal-deadline-day";
 
 export const IVA_NOSUJETA =
   "Operación no sujeta a IVA conforme al artículo 69.Uno.1º de la Ley 37/1992 del IVA.";
@@ -12,6 +13,7 @@ export type Quarter = {
   end: string;
   windowStart: string;
   windowEnd: string;
+  originalWindowEnd?: string;
   label: string;
 };
 
@@ -40,7 +42,8 @@ export function quarterByIndex(year: number, q: 1 | 2 | 3 | 4, locale: Locale = 
     start: `${year}-${starts[q - 1]}`,
     end: `${year}-${ends[q - 1]}`,
     windowStart: `${windowYear}-${pad(windowMonth)}-01`,
-    windowEnd: `${windowYear}-${pad(windowMonth)}-${pad(windowEndDay)}`,
+    windowEnd: nextBusinessDay(`${windowYear}-${pad(windowMonth)}-${pad(windowEndDay)}`),
+    originalWindowEnd: `${windowYear}-${pad(windowMonth)}-${pad(windowEndDay)}`,
     label: `${labels[q - 1]} ${year}`,
   };
 }
@@ -271,7 +274,7 @@ export function fiscalDeadlines(todayIso: string, locale: Locale): FiscalDeadlin
       kind: "renta",
       periodLabel: String(y),
       windowStart: `${y + 1}-04-02`,
-      windowEnd: `${y + 1}-06-30`,
+      windowEnd: nextBusinessDay(`${y + 1}-06-30`),
     });
   }
   items.push({
