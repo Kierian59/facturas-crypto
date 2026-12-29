@@ -12,10 +12,24 @@ import { inQuarter, model130, reverseChargeSummary, sumExpenses } from "@/lib/ex
 import { asistenteCopy } from "@/lib/asistente-i18n";
 import {
   snapshotQuarter, EMPTY_ANSWERS, activeSteps, irpfExplanation, nextDeadline, buildSnapshot, computePlan, isStepIdAnswered, normalizeAnswers, suggestAnswers, usesCrypto,
-  type ClientZone, type Currency, type ModeloResult, type QuizAnswers, type QuizStepId,
+  type ClientZone, type Currency, type ModeloId, type ModeloResult, type QuizAnswers, type QuizStepId,
 } from "@/lib/tax-quiz";
 
 const STORAGE_KEY = "facturas-crypto-asistente-quiz-v1";
+
+// Colours for the results page, grouped by tax theme.
+const MODELO_BADGE: Record<ModeloId, string> = {
+  "303": "bg-[#CDEFE6] text-[#0B554C]", // IVA
+  "390": "bg-[#CDEFE6] text-[#0B554C]",
+  "130": "bg-[#EAE4FB] text-[#55349E]", // IRPF
+  "100": "bg-[#EAE4FB] text-[#55349E]",
+  "349": "bg-[#DCEBFC] text-[#1E4FA3]", // UE
+  "721": "bg-[#FCE6D3] text-[#94400D]", // crypto
+  "111": "bg-[#F9E2EB] text-[#962D55]", // retenciones
+  "115": "bg-[#F9E2EB] text-[#962D55]",
+  "180": "bg-[#F9E2EB] text-[#962D55]",
+  "190": "bg-[#F9E2EB] text-[#962D55]",
+};
 
 type ChatMsg = { role: "user" | "assistant"; content: string };
 type ChatState = "idle" | "sending" | "unavailable" | "error" | "paywall";
@@ -370,20 +384,20 @@ export function Asistente() {
     const ok = m.status === "obligatorio";
     const reasons = m.reasons.filter((r) => c.reasons[r]);
     return (
-      <details className="group rounded-2xl border border-line bg-card px-3.5 py-3">
+      <details className={`group rounded-2xl border bg-card px-3.5 py-3 shadow-[0_1px_2px_rgba(22,51,0,0.04)] ${m.period === "trimestral" ? "border-[#D3EADF]" : "border-[#DDE0F5]"}`}>
         <summary className="flex cursor-pointer list-none items-start gap-3 [&::-webkit-details-marker]:hidden">
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-lime-mist text-[13px] font-extrabold text-forest">{m.id}</span>
+          <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl text-[13px] font-extrabold ${MODELO_BADGE[m.id]}`}>{m.id}</span>
           <span className="min-w-0 flex-1">
             <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
               <span className="text-[15px] font-bold leading-tight text-ink">{c.names[m.id]}</span>
-              <span className={`rounded-full px-2 py-0.5 text-[10.5px] font-semibold uppercase tracking-wide ${ok ? "bg-olive-mist text-olive" : "bg-[#E9F9DC] text-terracotta"}`}>
+              <span className={`rounded-full px-2 py-0.5 text-[10.5px] font-semibold uppercase tracking-wide ${ok ? "bg-[#E1F6D3] text-[#174B0D]" : "bg-[#FEF0C7] text-[#8A4B08]"}`}>
                 {ok ? c.obligatorio : c.revisar}
               </span>
             </span>
             <span className="mt-0.5 block text-xs text-muted">{c.nextDeadline}: {nextDeadline(m.id, locale)}</span>
             {reasons[0] ? <span className="mt-1 block text-[13px] leading-snug text-ink-soft line-clamp-2 group-open:hidden">{reasons[0]}</span> : null}
             {amount ? <span className="mt-1.5 block text-right text-sm font-extrabold tabular text-forest">{amount}</span> : null}
-            <span className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-forest underline underline-offset-2">
+            <span className={`mt-1 inline-flex items-center gap-1 text-xs font-semibold underline underline-offset-2 ${m.period === "trimestral" ? "text-[#0B554C]" : "text-[#4338A8]"}`}>
               <span className="group-open:hidden">{c.seeDetails}</span>
               <span className="hidden group-open:inline">{c.hideDetails}</span>
               <span className="transition-transform group-open:rotate-180" aria-hidden>⌄</span>
@@ -439,15 +453,15 @@ export function Asistente() {
   }
 
   function quarterTotal(): React.ReactNode {
-    if (!est.hasData) return <span className="text-sm text-muted">{c.amtNoData}</span>;
+    if (!est.hasData) return <span className="text-sm text-white/90">{c.amtNoData}</span>;
     const m130 = plan?.trimestrales.find((x) => x.id === "130");
     const pay130 = m130 && m130.status !== "revisar" ? est.res130 : 0;
     const total = round2(Math.max(0, est.res303) + pay130);
     return (
       <span className="text-right">
-        <span className="block text-lg font-extrabold tabular text-forest">{eur(total)}</span>
-        {est.res303 < 0 ? <span className="block text-xs text-muted">{c.amtRefundNote(eur(est.res303))}</span> : null}
-        {m130 && m130.status === "revisar" ? <span className="block text-xs text-muted">{c.amt130ReviewNote}</span> : null}
+        <span className="block text-lg font-extrabold tabular text-lime">{eur(total)}</span>
+        {est.res303 < 0 ? <span className="block text-xs text-white/90">{c.amtRefundNote(eur(est.res303))}</span> : null}
+        {m130 && m130.status === "revisar" ? <span className="block text-xs text-white/90">{c.amt130ReviewNote}</span> : null}
       </span>
     );
   }
@@ -463,8 +477,8 @@ export function Asistente() {
       </tr>
     );
     return (
-      <section className="paper-card rounded-2xl p-5">
-        <h2 className="font-display text-xl">{c.figuresTitle}</h2>
+      <section className="paper-card rounded-2xl border border-[#D6E8F3] p-5">
+        <h2 className="font-display text-xl text-[#1D4F75]">{c.figuresTitle}</h2>
         {empty ? <p className="mt-2 text-sm text-muted">{c.figuresEmpty}</p> : null}
         <div className="mt-3 overflow-x-auto">
           <table className="w-full min-w-[20rem] text-left text-sm text-ink-soft">
@@ -484,7 +498,7 @@ export function Asistente() {
           </table>
         </div>
         {s.m130 ? (
-          <div className="mt-3 rounded-xl bg-paper-2/50 px-3 py-2 text-sm text-ink-soft">
+          <div className="mt-3 rounded-xl bg-[#F0F7FC] px-3 py-2 text-sm text-ink-soft">
             <p className="font-medium text-ink">{c.fig130} · {s.quarter.label}</p>
             <ul className="mt-1 space-y-0.5">
               <li>{c.fig130Ingresos}: <span className="tabular">{eur(s.m130.ingresosYtd)}</span></li>
@@ -618,7 +632,7 @@ export function Asistente() {
                 role="tab"
                 aria-selected={resultsTab === t}
                 onClick={() => setResultsTab(t)}
-                className={`flex-1 whitespace-nowrap rounded-full px-2 py-2 text-[13px] font-bold transition-colors ${resultsTab === t ? "bg-forest text-lime" : "text-forest"}`}
+                className={`flex-1 whitespace-nowrap rounded-full px-2 py-2 text-[13px] font-bold transition-colors ${resultsTab === t ? (t === "q" ? "bg-[#0F5F56] text-white" : "bg-[#4338A8] text-white") : (t === "q" ? "bg-[#EAF7F3] text-[#0B554C]" : "bg-[#EFF0FC] text-[#3730A3]")}`}
               >
                 {t === "q" ? c.quarterly : c.annual} ({t === "q" ? plan.trimestrales.length : plan.anuales.length})
               </button>
@@ -626,23 +640,23 @@ export function Asistente() {
           </div>
 
           <div className="grid gap-4 md:grid-cols-2 md:items-start">
-            <div className={resultsTab === "q" ? "" : "hidden md:block"}>
-              <h3 className="mb-2 hidden text-[11px] uppercase tracking-[0.18em] text-terracotta md:block">{c.quarterly} ({plan.trimestrales.length})</h3>
+            <div className={resultsTab === "q" ? "rounded-[1.5rem] border border-[#BFE3D8] bg-[#F0FAF6] p-2.5 sm:p-3" : "hidden md:block md:rounded-[1.5rem] md:border md:border-[#BFE3D8] md:bg-[#F0FAF6] md:p-3"}>
+              <h3 className="mb-2.5 hidden rounded-xl bg-[#D9F1E9] px-3 py-2 text-[11px] font-bold uppercase tracking-[0.18em] text-[#0B554C] md:block">{c.quarterly} ({plan.trimestrales.length})</h3>
               <div className="grid gap-2">{plan.trimestrales.map((m) => <ModeloCard key={m.id} m={m} amount={amountFor(m)} />)}</div>
-              <div className="mt-2 flex items-center justify-between gap-3 rounded-2xl bg-forest px-4 py-3 text-lime">
-                <span className="text-sm font-bold">{c.amtQuarterTotal} · {est.label}<span className="block text-[11px] font-medium text-lime/80">{c.amtEstimateLabel}</span></span>
+              <div className="mt-2 flex items-center justify-between gap-3 rounded-2xl bg-[#0F5F56] px-4 py-3 text-white">
+                <span className="text-sm font-bold">{c.amtQuarterTotal} · {est.label}<span className="block text-[11px] font-medium text-white/90">{c.amtEstimateLabel}</span></span>
                 {quarterTotal()}
               </div>
             </div>
-            <div className={resultsTab === "a" ? "" : "hidden md:block"}>
-              <h3 className="mb-2 hidden text-[11px] uppercase tracking-[0.18em] text-terracotta md:block">{c.annual} ({plan.anuales.length})</h3>
+            <div className={resultsTab === "a" ? "rounded-[1.5rem] border border-[#D5D8F4] bg-[#F5F5FD] p-2.5 sm:p-3" : "hidden md:block md:rounded-[1.5rem] md:border md:border-[#D5D8F4] md:bg-[#F5F5FD] md:p-3"}>
+              <h3 className="mb-2.5 hidden rounded-xl bg-[#E5E7FB] px-3 py-2 text-[11px] font-bold uppercase tracking-[0.18em] text-[#3730A3] md:block">{c.annual} ({plan.anuales.length})</h3>
               <div className="grid gap-2">{plan.anuales.map((m) => <ModeloCard key={m.id} m={m} amount={amountFor(m)} />)}</div>
             </div>
           </div>
 
           {plan.notes.length ? (
-            <details className="group rounded-2xl border border-line bg-paper-2/40 px-4 py-3 text-sm text-ink-soft">
-              <summary className="flex cursor-pointer list-none items-center justify-between font-medium text-ink [&::-webkit-details-marker]:hidden">
+            <details className="group rounded-2xl border border-[#F0DDB0] border-l-4 border-l-[#D99A1E] bg-[#FFF9EB] px-4 py-3 text-sm text-ink-soft">
+              <summary className="flex cursor-pointer list-none items-center justify-between font-semibold text-[#75470B] [&::-webkit-details-marker]:hidden">
                 {c.notesTitle} ({plan.notes.length})
                 <span className="transition-transform group-open:rotate-180" aria-hidden>⌄</span>
               </summary>
@@ -652,7 +666,7 @@ export function Asistente() {
             </details>
           ) : null}
           <details className="group rounded-2xl">
-            <summary className="flex cursor-pointer list-none items-center justify-between rounded-2xl border border-line bg-card px-4 py-3 font-medium text-ink [&::-webkit-details-marker]:hidden">
+            <summary className="flex cursor-pointer list-none items-center justify-between rounded-2xl border border-[#C9E1F2] border-l-4 border-l-[#3B82B8] bg-[#F0F7FC] px-4 py-3 font-semibold text-[#1D4F75] [&::-webkit-details-marker]:hidden">
               {c.figuresTitle}
               <span className="transition-transform group-open:rotate-180" aria-hidden>⌄</span>
             </summary>
