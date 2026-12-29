@@ -34,6 +34,20 @@ export type AsistenteCopy = {
   seeDetails: string;
   hideDetails: string;
   nextDeadline: string;
+  amtEstimate: string;
+  amtEstimateLabel: string;
+  amtRefund: string;
+  amtNoPayment: string;
+  amtNoData: string;
+  amtDepends: string;
+  amt130Review: string;
+  amt130ReviewNote: string;
+  amtQuarterTotal: string;
+  amtRefundNote: (v: string) => string;
+  amt100Advanced: string;
+  amt100Paid130: string;
+  amt100Withheld: string;
+  amt100Note: string;
   foreignOpts: Opt<ForeignExpenses>[];
   over50kOpts: Opt<Over50k>[];
   resultsTitle: string;
@@ -152,6 +166,20 @@ const es: AsistenteCopy = {
   seeDetails: "Ver detalles",
   hideDetails: "Ocultar detalles",
   nextDeadline: "Próximo plazo",
+  amtEstimate: "Estimación",
+  amtEstimateLabel: "Estimación orientativa con tus datos en SINFISCA",
+  amtRefund: "a compensar o devolver",
+  amtNoPayment: "Sin pago",
+  amtNoData: "Sin datos todavía",
+  amtDepends: "Depende de lo retenido",
+  amt130Review: "Normalmente sin pago (revísalo)",
+  amt130ReviewNote: "No incluye el Modelo 130: normalmente no te corresponde.",
+  amtQuarterTotal: "Total estimado del trimestre",
+  amtRefundNote: (v: string) => `El 303 sale a compensar o devolver (${v}); no se resta del total.`,
+  amt100Advanced: "Ya adelantado este año",
+  amt100Paid130: "Modelo 130",
+  amt100Withheld: "descontado por tus clientes",
+  amt100Note: "El importe final depende de tu declaración de la Renta.",
   activityOpts: [
     { value: "professional", label: "Servicios profesionales", hint: "Por ejemplo: diseño, programación, marketing, consultoría, traducción, fotografía, formación…" },
     { value: "business", label: "Comercio, hostelería u otro negocio", hint: "Por ejemplo: tienda, bar, restaurante, taller, peluquería, transporte…" },
@@ -349,6 +377,20 @@ const fr: AsistenteCopy = {
   seeDetails: "Voir les détails",
   hideDetails: "Masquer les détails",
   nextDeadline: "Prochaine échéance",
+  amtEstimate: "Estimation",
+  amtEstimateLabel: "Estimation indicative avec tes données dans SINFISCA",
+  amtRefund: "à compenser ou rembourser",
+  amtNoPayment: "Sans paiement",
+  amtNoData: "Pas encore de données",
+  amtDepends: "Dépend des retenues",
+  amt130Review: "En général sans paiement (à vérifier)",
+  amt130ReviewNote: "N'inclut pas le Modelo 130 : en général il ne te concerne pas.",
+  amtQuarterTotal: "Total estimé du trimestre",
+  amtRefundNote: (v: string) => `Le 303 est à compenser ou rembourser (${v}) ; il n'est pas déduit du total.`,
+  amt100Advanced: "Déjà avancé cette année",
+  amt100Paid130: "Modelo 130",
+  amt100Withheld: "retenu par tes clients",
+  amt100Note: "Le montant final dépend de ta déclaration de revenus (Renta).",
   activityOpts: [
     { value: "professional", label: "Services professionnels", hint: "Par exemple : design, programmation, marketing, conseil, traduction, photographie, formation…" },
     { value: "business", label: "Commerce, restauration ou autre négoce", hint: "Par exemple : boutique, bar, restaurant, atelier, coiffure, transport…" },

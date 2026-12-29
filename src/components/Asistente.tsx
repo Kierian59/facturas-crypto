@@ -6,10 +6,12 @@ import { useStore } from "@/lib/store";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@clerk/nextjs";
 import { markQuizOnboardingDone } from "@/lib/quiz-onboarding";
-import { formatEur, isoDate } from "@/lib/format";
+import { formatEur, invoiceBase, irpfAmount, isoDate, round2 } from "@/lib/format";
+import { inQuarterByCobro, inQuarterByIssue } from "@/lib/tax";
+import { inQuarter, model130, reverseChargeSummary, sumExpenses } from "@/lib/expenses";
 import { asistenteCopy } from "@/lib/asistente-i18n";
 import {
-  EMPTY_ANSWERS, activeSteps, irpfExplanation, nextDeadline, buildSnapshot, computePlan, isStepIdAnswered, normalizeAnswers, suggestAnswers, usesCrypto,
+  snapshotQuarter, EMPTY_ANSWERS, activeSteps, irpfExplanation, nextDeadline, buildSnapshot, computePlan, isStepIdAnswered, normalizeAnswers, suggestAnswers, usesCrypto,
   type ClientZone, type Currency, type ModeloResult, type QuizAnswers, type QuizStepId,
 } from "@/lib/tax-quiz";
 
@@ -69,6 +71,25 @@ export function Asistente() {
     [invoices, clients, expenses, cryptoOps, locale],
   );
   const suggestions = useMemo(() => suggestAnswers(snapshot), [snapshot]);
+
+  // Estimaciones con las mismas fórmulas que el panel (/panel).
+  const est = useMemo(() => {
+    const quarter = snapshotQuarter(isoDate(), locale);
+    const year = snapshot.year;
+    const issued = invoices.filter((i) => inQuarterByIssue(i, quarter));
+    const qExp = expenses.filter((e) => inQuarter(e, quarter));
+    const ivaOut = round2(issued.reduce((s, i) => s + (typeof i.vatRate === "number" && i.vatRate > 0 ? invoiceBase(i.items) * (i.vatRate / 100) : 0), 0));
+    const rc = reverseChargeSummary(qExp);
+    const ivaIn = sumExpenses(qExp).ivaDeductible;
+    const res303 = round2(ivaOut + rc.ueDevengado + rc.noUeDevengado - ivaIn);
+    const m = model130(invoices, expenses, year, quarter.q);
+    const yearCobro = { ...quarter, start: `${year}-01-01` };
+    const withheld = (qq: typeof yearCobro) => round2(invoices.filter((i) => inQuarterByCobro(i, qq) && i.irpfRate > 0).reduce((s, i) => s + irpfAmount(invoiceBase(i.items), i.irpfRate), 0));
+    const retencionesYtd = withheld(yearCobro);
+    const res130 = round2(Math.max(0, m.aIngresar - retencionesYtd));
+    const paid130Ytd = round2(m.previousPayments + m.aIngresar);
+    return { res303, res130, retencionesYtd, paid130Ytd, hasData: invoices.length > 0 || expenses.length > 0, label: quarter.label };
+  }, [invoices, expenses, snapshot]);
   const plan = useMemo(() => (done ? computePlan(answers) : null), [answers, done]);
   useEffect(() => {
     if (hydrated && done) markQuizOnboardingDone(userId);
@@ -345,7 +366,7 @@ export function Asistente() {
     );
   }
 
-  function ModeloCard({ m }: { m: ModeloResult }) {
+  function ModeloCard({ m, amount }: { m: ModeloResult; amount?: React.ReactNode }) {
     const ok = m.status === "obligatorio";
     const reasons = m.reasons.filter((r) => c.reasons[r]);
     return (
@@ -361,6 +382,7 @@ export function Asistente() {
             </span>
             <span className="mt-0.5 block text-xs text-muted">{c.nextDeadline}: {nextDeadline(m.id, locale)}</span>
             {reasons[0] ? <span className="mt-1 block text-[13px] leading-snug text-ink-soft line-clamp-2 group-open:hidden">{reasons[0]}</span> : null}
+            {amount ? <span className="mt-1.5 block text-right text-sm font-extrabold tabular text-forest">{amount}</span> : null}
             <span className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-forest underline underline-offset-2">
               <span className="group-open:hidden">{c.seeDetails}</span>
               <span className="hidden group-open:inline">{c.hideDetails}</span>
@@ -388,6 +410,45 @@ export function Asistente() {
           </a>
         </div>
       </details>
+    );
+  }
+
+
+  function amountFor(m: ModeloResult): React.ReactNode {
+    const muted = (t: string) => <span className="text-xs font-semibold text-muted">{t}</span>;
+    if (!est.hasData) return muted(c.amtNoData);
+    if (m.id === "303") {
+      if (est.res303 < 0) return <span>{c.amtEstimate}: <span className="text-olive">{eur(est.res303)}</span> <span className="text-xs font-semibold text-muted">({c.amtRefund})</span></span>;
+      return <span>{c.amtEstimate}: {eur(est.res303)}</span>;
+    }
+    if (m.id === "130") {
+      if (m.status === "revisar") return muted(c.amt130Review);
+      return <span>{c.amtEstimate}: {eur(est.res130)}</span>;
+    }
+    if (m.id === "100") {
+      return (
+        <span className="block text-right">
+          <span className="block text-xs font-semibold text-muted">{c.amt100Advanced}</span>
+          <span className="block">{c.amt100Paid130}: {eur(est.paid130Ytd)}{est.retencionesYtd > 0 ? ` · ${c.amt100Withheld}: ${eur(est.retencionesYtd)}` : ""}</span>
+          <span className="block text-xs font-medium text-muted">{c.amt100Note}</span>
+        </span>
+      );
+    }
+    if (m.id === "111" || m.id === "115") return muted(c.amtDepends);
+    return muted(c.amtNoPayment);
+  }
+
+  function quarterTotal(): React.ReactNode {
+    if (!est.hasData) return <span className="text-sm text-muted">{c.amtNoData}</span>;
+    const m130 = plan?.trimestrales.find((x) => x.id === "130");
+    const pay130 = m130 && m130.status !== "revisar" ? est.res130 : 0;
+    const total = round2(Math.max(0, est.res303) + pay130);
+    return (
+      <span className="text-right">
+        <span className="block text-lg font-extrabold tabular text-forest">{eur(total)}</span>
+        {est.res303 < 0 ? <span className="block text-xs text-muted">{c.amtRefundNote(eur(est.res303))}</span> : null}
+        {m130 && m130.status === "revisar" ? <span className="block text-xs text-muted">{c.amt130ReviewNote}</span> : null}
+      </span>
     );
   }
 
@@ -567,11 +628,11 @@ export function Asistente() {
           <div className="grid gap-4 md:grid-cols-2 md:items-start">
             <div className={resultsTab === "q" ? "" : "hidden md:block"}>
               <h3 className="mb-2 hidden text-[11px] uppercase tracking-[0.18em] text-terracotta md:block">{c.quarterly} ({plan.trimestrales.length})</h3>
-              <div className="grid gap-2">{plan.trimestrales.map((m) => <ModeloCard key={m.id} m={m} />)}</div>
+              <div className="grid gap-2">{plan.trimestrales.map((m) => <ModeloCard key={m.id} m={m} amount={amountFor(m)} />)}</div>
             </div>
             <div className={resultsTab === "a" ? "" : "hidden md:block"}>
               <h3 className="mb-2 hidden text-[11px] uppercase tracking-[0.18em] text-terracotta md:block">{c.annual} ({plan.anuales.length})</h3>
-              <div className="grid gap-2">{plan.anuales.map((m) => <ModeloCard key={m.id} m={m} />)}</div>
+              <div className="grid gap-2">{plan.anuales.map((m) => <ModeloCard key={m.id} m={m} amount={amountFor(m)} />)}</div>
             </div>
           </div>
 
