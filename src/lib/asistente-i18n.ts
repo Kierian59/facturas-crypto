@@ -31,6 +31,9 @@ export type AsistenteCopy = {
   esBusinessShareOpts: Opt<EsBusinessShare>[];
   activityStartOpts: Opt<ActivityStart>[];
   irpfTitle: string;
+  seeDetails: string;
+  hideDetails: string;
+  nextDeadline: string;
   foreignOpts: Opt<ForeignExpenses>[];
   over50kOpts: Opt<Over50k>[];
   resultsTitle: string;
@@ -145,7 +148,10 @@ const es: AsistenteCopy = {
     { value: "both", label: "Ambos: UE y fuera de la UE" },
   ],
   over50kOpts: [{ value: "yes", label: "Sí" }, { value: "no", label: "No" }, { value: "unsure", label: "No estoy seguro" }],
-  irpfTitle: "IRPF en tus facturas",
+  irpfTitle: "Cómo pagas tu IRPF",
+  seeDetails: "Ver detalles",
+  hideDetails: "Ocultar detalles",
+  nextDeadline: "Próximo plazo",
   activityOpts: [
     { value: "professional", label: "Servicios profesionales", hint: "Por ejemplo: diseño, programación, marketing, consultoría, traducción, fotografía, formación…" },
     { value: "business", label: "Comercio, hostelería u otro negocio", hint: "Por ejemplo: tienda, bar, restaurante, taller, peluquería, transporte…" },
@@ -209,8 +215,10 @@ const es: AsistenteCopy = {
     "303_eu_expenses": "Los gastos con proveedores de la UE sin IVA se autoliquidan por inversión del sujeto pasivo: devengado en 10 y 11, deducible en 36 y 37.",
     "303_noue_expenses": "Los gastos con proveedores de fuera de la UE sin IVA se autoliquidan: devengado en 12 y 13, deducible en 28 y 29.",
     "303_exempt": "",
-    "130_required": "Si no llegas al 70 % de ingresos con retención, adelantas tu IRPF cada trimestre: 20 % del beneficio acumulado desde el 1 de enero.",
-    "130_exempt": "Si más del 70 % de tus ingresos del año anterior llevaron retención, normalmente no tienes que presentar el 130. Revísalo si empezaste la actividad este año.",
+    "130_required": "Pagas tu IRPF cada trimestre con este modelo: 20 % del beneficio acumulado desde el 1 de enero.",
+    "130_required_none": "Tus clientes no te descuentan IRPF de la factura, así que lo pagas tú cada trimestre con este modelo: 20 % del beneficio acumulado desde el 1 de enero.",
+    "130_required_some": "Solo una parte de tus ingresos lleva el descuento de IRPF que hace tu cliente (menos del 70 %), así que también pagas cada trimestre con este modelo: 20 % del beneficio acumulado desde el 1 de enero.",
+    "130_exempt": "Si el 70 % o más de tus ingresos del año anterior llevaron el descuento de IRPF que hace tu cliente, normalmente no tienes que presentar el 130. Revísalo si empezaste la actividad este año.",
     "349_eu_clients": "Facturas servicios a empresas de otros países de la UE: son operaciones intracomunitarias que se informan en el 349.",
     "349_eu_expenses": "Compras servicios a proveedores de otros países de la UE: también se informan en el 349.",
     "111_staff": "Retienes IRPF a empleados o a profesionales: ingresas esas retenciones con el 111.",
@@ -337,7 +345,10 @@ const fr: AsistenteCopy = {
     { value: "both", label: "Les deux : UE et hors UE" },
   ],
   over50kOpts: [{ value: "yes", label: "Oui" }, { value: "no", label: "Non" }, { value: "unsure", label: "Je ne suis pas sûr" }],
-  irpfTitle: "IRPF sur tes factures",
+  irpfTitle: "Comment tu paies ton IRPF",
+  seeDetails: "Voir les détails",
+  hideDetails: "Masquer les détails",
+  nextDeadline: "Prochaine échéance",
   activityOpts: [
     { value: "professional", label: "Services professionnels", hint: "Par exemple : design, programmation, marketing, conseil, traduction, photographie, formation…" },
     { value: "business", label: "Commerce, restauration ou autre négoce", hint: "Par exemple : boutique, bar, restaurant, atelier, coiffure, transport…" },
@@ -401,8 +412,10 @@ const fr: AsistenteCopy = {
     "303_eu_expenses": "Les dépenses chez des fournisseurs de l'UE sans TVA sont autoliquidées : collectée en 10 et 11, déductible en 36 et 37.",
     "303_noue_expenses": "Les dépenses chez des fournisseurs hors UE sans TVA sont autoliquidées : collectée en 12 et 13, déductible en 28 et 29.",
     "303_exempt": "",
-    "130_required": "Si tu n'atteins pas 70 % de revenus avec retenue, tu avances ton IRPF chaque trimestre : 20 % du bénéfice cumulé depuis le 1er janvier.",
-    "130_exempt": "Si plus de 70 % de tes revenus de l'année précédente ont subi une retenue, tu n'as en général pas à déposer le 130. Vérifie si tu as commencé l'activité cette année.",
+    "130_required": "Tu paies ton IRPF chaque trimestre avec ce modèle : 20 % du bénéfice cumulé depuis le 1er janvier.",
+    "130_required_none": "Tes clients ne te retirent pas d'IRPF sur la facture, donc tu le paies toi-même chaque trimestre avec ce modèle : 20 % du bénéfice cumulé depuis le 1er janvier.",
+    "130_required_some": "Seule une partie de tes revenus a le retrait d'IRPF fait par ton client (moins de 70 %), donc tu paies aussi chaque trimestre avec ce modèle : 20 % du bénéfice cumulé depuis le 1er janvier.",
+    "130_exempt": "Si 70 % ou plus de tes revenus de l'année précédente ont eu le retrait d'IRPF fait par ton client, tu n'as en général pas à déposer le 130. Vérifie si tu as commencé l'activité cette année.",
     "349_eu_clients": "Tu factures des services à des entreprises d'autres pays de l'UE : ce sont des opérations intracommunautaires à déclarer dans le 349.",
     "349_eu_expenses": "Tu achètes des services à des fournisseurs d'autres pays de l'UE : ils se déclarent aussi dans le 349.",
     "111_staff": "Tu retiens l'IRPF à des salariés ou professionnels : tu reverses ces retenues avec le 111.",

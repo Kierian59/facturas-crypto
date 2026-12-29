@@ -9,7 +9,7 @@ import { markQuizOnboardingDone } from "@/lib/quiz-onboarding";
 import { formatEur, isoDate } from "@/lib/format";
 import { asistenteCopy } from "@/lib/asistente-i18n";
 import {
-  EMPTY_ANSWERS, activeSteps, irpfExplanation, buildSnapshot, computePlan, isStepIdAnswered, normalizeAnswers, suggestAnswers, usesCrypto,
+  EMPTY_ANSWERS, activeSteps, irpfExplanation, nextDeadline, buildSnapshot, computePlan, isStepIdAnswered, normalizeAnswers, suggestAnswers, usesCrypto,
   type ClientZone, type Currency, type ModeloResult, type QuizAnswers, type QuizStepId,
 } from "@/lib/tax-quiz";
 
@@ -49,6 +49,7 @@ export function Asistente() {
 
   const [answers, setAnswers] = useState<QuizAnswers>(EMPTY_ANSWERS);
   const [step, setStep] = useState(0);
+  const [resultsTab, setResultsTab] = useState<"q" | "a">("q");
   const [done, setDone] = useState(false);
   const [hydrated, setHydrated] = useState(false);
   const [quizChatOpen, setQuizChatOpen] = useState(false);
@@ -346,32 +347,47 @@ export function Asistente() {
 
   function ModeloCard({ m }: { m: ModeloResult }) {
     const ok = m.status === "obligatorio";
+    const reasons = m.reasons.filter((r) => c.reasons[r]);
     return (
-      <article className="rounded-2xl border border-line bg-card p-4">
-        <div className="flex flex-wrap items-start justify-between gap-2">
-          <h3 className="font-display text-lg leading-tight">{c.names[m.id]}</h3>
-          <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium uppercase tracking-wide ${ok ? "bg-olive-mist text-olive" : "bg-[#E9F9DC] text-terracotta"}`}>
-            {ok ? c.obligatorio : c.revisar}
+      <details className="group rounded-2xl border border-line bg-card px-3.5 py-3">
+        <summary className="flex cursor-pointer list-none items-start gap-3 [&::-webkit-details-marker]:hidden">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-lime-mist text-[13px] font-extrabold text-forest">{m.id}</span>
+          <span className="min-w-0 flex-1">
+            <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span className="text-[15px] font-bold leading-tight text-ink">{c.names[m.id]}</span>
+              <span className={`rounded-full px-2 py-0.5 text-[10.5px] font-semibold uppercase tracking-wide ${ok ? "bg-olive-mist text-olive" : "bg-[#E9F9DC] text-terracotta"}`}>
+                {ok ? c.obligatorio : c.revisar}
+              </span>
+            </span>
+            <span className="mt-0.5 block text-xs text-muted">{c.nextDeadline}: {nextDeadline(m.id, locale)}</span>
+            {reasons[0] ? <span className="mt-1 block text-[13px] leading-snug text-ink-soft line-clamp-2 group-open:hidden">{reasons[0]}</span> : null}
+            <span className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-forest underline underline-offset-2">
+              <span className="group-open:hidden">{c.seeDetails}</span>
+              <span className="hidden group-open:inline">{c.hideDetails}</span>
+              <span className="transition-transform group-open:rotate-180" aria-hidden>⌄</span>
+            </span>
           </span>
+        </summary>
+        <div className="mt-3 border-t border-line pt-3">
+          <p className="text-[11px] uppercase tracking-wide text-muted">{c.why}</p>
+          <ul className="mt-1 list-disc space-y-1 pl-5 text-sm leading-relaxed text-ink-soft">
+            {reasons.map((r) => <li key={r}>{c.reasons[r]}</li>)}
+          </ul>
+          <dl className="mt-3 space-y-1.5 text-sm text-ink-soft">
+            <div><dt className="inline font-medium text-ink">{c.deadline}: </dt><dd className="inline">{c.deadlines[m.id]}</dd></div>
+            {m.casillas.length ? (
+              <div>
+                <dt className="inline font-medium text-ink">{c.casillas}: </dt>
+                <dd className="inline">{m.casillas.join(", ")}</dd>
+                <p className="text-xs text-muted">{c.casillasNote}</p>
+              </div>
+            ) : null}
+          </dl>
+          <a href={m.link} target="_blank" rel="noreferrer" className="mt-3 inline-block text-sm text-terracotta underline underline-offset-2 hover:text-terracotta-deep">
+            {c.official} ↗
+          </a>
         </div>
-        <p className="mt-3 text-[11px] uppercase tracking-wide text-muted">{c.why}</p>
-        <ul className="mt-1 list-disc space-y-1 pl-5 text-sm leading-relaxed text-ink-soft">
-          {m.reasons.filter((r) => c.reasons[r]).map((r) => <li key={r}>{c.reasons[r]}</li>)}
-        </ul>
-        <dl className="mt-3 space-y-1.5 text-sm text-ink-soft">
-          <div><dt className="inline font-medium text-ink">{c.deadline}: </dt><dd className="inline">{c.deadlines[m.id]}</dd></div>
-          {m.casillas.length ? (
-            <div>
-              <dt className="inline font-medium text-ink">{c.casillas}: </dt>
-              <dd className="inline">{m.casillas.join(", ")}</dd>
-              <p className="text-xs text-muted">{c.casillasNote}</p>
-            </div>
-          ) : null}
-        </dl>
-        <a href={m.link} target="_blank" rel="noreferrer" className="mt-3 inline-block text-sm text-terracotta underline underline-offset-2 hover:text-terracotta-deep">
-          {c.official} ↗
-        </a>
-      </article>
+      </details>
     );
   }
 
@@ -514,9 +530,9 @@ export function Asistente() {
   if (!done) return renderStep();
 
   return (
-    <div className="mx-auto w-full max-w-2xl px-4 py-2 sm:py-4">
+    <div className="mx-auto w-full max-w-5xl px-4 py-2 sm:py-4">
       {plan ? (
-        <div className="space-y-5">
+        <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h1 className="font-display text-xl sm:text-2xl">{c.resultsTitle}</h1>
             <div className="flex gap-2">
@@ -528,31 +544,55 @@ export function Asistente() {
               </button>
             </div>
           </div>
-          <div className="space-y-5">
-            <div className="space-y-5">
-              <div className="rounded-2xl border border-forest/15 bg-lime-mist px-4 py-3 text-sm leading-relaxed text-forest">
-                <p className="mb-1 text-[11px] font-bold uppercase tracking-[0.18em]">{c.irpfTitle}</p>
-                <p>{irpfExplanation(answers, locale)}</p>
-              </div>
-              <div>
-                <h3 className="mb-2 text-[11px] uppercase tracking-[0.18em] text-terracotta">{c.quarterly}</h3>
-                <div className="grid gap-3">{plan.trimestrales.map((m) => <ModeloCard key={m.id} m={m} />)}</div>
-              </div>
-              <div>
-                <h3 className="mb-2 text-[11px] uppercase tracking-[0.18em] text-terracotta">{c.annual}</h3>
-                <div className="grid gap-3">{plan.anuales.map((m) => <ModeloCard key={m.id} m={m} />)}</div>
-              </div>
-              {plan.notes.length ? (
-                <div className="rounded-2xl border border-line bg-paper-2/40 px-4 py-3 text-sm text-ink-soft">
-                  <p className="font-medium text-ink">{c.notesTitle}</p>
-                  <ul className="mt-1 list-disc space-y-1 pl-5">
-                    {plan.notes.map((n) => <li key={n}>{c.notes[n]}</li>)}
-                  </ul>
-                </div>
-              ) : null}
-            </div>
-            <Figures />
+          <div className="rounded-2xl border border-forest/15 bg-lime-mist px-4 py-3 text-sm leading-relaxed text-forest">
+            <p className="mb-1 text-[11px] font-bold uppercase tracking-[0.18em]">{c.irpfTitle}</p>
+            <p>{irpfExplanation(answers, locale)}</p>
           </div>
+
+          <div className="flex gap-1 rounded-full bg-paper-2 p-1 md:hidden" role="tablist">
+            {(["q", "a"] as const).map((t) => (
+              <button
+                key={t}
+                type="button"
+                role="tab"
+                aria-selected={resultsTab === t}
+                onClick={() => setResultsTab(t)}
+                className={`flex-1 rounded-full px-3 py-2 text-sm font-bold transition-colors ${resultsTab === t ? "bg-forest text-lime" : "text-forest"}`}
+              >
+                {t === "q" ? c.quarterly : c.annual} ({t === "q" ? plan.trimestrales.length : plan.anuales.length})
+              </button>
+            ))}
+          </div>
+
+          <div className="grid gap-4 md:grid-cols-2 md:items-start">
+            <div className={resultsTab === "q" ? "" : "hidden md:block"}>
+              <h3 className="mb-2 hidden text-[11px] uppercase tracking-[0.18em] text-terracotta md:block">{c.quarterly} ({plan.trimestrales.length})</h3>
+              <div className="grid gap-2">{plan.trimestrales.map((m) => <ModeloCard key={m.id} m={m} />)}</div>
+            </div>
+            <div className={resultsTab === "a" ? "" : "hidden md:block"}>
+              <h3 className="mb-2 hidden text-[11px] uppercase tracking-[0.18em] text-terracotta md:block">{c.annual} ({plan.anuales.length})</h3>
+              <div className="grid gap-2">{plan.anuales.map((m) => <ModeloCard key={m.id} m={m} />)}</div>
+            </div>
+          </div>
+
+          {plan.notes.length ? (
+            <details className="group rounded-2xl border border-line bg-paper-2/40 px-4 py-3 text-sm text-ink-soft">
+              <summary className="flex cursor-pointer list-none items-center justify-between font-medium text-ink [&::-webkit-details-marker]:hidden">
+                {c.notesTitle} ({plan.notes.length})
+                <span className="transition-transform group-open:rotate-180" aria-hidden>⌄</span>
+              </summary>
+              <ul className="mt-2 list-disc space-y-1 pl-5">
+                {plan.notes.map((n) => <li key={n}>{c.notes[n]}</li>)}
+              </ul>
+            </details>
+          ) : null}
+          <details className="group rounded-2xl">
+            <summary className="flex cursor-pointer list-none items-center justify-between rounded-2xl border border-line bg-card px-4 py-3 font-medium text-ink [&::-webkit-details-marker]:hidden">
+              {c.figuresTitle}
+              <span className="transition-transform group-open:rotate-180" aria-hidden>⌄</span>
+            </summary>
+            <div className="mt-2"><Figures /></div>
+          </details>
         </div>
       ) : null}
 
