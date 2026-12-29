@@ -629,6 +629,10 @@ export function Asistente() {
             <div className={resultsTab === "q" ? "" : "hidden md:block"}>
               <h3 className="mb-2 hidden text-[11px] uppercase tracking-[0.18em] text-terracotta md:block">{c.quarterly} ({plan.trimestrales.length})</h3>
               <div className="grid gap-2">{plan.trimestrales.map((m) => <ModeloCard key={m.id} m={m} amount={amountFor(m)} />)}</div>
+              <div className="mt-2 flex items-center justify-between gap-3 rounded-2xl bg-forest px-4 py-3 text-lime">
+                <span className="text-sm font-bold">{c.amtQuarterTotal} · {est.label}<span className="block text-[11px] font-medium text-lime/80">{c.amtEstimateLabel}</span></span>
+                {quarterTotal()}
+              </div>
             </div>
             <div className={resultsTab === "a" ? "" : "hidden md:block"}>
               <h3 className="mb-2 hidden text-[11px] uppercase tracking-[0.18em] text-terracotta md:block">{c.annual} ({plan.anuales.length})</h3>
