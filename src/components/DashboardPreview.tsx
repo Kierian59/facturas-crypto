@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { SinfiscaMark } from "@/components/SinfiscaMark";
+import { MODEL130_IRPF_RATE } from "@/lib/expenses";
+import { round2 } from "@/lib/format";
 
 export type PreviewLang = "es" | "en" | "fr";
 type Tab = "overview" | "invoices" | "models";
@@ -63,7 +65,7 @@ type Copy = {
   quarters: Record<Quarter, string>;
   quarterLong: Record<Quarter, string>;
   kpi: { billed: string; expenses: string; profit: string; models: string };
-  kpiHint: { billed: string; expenses: string; profit: string; models: string };
+  kpiHint: { billed: string; expenses: string; profit: string; afterIrpf: (amount: string) => string; irpfTitle: (rate: number) => string; models: string };
   recent: string;
   seeAll: string;
   concepts: Record<string, string>;
@@ -93,8 +95,10 @@ const COPY: Record<PreviewLang, Copy> = {
     tabs: { overview: "Resumen", invoices: "Facturas", models: "Modelos" },
     quarters: { t4: "T4 2026", t3: "T3 2026" },
     quarterLong: { t4: "4.º trimestre 2026", t3: "3.er trimestre 2026" },
-    kpi: { billed: "Facturado este trimestre", expenses: "Gastos deducibles", profit: "Beneficio neto", models: "Modelos listos" },
-    kpiHint: { billed: "4 facturas emitidas", expenses: "Con justificante guardado", profit: "Ingresos − gastos", models: "IVA · IRPF" },
+    kpi: { billed: "Facturado este trimestre", expenses: "Gastos deducibles", profit: "Beneficio antes de impuestos", models: "Modelos listos" },
+    kpiHint: { billed: "4 facturas emitidas", expenses: "Con justificante guardado", profit: "Ingresos − gastos",
+      afterIrpf: (amount) => "≈ " + amount + " tras IRPF estimado",
+      irpfTitle: (rate) => "Beneficio del trimestre menos el IRPF estimado (" + rate + " %), el mismo tipo que el Modelo 130.", models: "IVA · IRPF" },
     recent: "Últimas facturas",
     seeAll: "Ver todas",
     concepts: { uxui: "Diseño UX/UI", consulting: "Consultoría producto", web: "Desarrollo web", retainer: "Retainer mensual", branding: "Identidad de marca" },
@@ -122,8 +126,10 @@ const COPY: Record<PreviewLang, Copy> = {
     tabs: { overview: "Overview", invoices: "Invoices", models: "Forms" },
     quarters: { t4: "Q4 2026", t3: "Q3 2026" },
     quarterLong: { t4: "Q4 2026", t3: "Q3 2026" },
-    kpi: { billed: "Invoiced this quarter", expenses: "Deductible expenses", profit: "Net profit", models: "Forms ready" },
-    kpiHint: { billed: "4 invoices issued", expenses: "Receipts saved", profit: "Income − expenses", models: "VAT · IRPF" },
+    kpi: { billed: "Invoiced this quarter", expenses: "Deductible expenses", profit: "Profit before tax", models: "Forms ready" },
+    kpiHint: { billed: "4 invoices issued", expenses: "Receipts saved", profit: "Income − expenses",
+      afterIrpf: (amount) => "≈ " + amount + " after estimated IRPF",
+      irpfTitle: (rate) => "Quarterly profit minus estimated IRPF (" + rate + "%), the same rate as Modelo 130.", models: "VAT · IRPF" },
     recent: "Latest invoices",
     seeAll: "See all",
     concepts: { uxui: "UX/UI design", consulting: "Product consulting", web: "Web development", retainer: "Monthly retainer", branding: "Brand identity" },
@@ -151,8 +157,10 @@ const COPY: Record<PreviewLang, Copy> = {
     tabs: { overview: "Résumé", invoices: "Factures", models: "Modèles" },
     quarters: { t4: "T4 2026", t3: "T3 2026" },
     quarterLong: { t4: "4e trimestre 2026", t3: "3e trimestre 2026" },
-    kpi: { billed: "Facturé ce trimestre", expenses: "Dépenses déductibles", profit: "Bénéfice net", models: "Modèles prêts" },
-    kpiHint: { billed: "4 factures émises", expenses: "Justificatifs enregistrés", profit: "Revenus − dépenses", models: "TVA · IRPF" },
+    kpi: { billed: "Facturé ce trimestre", expenses: "Dépenses déductibles", profit: "Bénéfice avant impôts", models: "Modèles prêts" },
+    kpiHint: { billed: "4 factures émises", expenses: "Justificatifs enregistrés", profit: "Revenus − dépenses",
+      afterIrpf: (amount) => "≈ " + amount + " après IRPF estimé",
+      irpfTitle: (rate) => "Bénéfice du trimestre moins l'IRPF estimé (" + rate + " %), le même taux que le Modelo 130.", models: "TVA · IRPF" },
     recent: "Dernières factures",
     seeAll: "Tout voir",
     concepts: { uxui: "Design UX/UI", consulting: "Conseil produit", web: "Développement web", retainer: "Retainer mensuel", branding: "Identité de marque" },
@@ -297,7 +305,8 @@ export function DashboardPreview({ lang }: { lang: PreviewLang }) {
   const kpis = [
     { label: c.kpi.billed, value: money(q.billed, lang), hint: c.kpiHint.billed },
     { label: c.kpi.expenses, value: money(q.expenses, lang), hint: c.kpiHint.expenses },
-    { label: c.kpi.profit, value: money(q.profit, lang), hint: c.kpiHint.profit },
+    { label: c.kpi.profit, value: money(q.profit, lang),
+      hint: q.profit > 0 ? c.kpiHint.afterIrpf(money(round2(q.profit - round2(q.profit * MODEL130_IRPF_RATE)), lang)) : c.kpiHint.profit },
     { label: c.kpi.models, value: "303 · 130", hint: c.kpiHint.models },
   ];
 
@@ -403,7 +412,7 @@ export function DashboardPreview({ lang }: { lang: PreviewLang }) {
                 <div key={k.label} className={`min-w-0 rounded-2xl border border-[#E2E8E4] p-3 sm:p-4 ${i === 2 ? "bg-[#E9F9DC]" : "bg-white"}`}>
                   <p className="text-[10.5px] font-bold uppercase leading-tight tracking-[0.1em] text-muted sm:text-[11px]">{k.label}</p>
                   <p className="tabular mt-1.5 truncate text-[17px] font-extrabold leading-tight tracking-[-0.02em] text-forest sm:text-[22px]">{k.value}</p>
-                  <p className="mt-1 truncate text-[11px] font-medium text-muted sm:text-xs">{k.hint}</p>
+                  <p title={i === 2 && q.profit > 0 ? c.kpiHint.irpfTitle(Math.round(MODEL130_IRPF_RATE * 100)) : undefined} className={(i === 2 ? "leading-snug" : "truncate") + " mt-1 text-[11px] font-medium text-muted sm:text-xs"}>{k.hint}</p>
                 </div>
               ))}
             </div>

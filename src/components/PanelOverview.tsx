@@ -14,7 +14,7 @@ import {
   quarterByIndex,
   quarterOf,
 } from "@/lib/tax";
-import { inQuarter, model130, reverseChargeSummary, sumExpenses } from "@/lib/expenses";
+import { inQuarter, model130, MODEL130_IRPF_RATE, reverseChargeSummary, sumExpenses } from "@/lib/expenses";
 import {
   clientZone,
   computePlan,
@@ -34,7 +34,7 @@ type Copy = {
   newInvoice: string;
   assistant: string;
   kpi: { billed: string; expenses: string; profit: string; models: string };
-  kpiHint: { billed: (n: number) => string; expenses: string; profit: string; models: string; quiz: string };
+  kpiHint: { billed: (n: number) => string; expenses: string; profit: string; afterIrpf: (amount: string) => string; irpfTitle: (rate: number) => string; models: string; quiz: string };
   takeQuiz: string;
   recent: string;
   seeAll: string;
@@ -79,11 +79,13 @@ const COPY: Record<Locale, Copy> = {
     nextYear: "Año siguiente",
     newInvoice: "+ Nueva factura",
     assistant: "Asistente fiscal →",
-    kpi: { billed: "Facturado este trimestre", expenses: "Gastos deducibles", profit: "Beneficio neto", models: "Modelos este trimestre" },
+    kpi: { billed: "Facturado este trimestre", expenses: "Gastos deducibles", profit: "Beneficio antes de impuestos", models: "Modelos este trimestre" },
     kpiHint: {
       billed: (n) => (n === 1 ? "1 factura emitida" : `${n} facturas emitidas`),
       expenses: "Gastos deducibles del trimestre",
       profit: "Facturado − gastos",
+      afterIrpf: (amount) => "≈ " + amount + " tras IRPF estimado",
+      irpfTitle: (rate) => "Beneficio del trimestre menos el IRPF estimado (" + rate + " %), el mismo tipo que el Modelo 130.",
       models: "Según tu quiz fiscal",
       quiz: "Haz el quiz para ver tus modelos",
     },
@@ -129,11 +131,13 @@ const COPY: Record<Locale, Copy> = {
     nextYear: "Année suivante",
     newInvoice: "+ Nouvelle facture",
     assistant: "Assistant fiscal →",
-    kpi: { billed: "Facturé ce trimestre", expenses: "Dépenses déductibles", profit: "Bénéfice net", models: "Modèles ce trimestre" },
+    kpi: { billed: "Facturé ce trimestre", expenses: "Dépenses déductibles", profit: "Bénéfice avant impôts", models: "Modèles ce trimestre" },
     kpiHint: {
       billed: (n) => (n === 1 ? "1 facture émise" : `${n} factures émises`),
       expenses: "Dépenses déductibles du trimestre",
       profit: "Facturé − dépenses",
+      afterIrpf: (amount) => "≈ " + amount + " après IRPF estimé",
+      irpfTitle: (rate) => "Bénéfice du trimestre moins l'IRPF estimé (" + rate + " %), le même taux que le Modelo 130.",
       models: "Selon ton quiz fiscal",
       quiz: "Fais le quiz pour voir tes modèles",
     },
@@ -346,10 +350,14 @@ export function PanelOverview() {
   const minYear = years[0];
   const maxYear = Math.max(current.year, years[years.length - 1]);
 
-  const kpis: { label: string; value: string; hint: React.ReactNode; accent?: boolean }[] = [
+  const kpis: { label: string; value: string; hint: React.ReactNode; accent?: boolean; title?: string }[] = [
     { label: c.kpi.billed, value: eur(data.billed, locale), hint: c.kpiHint.billed(data.issuedCount) },
     { label: c.kpi.expenses, value: eur(data.gastos, locale), hint: c.kpiHint.expenses },
-    { label: c.kpi.profit, value: eur(data.profit, locale), hint: c.kpiHint.profit, accent: true },
+    { label: c.kpi.profit, value: eur(data.profit, locale), hint: c.kpiHint.profit, accent: true,
+      ...(data.profit > 0 ? {
+        hint: c.kpiHint.afterIrpf(eur(round2(data.profit - round2(data.profit * MODEL130_IRPF_RATE)), locale)),
+        title: c.kpiHint.irpfTitle(Math.round(MODEL130_IRPF_RATE * 100)),
+      } : {}) },
     {
       label: c.kpi.models,
       value: quarterly ? (modelIds.length ? modelIds.join(" · ") : "—") : "—",
@@ -441,7 +449,7 @@ export function PanelOverview() {
             <p className="tabular mt-1.5 truncate text-[17px] font-extrabold leading-tight tracking-[-0.02em] text-forest sm:text-[22px]">
               {k.value}
             </p>
-            <p className="mt-1 text-[11px] font-medium leading-snug text-muted sm:text-xs">{k.hint}</p>
+            <p title={k.title} className="mt-1 text-[11px] font-medium leading-snug text-muted sm:text-xs">{k.hint}</p>
           </div>
         ))}
       </div>

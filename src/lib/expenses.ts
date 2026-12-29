@@ -102,6 +102,9 @@ export function emptyExpense(id: string, today: string): Expense {
 
 export const DEFAULT_AFFECT: Partial<Record<ExpenseCategory, number>> = { suministros: 30 };
 
+/** Modelo 130: pago fraccionado del 20 % del rendimiento neto. */
+export const MODEL130_IRPF_RATE = 0.2;
+
 export type Model130 = {
   quarter: Quarter;
   ingresosYtd: number;
@@ -130,7 +133,7 @@ export function model130(invoices: Invoice[], expenses: Expense[], year: number,
     );
     const gastosYtd = sumExpenses(expenses.filter((e) => e.date >= start && e.date <= qq.end)).deductible;
     const rendimientoYtd = round2(ingresosYtd - gastosYtd);
-    const cuota20 = round2(Math.max(0, rendimientoYtd * 0.2));
+    const cuota20 = round2(Math.max(0, rendimientoYtd * MODEL130_IRPF_RATE));
     const aIngresar = round2(Math.max(0, cuota20 - paid));
     last = { quarter: qq, ingresosYtd, gastosYtd, rendimientoYtd, cuota20, previousPayments: paid, aIngresar };
     paid = round2(paid + aIngresar);
