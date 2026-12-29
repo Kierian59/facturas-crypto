@@ -557,7 +557,7 @@ export function Asistente() {
                 role="tab"
                 aria-selected={resultsTab === t}
                 onClick={() => setResultsTab(t)}
-                className={`flex-1 rounded-full px-3 py-2 text-sm font-bold transition-colors ${resultsTab === t ? "bg-forest text-lime" : "text-forest"}`}
+                className={`flex-1 whitespace-nowrap rounded-full px-2 py-2 text-[13px] font-bold transition-colors ${resultsTab === t ? "bg-forest text-lime" : "text-forest"}`}
               >
                 {t === "q" ? c.quarterly : c.annual} ({t === "q" ? plan.trimestrales.length : plan.anuales.length})
               </button>
