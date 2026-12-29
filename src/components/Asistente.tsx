@@ -9,7 +9,7 @@ import { markQuizOnboardingDone } from "@/lib/quiz-onboarding";
 import { formatEur, isoDate } from "@/lib/format";
 import { asistenteCopy } from "@/lib/asistente-i18n";
 import {
-  EMPTY_ANSWERS, activeSteps, buildSnapshot, computePlan, isStepIdAnswered, normalizeAnswers, suggestAnswers, usesCrypto,
+  EMPTY_ANSWERS, activeSteps, irpfExplanation, buildSnapshot, computePlan, isStepIdAnswered, normalizeAnswers, suggestAnswers, usesCrypto,
   type ClientZone, type Currency, type ModeloResult, type QuizAnswers, type QuizStepId,
 } from "@/lib/tax-quiz";
 
@@ -97,7 +97,7 @@ export function Asistente() {
     return {
       quizTerminado: done,
       respuestas: done ? answers : null,
-      retencionIrpfEnFacturas: answers.irpfRate ? `${answers.irpfRate}%` : null,
+      irpfEnFacturasYModelo130: done ? irpfExplanation(answers, locale) : null,
       divisasDeCobro: answers.currencies.length ? answers.currencies : null,
       modelosTrimestrales: p ? p.trimestrales.map((m) => `${m.id} (${m.status})`) : null,
       modelosAnuales: p ? p.anuales.map((m) => `${m.id} (${m.status})`) : null,
@@ -226,11 +226,23 @@ export function Asistente() {
         </div>
       );
     } else if (id === "retention70") {
-      const sug = suggestions.irpfRate ?? (suggestions.retention70 === "no" ? "0" : undefined);
       body = (
         <div className="grid gap-2">
           {c.irpfOpts.map((o) => (
-            <OptionButton key={o.value} recommended={sug === o.value} selected={answers.irpfRate === o.value} label={o.label} hint={o.hint} onClick={() => setAnswers((a) => ({ ...a, irpfRate: o.value, retention70: o.value === "0" ? "no" : "yes" }))} />
+            <OptionButton key={o.value} selected={answers.irpfRate === o.value} label={o.label} hint={o.hint} onClick={() => setAnswers((a) => ({ ...a, irpfRate: o.value, retention70: o.value === "0" ? "no" : "yes" }))} />
+          ))}
+        </div>
+      );
+    } else if (id === "activity" || id === "esClientType" || id === "esBusinessShare" || id === "activityStart") {
+      const opts =
+        id === "activity" ? c.activityOpts.map((o) => ({ ...o, selected: answers.activityKind === o.value, set: () => setAnswers((a) => ({ ...a, activityKind: o.value })) }))
+        : id === "esClientType" ? c.esClientTypeOpts.map((o) => ({ ...o, selected: answers.esClientType === o.value, set: () => setAnswers((a) => ({ ...a, esClientType: o.value })) }))
+        : id === "esBusinessShare" ? c.esBusinessShareOpts.map((o) => ({ ...o, selected: answers.esBusinessShare === o.value, set: () => setAnswers((a) => ({ ...a, esBusinessShare: o.value })) }))
+        : c.activityStartOpts.map((o) => ({ ...o, selected: answers.activityStart === o.value, set: () => setAnswers((a) => ({ ...a, activityStart: o.value })) }));
+      body = (
+        <div className="grid gap-2">
+          {opts.map((o) => (
+            <OptionButton key={o.value} selected={o.selected} label={o.label} hint={o.hint} onClick={o.set} />
           ))}
         </div>
       );
@@ -518,6 +530,10 @@ export function Asistente() {
           </div>
           <div className="space-y-5">
             <div className="space-y-5">
+              <div className="rounded-2xl border border-forest/15 bg-lime-mist px-4 py-3 text-sm leading-relaxed text-forest">
+                <p className="mb-1 text-[11px] font-bold uppercase tracking-[0.18em]">{c.irpfTitle}</p>
+                <p>{irpfExplanation(answers, locale)}</p>
+              </div>
               <div>
                 <h3 className="mb-2 text-[11px] uppercase tracking-[0.18em] text-terracotta">{c.quarterly}</h3>
                 <div className="grid gap-3">{plan.trimestrales.map((m) => <ModeloCard key={m.id} m={m} />)}</div>

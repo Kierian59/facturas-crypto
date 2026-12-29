@@ -1,6 +1,6 @@
 import type { Locale } from "./i18n";
 import type { QuizStepId } from "./tax-quiz";
-import type { ClientZone, Currency, ForeignExpenses, IrpfRate, ModeloId, Over50k, YesNo } from "./tax-quiz";
+import type { ActivityKind, ActivityStart, ClientZone, Currency, EsBusinessShare, EsClientType, ForeignExpenses, IrpfRate, ModeloId, Over50k, YesNo } from "./tax-quiz";
 
 type Opt<T extends string> = { value: T; label: string; hint?: string };
 
@@ -26,6 +26,11 @@ export type AsistenteCopy = {
   clientOpts: Opt<ClientZone>[];
   yesNo: Opt<YesNo>[];
   irpfOpts: Opt<IrpfRate>[];
+  activityOpts: Opt<ActivityKind>[];
+  esClientTypeOpts: Opt<EsClientType>[];
+  esBusinessShareOpts: Opt<EsBusinessShare>[];
+  activityStartOpts: Opt<ActivityStart>[];
+  irpfTitle: string;
   foreignOpts: Opt<ForeignExpenses>[];
   over50kOpts: Opt<Over50k>[];
   resultsTitle: string;
@@ -107,6 +112,10 @@ const es: AsistenteCopy = {
     currencies: { title: "¿En qué divisa cobras tus facturas?", help: "Puedes marcar varias opciones." },
     clients: { title: "¿Dónde están tus clientes?", help: "Cuenta los clientes a los que has facturado este año." },
     retention70: { title: "¿Cómo aplicas el IRPF en tus facturas?", help: "Elige el tipo de retención que aparece en tus facturas." },
+    activity: { title: "¿Qué tipo de trabajo haces?", help: "Elige lo que más se parece a tu actividad." },
+    esClientType: { title: "¿A quién vendes o facturas en España?", help: "Por ejemplo, una empresa, una tienda u otro autónomo; o personas que compran para ellas mismas." },
+    esBusinessShare: { title: "¿Qué parte de lo que cobras viene de empresas o autónomos en España?", help: "Piensa en todo lo que has cobrado este año, incluidos clientes extranjeros y particulares." },
+    activityStart: { title: "¿Cuándo empezaste como autónomo?", help: "Cuenta desde que te diste de alta en Hacienda." },
     foreignExpenses: { title: "¿Tienes gastos con proveedores extranjeros (SaaS, servidores, herramientas)?", help: "Por ejemplo, suscripciones a herramientas online facturadas desde Irlanda, EE. UU., etc." },
     rent: { title: "¿Alquilas una oficina o local comercial con retención?", help: "Si el casero es empresa o profesional, normalmente te retiene el IRPF del alquiler." },
     staff: { title: "¿Tienes empleados o pagas a profesionales españoles con retención de IRPF?", help: "Por ejemplo, nóminas o facturas de un gestor con retención." },
@@ -136,6 +145,28 @@ const es: AsistenteCopy = {
     { value: "both", label: "Ambos: UE y fuera de la UE" },
   ],
   over50kOpts: [{ value: "yes", label: "Sí" }, { value: "no", label: "No" }, { value: "unsure", label: "No estoy seguro" }],
+  irpfTitle: "IRPF en tus facturas",
+  activityOpts: [
+    { value: "professional", label: "Servicios profesionales", hint: "Por ejemplo: diseño, programación, marketing, consultoría, traducción, fotografía, formación…" },
+    { value: "business", label: "Comercio, hostelería u otro negocio", hint: "Por ejemplo: tienda, bar, restaurante, taller, peluquería, transporte…" },
+    { value: "unsure", label: "No lo sé" },
+  ],
+  esClientTypeOpts: [
+    { value: "businesses", label: "A empresas o autónomos", hint: "Por ejemplo: una agencia, una tienda, otro freelance con su empresa…" },
+    { value: "individuals", label: "A particulares", hint: "Personas que te pagan para ellas mismas, no para un negocio." },
+    { value: "both", label: "A ambos" },
+    { value: "unsure", label: "No lo sé" },
+  ],
+  esBusinessShareOpts: [
+    { value: "most", label: "Casi todo (más del 70 %)" },
+    { value: "some", label: "Solo una parte (menos del 70 %)" },
+    { value: "unsure", label: "No lo sé" },
+  ],
+  activityStartOpts: [
+    { value: "recent", label: "Este año o en los dos años anteriores" },
+    { value: "older", label: "Hace más de dos años" },
+    { value: "unsure", label: "No lo sé" },
+  ],
   resultsTitle: "Tu plan de modelos",
   quarterly: "Modelos trimestrales",
   annual: "Modelos anuales",
@@ -273,6 +304,10 @@ const fr: AsistenteCopy = {
     currencies: { title: "En quelle devise reçois-tu tes paiements ?", help: "Tu peux choisir plusieurs options." },
     clients: { title: "Où sont tes clients ?", help: "Compte les clients à qui tu as facturé cette année." },
     retention70: { title: "Comment appliques-tu l'IRPF sur tes factures ?", help: "Choisis le type de retenue qui figure sur tes factures." },
+    activity: { title: "Quel type de travail fais-tu ?", help: "Choisis ce qui ressemble le plus à ton activité." },
+    esClientType: { title: "À qui vends-tu ou factures-tu en Espagne ?", help: "Par exemple une entreprise, un commerce ou un autre autónomo ; ou des personnes qui achètent pour elles-mêmes." },
+    esBusinessShare: { title: "Quelle part de ce que tu encaisses vient d'entreprises ou d'autónomos en Espagne ?", help: "Pense à tout ce que tu as encaissé cette année, clients étrangers et particuliers compris." },
+    activityStart: { title: "Quand as-tu commencé comme autónomo ?", help: "Compte à partir de ton inscription à Hacienda." },
     foreignExpenses: { title: "As-tu des dépenses chez des fournisseurs étrangers (SaaS, serveurs, outils) ?", help: "Par exemple, des abonnements à des outils en ligne facturés depuis l'Irlande, les États-Unis, etc." },
     rent: { title: "Loues-tu un bureau ou un local commercial avec retenue ?", help: "Si le bailleur est une entreprise ou un professionnel, il retient en général l'IRPF sur le loyer." },
     staff: { title: "As-tu des salariés ou paies-tu des professionnels espagnols avec retenue IRPF ?", help: "Par exemple, des salaires ou la facture d'un gestor avec retenue." },
@@ -302,6 +337,28 @@ const fr: AsistenteCopy = {
     { value: "both", label: "Les deux : UE et hors UE" },
   ],
   over50kOpts: [{ value: "yes", label: "Oui" }, { value: "no", label: "Non" }, { value: "unsure", label: "Je ne suis pas sûr" }],
+  irpfTitle: "IRPF sur tes factures",
+  activityOpts: [
+    { value: "professional", label: "Services professionnels", hint: "Par exemple : design, programmation, marketing, conseil, traduction, photographie, formation…" },
+    { value: "business", label: "Commerce, restauration ou autre négoce", hint: "Par exemple : boutique, bar, restaurant, atelier, coiffure, transport…" },
+    { value: "unsure", label: "Je ne sais pas" },
+  ],
+  esClientTypeOpts: [
+    { value: "businesses", label: "À des entreprises ou des autónomos", hint: "Par exemple : une agence, une boutique, un autre freelance avec son entreprise…" },
+    { value: "individuals", label: "À des particuliers", hint: "Des personnes qui te paient pour elles-mêmes, pas pour une entreprise." },
+    { value: "both", label: "Aux deux" },
+    { value: "unsure", label: "Je ne sais pas" },
+  ],
+  esBusinessShareOpts: [
+    { value: "most", label: "Presque tout (plus de 70 %)" },
+    { value: "some", label: "Seulement une partie (moins de 70 %)" },
+    { value: "unsure", label: "Je ne sais pas" },
+  ],
+  activityStartOpts: [
+    { value: "recent", label: "Cette année ou l'une des deux années précédentes" },
+    { value: "older", label: "Il y a plus de deux ans" },
+    { value: "unsure", label: "Je ne sais pas" },
+  ],
   resultsTitle: "Ton plan de modèles",
   quarterly: "Modèles trimestriels",
   annual: "Modèles annuels",

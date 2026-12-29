@@ -16,6 +16,14 @@ export type Over50k = "yes" | "no" | "unsure";
 export type Currency = "eur" | "usd" | "crypto";
 /** Retención de IRPF aplicada en las facturas: 0 % (sin retención), 7 % (nuevo autónomo) o 15 % (general). */
 export type IrpfRate = "0" | "7" | "15";
+/** Tipo de actividad: servicios profesionales (retención posible) o comercio/negocio. */
+export type ActivityKind = "professional" | "business" | "unsure";
+/** A quién factura en España. */
+export type EsClientType = "businesses" | "individuals" | "both" | "unsure";
+/** Parte de los ingresos que viene de empresas o autónomos en España. */
+export type EsBusinessShare = "most" | "some" | "unsure";
+/** Cuándo empezó: este año o los dos anteriores (7 %) o antes (15 %). */
+export type ActivityStart = "recent" | "older" | "unsure";
 
 export type QuizAnswers = {
   /** Divisas de cobro (multi-selección). Pregunta 1 del quiz. */
@@ -29,6 +37,10 @@ export type QuizAnswers = {
   staff: YesNo | null;
   crypto: YesNo | null;
   over50k: Over50k | null;
+  activityKind: ActivityKind | null;
+  esClientType: EsClientType | null;
+  esBusinessShare: EsBusinessShare | null;
+  activityStart: ActivityStart | null;
 };
 
 export const EMPTY_ANSWERS: QuizAnswers = {
@@ -41,6 +53,10 @@ export const EMPTY_ANSWERS: QuizAnswers = {
   staff: null,
   crypto: null,
   over50k: null,
+  activityKind: null,
+  esClientType: null,
+  esBusinessShare: null,
+  activityStart: null,
 };
 
 const CURRENCIES: Currency[] = ["eur", "usd", "crypto"];
@@ -67,6 +83,10 @@ export function normalizeAnswers(raw: Partial<QuizAnswers> | null | undefined): 
   } else {
     a.retention70 = a.irpfRate === "0" ? "no" : "yes";
   }
+  if (a.activityKind !== "professional" && a.activityKind !== "business" && a.activityKind !== "unsure") a.activityKind = null;
+  if (!["businesses", "individuals", "both", "unsure"].includes(a.esClientType as string)) a.esClientType = null;
+  if (!["most", "some", "unsure"].includes(a.esBusinessShare as string)) a.esBusinessShare = null;
+  if (!["recent", "older", "unsure"].includes(a.activityStart as string)) a.activityStart = null;
   if (!a.currencies.includes("crypto")) {
     a.crypto = null;
     a.over50k = null;
@@ -79,14 +99,55 @@ export function usesCrypto(a: QuizAnswers): boolean {
   return Array.isArray(a.currencies) && a.currencies.includes("crypto");
 }
 
-export type QuizStepId = "currencies" | "clients" | "retention70" | "foreignExpenses" | "rent" | "staff" | "crypto" | "over50k";
+export type QuizStepId = "currencies" | "clients" | "retention70" | "activity" | "esClientType" | "esBusinessShare" | "activityStart" | "foreignExpenses" | "rent" | "staff" | "crypto" | "over50k";
 
-const BASE_STEPS: QuizStepId[] = ["currencies", "clients", "retention70", "foreignExpenses", "rent", "staff"];
+const BASE_STEPS: QuizStepId[] = ["currencies", "clients", "activity", "esClientType", "esBusinessShare", "activityStart", "foreignExpenses", "rent", "staff"];
 const CRYPTO_STEPS: QuizStepId[] = ["crypto", "over50k"];
 
 /** Preguntas activas para este usuario: 6 sin cripto, 8 con cripto. */
+/**
+ * Quiz antiguo ya contestado con la pregunta de retención (sí/no o 0/7/15 %) y sin la nueva pregunta de actividad:
+ * se conservan sus respuestas y su plan, sin pedirle las nuevas preguntas.
+ */
+export function usesLegacyIrpf(a: QuizAnswers): boolean {
+  return a.activityKind == null && (a.irpfRate != null || a.retention70 != null);
+}
+
+function hasES(a: QuizAnswers): boolean {
+  return Array.isArray(a.clients) && a.clients.includes("ES");
+}
+function hasForeign(a: QuizAnswers): boolean {
+  return Array.isArray(a.clients) && (a.clients.includes("UE") || a.clients.includes("NOUE"));
+}
+
+/** ¿Hay que preguntar a quién factura en España? Solo si tiene clientes en España y no es una actividad de negocio. */
+export function needsEsClientType(a: QuizAnswers): boolean {
+  return hasES(a) && a.activityKind !== "business";
+}
+/** ¿Hay que preguntar qué parte viene de empresas españolas? Si mezcla empresas y particulares, o empresas españolas y clientes extranjeros. */
+export function needsEsBusinessShare(a: QuizAnswers): boolean {
+  if (!needsEsClientType(a)) return false;
+  return a.esClientType === "both" || (a.esClientType === "businesses" && hasForeign(a));
+}
+/** ¿Hay que preguntar cuándo empezó? Solo si puede haber retención (7 % o 15 %). */
+export function needsActivityStart(a: QuizAnswers): boolean {
+  if (!needsEsClientType(a)) return false;
+  if (a.esClientType === "businesses") return true;
+  if (a.esClientType === "both") return a.esBusinessShare === "most" || a.esBusinessShare === "some";
+  return false;
+}
+
+/** Preguntas activas para este usuario (algunas solo aparecen según respuestas anteriores). */
 export function activeSteps(a: QuizAnswers): QuizStepId[] {
-  return usesCrypto(a) ? [...BASE_STEPS, ...CRYPTO_STEPS] : [...BASE_STEPS];
+  const legacy = usesLegacyIrpf(a);
+  const steps = BASE_STEPS.filter((id) => {
+    if (id === "activity") return !legacy;
+    if (id === "esClientType") return !legacy && needsEsClientType(a);
+    if (id === "esBusinessShare") return !legacy && needsEsBusinessShare(a);
+    if (id === "activityStart") return !legacy && needsActivityStart(a);
+    return true;
+  });
+  return usesCrypto(a) ? [...steps, ...CRYPTO_STEPS] : steps;
 }
 
 /** Número máximo de preguntas (perfil cripto). */
@@ -97,6 +158,10 @@ export function isStepIdAnswered(a: QuizAnswers, id: QuizStepId): boolean {
     case "currencies": return Array.isArray(a.currencies) && a.currencies.length > 0;
     case "clients": return a.clients.length > 0;
     case "retention70": return a.irpfRate !== null || a.retention70 !== null;
+    case "activity": return a.activityKind != null;
+    case "esClientType": return a.esClientType != null;
+    case "esBusinessShare": return a.esBusinessShare != null;
+    case "activityStart": return a.activityStart != null;
     case "foreignExpenses": return a.foreignExpenses !== null;
     case "rent": return a.rent !== null;
     case "staff": return a.staff !== null;
@@ -148,6 +213,8 @@ export type QuizPlan = {
   anuales: ModeloResult[];
   /** Notas generales (claves). */
   notes: string[];
+  /** IRPF en factura y Modelo 130 deducidos. */
+  irpf: IrpfDeduction;
 };
 
 export function computePlan(a: QuizAnswers): QuizPlan {
@@ -175,8 +242,8 @@ export function computePlan(a: QuizAnswers): QuizPlan {
   notes.push("303_exempt");
 
   // 130 — pago fraccionado IRPF, salvo si > 70 % de los ingresos llevan retención.
-  const withheld = a.irpfRate ? a.irpfRate === "7" || a.irpfRate === "15" : a.retention70 === "yes";
-  if (withheld) {
+  const irpf = deduceIrpf(a);
+  if (irpf.m130 === "revisar") {
     trimestrales.push({ id: "130", period: "trimestral", status: "revisar", reasons: ["130_exempt"], casillas: [], link: MODELO_LINKS["130"] });
   } else {
     trimestrales.push({ id: "130", period: "trimestral", status: "obligatorio", reasons: ["130_required"], casillas: ["01", "02", "03", "04", "05", "06", "07"], link: MODELO_LINKS["130"] });
@@ -220,7 +287,88 @@ export function computePlan(a: QuizAnswers): QuizPlan {
     anuales.push({ id: "190", period: "anual", status: "obligatorio", reasons: ["190_staff"], casillas: [], link: MODELO_LINKS["190"] });
   }
 
-  return { trimestrales, anuales, notes };
+  return { trimestrales, anuales, notes, irpf };
+}
+
+
+// ---------------------------------------------------------------------------
+// IRPF en factura y Modelo 130: se deduce de las respuestas (sin preguntar el tipo de retención)
+// ---------------------------------------------------------------------------
+
+export type IrpfDeduction = {
+  /** Retención a aplicar en las facturas a empresas/autónomos en España. */
+  rate: "0" | "7" | "15" | "7or15" | "unknown";
+  /** Parte de ingresos con retención. */
+  withheld: "none" | "most" | "some" | "unknown";
+  m130: ModeloStatus;
+  /** Clave del texto explicativo (traducido en irpfExplain). */
+  key: string;
+  legacy: boolean;
+};
+
+export function deduceIrpf(a: QuizAnswers): IrpfDeduction {
+  if (usesLegacyIrpf(a)) {
+    const withheld = a.irpfRate ? a.irpfRate === "7" || a.irpfRate === "15" : a.retention70 === "yes";
+    return withheld
+      ? { rate: a.irpfRate === "7" ? "7" : "15", withheld: "unknown", m130: "revisar", key: "legacy_withheld", legacy: true }
+      : { rate: "0", withheld: "none", m130: "obligatorio", key: "legacy_none", legacy: true };
+  }
+  const cautious: IrpfDeduction = { rate: "unknown", withheld: "unknown", m130: "obligatorio", key: "unsure", legacy: false };
+  if (a.activityKind === "business") return { rate: "0", withheld: "none", m130: "obligatorio", key: "business", legacy: false };
+  if (a.activityKind !== "professional") return cautious;
+  if (!hasES(a)) return { rate: "0", withheld: "none", m130: "obligatorio", key: "foreign", legacy: false };
+  if (a.esClientType === "individuals") return { rate: "0", withheld: "none", m130: "obligatorio", key: "individuals", legacy: false };
+  if (a.esClientType !== "businesses" && a.esClientType !== "both") return cautious;
+
+  let share: EsBusinessShare;
+  if (a.esClientType === "businesses" && !hasForeign(a)) share = "most";
+  else share = a.esBusinessShare ?? "unsure";
+  if (share === "unsure") return { ...cautious, key: "share_unsure" };
+
+  const start = a.activityStart;
+  const rate: IrpfDeduction["rate"] = start === "recent" ? "7" : start === "older" ? "15" : "7or15";
+  const suffix = rate === "7or15" ? "unknown" : rate;
+  if (share === "most") return { rate, withheld: "most", m130: "revisar", key: `most_${suffix}`, legacy: false };
+  return { rate, withheld: "some", m130: "obligatorio", key: `some_${suffix}`, legacy: false };
+}
+
+type IrpfCopy = Record<string, string>;
+const IRPF_EXPLAIN: Record<"es" | "fr", IrpfCopy> = {
+  es: {
+    business: "Como tu actividad es un comercio, la hostelería u otro negocio, tus facturas van sin retención de IRPF y adelantas el impuesto cada trimestre con el Modelo 130 (20 % del beneficio).",
+    foreign: "Como tus clientes están fuera de España, tus facturas van sin retención de IRPF y adelantas el impuesto cada trimestre con el Modelo 130 (20 % del beneficio).",
+    individuals: "Como en España solo facturas a particulares, tus facturas van sin retención de IRPF y adelantas el impuesto cada trimestre con el Modelo 130 (20 % del beneficio).",
+    most_7: "Como casi todos tus ingresos vienen de empresas o autónomos en España y empezaste hace poco, esas facturas llevan una retención de IRPF del 7 %. Como esa retención ya adelanta tu impuesto, normalmente no tienes que presentar el Modelo 130.",
+    most_15: "Como casi todos tus ingresos vienen de empresas o autónomos en España, esas facturas llevan una retención de IRPF del 15 %. Como esa retención ya adelanta tu impuesto, normalmente no tienes que presentar el Modelo 130.",
+    most_unknown: "Como casi todos tus ingresos vienen de empresas o autónomos en España, esas facturas llevan retención de IRPF: 7 % si empezaste este año o en los dos anteriores, 15 % si empezaste antes. Normalmente no tienes que presentar el Modelo 130.",
+    some_7: "Las facturas a empresas o autónomos en España llevan una retención de IRPF del 7 %; las de particulares o clientes extranjeros van sin retención. Como menos del 70 % de tus ingresos llevan retención, también presentas el Modelo 130 cada trimestre.",
+    some_15: "Las facturas a empresas o autónomos en España llevan una retención de IRPF del 15 %; las de particulares o clientes extranjeros van sin retención. Como menos del 70 % de tus ingresos llevan retención, también presentas el Modelo 130 cada trimestre.",
+    some_unknown: "Las facturas a empresas o autónomos en España llevan retención de IRPF (7 % si empezaste hace poco, 15 % si no); las de particulares o clientes extranjeros van sin retención. Como menos del 70 % de tus ingresos llevan retención, también presentas el Modelo 130 cada trimestre.",
+    share_unsure: "Las facturas a empresas o autónomos en España suelen llevar retención de IRPF (7 % o 15 %), pero no sabemos qué parte de tus ingresos representan. Por prudencia, cuenta con presentar el Modelo 130 cada trimestre.",
+    unsure: "Con tus respuestas no podemos saberlo con seguridad. Si ofreces servicios profesionales a empresas o autónomos en España, esas facturas suelen llevar retención de IRPF (7 % o 15 %); si no, van sin retención. Por prudencia, cuenta con presentar el Modelo 130 cada trimestre.",
+    legacy_none: "Según tus respuestas anteriores, tus facturas van sin retención de IRPF y presentas el Modelo 130 cada trimestre. Puedes repetir el quiz para que lo calculemos con preguntas más sencillas.",
+    legacy_withheld: "Según tus respuestas anteriores, tus facturas llevan retención de IRPF. Si al menos el 70 % de tus ingresos llevaron retención, normalmente no presentas el Modelo 130. Puedes repetir el quiz para que lo calculemos con preguntas más sencillas.",
+  },
+  fr: {
+    business: "Comme ton activité est un commerce, la restauration ou un autre négoce, tes factures sont sans retenue IRPF et tu avances l'impôt chaque trimestre avec le Modelo 130 (20 % du bénéfice).",
+    foreign: "Comme tes clients sont hors d'Espagne, tes factures sont sans retenue IRPF et tu avances l'impôt chaque trimestre avec le Modelo 130 (20 % du bénéfice).",
+    individuals: "Comme en Espagne tu ne factures qu'à des particuliers, tes factures sont sans retenue IRPF et tu avances l'impôt chaque trimestre avec le Modelo 130 (20 % du bénéfice).",
+    most_7: "Comme presque tous tes revenus viennent d'entreprises ou d'autónomos en Espagne et que tu as commencé récemment, ces factures ont une retenue IRPF de 7 %. Comme cette retenue avance déjà ton impôt, tu n'as en général pas à déposer le Modelo 130.",
+    most_15: "Comme presque tous tes revenus viennent d'entreprises ou d'autónomos en Espagne, ces factures ont une retenue IRPF de 15 %. Comme cette retenue avance déjà ton impôt, tu n'as en général pas à déposer le Modelo 130.",
+    most_unknown: "Comme presque tous tes revenus viennent d'entreprises ou d'autónomos en Espagne, ces factures ont une retenue IRPF : 7 % si tu as commencé cette année ou l'une des deux précédentes, 15 % avant. Tu n'as en général pas à déposer le Modelo 130.",
+    some_7: "Les factures aux entreprises ou autónomos en Espagne ont une retenue IRPF de 7 % ; celles des particuliers ou clients étrangers sont sans retenue. Comme moins de 70 % de tes revenus ont une retenue, tu déposes aussi le Modelo 130 chaque trimestre.",
+    some_15: "Les factures aux entreprises ou autónomos en Espagne ont une retenue IRPF de 15 % ; celles des particuliers ou clients étrangers sont sans retenue. Comme moins de 70 % de tes revenus ont une retenue, tu déposes aussi le Modelo 130 chaque trimestre.",
+    some_unknown: "Les factures aux entreprises ou autónomos en Espagne ont une retenue IRPF (7 % si tu as commencé récemment, 15 % sinon) ; celles des particuliers ou clients étrangers sont sans retenue. Comme moins de 70 % de tes revenus ont une retenue, tu déposes aussi le Modelo 130 chaque trimestre.",
+    share_unsure: "Les factures aux entreprises ou autónomos en Espagne ont en général une retenue IRPF (7 % ou 15 %), mais on ne sait pas quelle part de tes revenus elles représentent. Par prudence, prévois de déposer le Modelo 130 chaque trimestre.",
+    unsure: "Avec tes réponses, on ne peut pas le savoir avec certitude. Si tu fournis des services professionnels à des entreprises ou autónomos en Espagne, ces factures ont en général une retenue IRPF (7 % ou 15 %) ; sinon, elles sont sans retenue. Par prudence, prévois de déposer le Modelo 130 chaque trimestre.",
+    legacy_none: "Selon tes réponses précédentes, tes factures sont sans retenue IRPF et tu déposes le Modelo 130 chaque trimestre. Tu peux refaire le quiz pour qu'on le calcule avec des questions plus simples.",
+    legacy_withheld: "Selon tes réponses précédentes, tes factures ont une retenue IRPF. Si au moins 70 % de tes revenus ont eu une retenue, tu ne déposes en général pas le Modelo 130. Tu peux refaire le quiz pour qu'on le calcule avec des questions plus simples.",
+  },
+};
+
+export function irpfExplanation(a: QuizAnswers, locale: "es" | "fr" = "es"): string {
+  const d = deduceIrpf(a);
+  return IRPF_EXPLAIN[locale][d.key] ?? IRPF_EXPLAIN[locale].unsure;
 }
 
 // ---------------------------------------------------------------------------

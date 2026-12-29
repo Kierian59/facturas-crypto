@@ -428,11 +428,11 @@ const HERO: Record<Lang, HeroCopy> = {
     titleLead: "Factura, controla tus gastos y ",
     titleMark: "sabe qué modelos",
     titleEnd: " presentar a Hacienda.",
-    step: "Paso 3 de 6",
-    question: "¿Cómo aplicas el IRPF en tus facturas?",
-    euro: "Sin retención (0 %)",
-    dollar: "7 % (nuevo autónomo)",
-    crypto: "15 % (retención general)",
+    step: "Paso 3 de 7",
+    question: "¿Qué tipo de trabajo haces?",
+    euro: "Servicios profesionales",
+    dollar: "Comercio, hostelería u otro negocio",
+    crypto: "No lo sé",
     next: "Siguiente",
     resKicker: "Resultado del quiz IA",
     resTitle: "Tus modelos este trimestre",
@@ -451,11 +451,11 @@ const HERO: Record<Lang, HeroCopy> = {
     titleLead: "Invoice, track your expenses and ",
     titleMark: "know which forms",
     titleEnd: " to file with Hacienda.",
-    step: "Step 3 of 6",
-    question: "How do you apply IRPF on your invoices?",
-    euro: "No withholding (0%)",
-    dollar: "7% (new autónomo)",
-    crypto: "15% (standard withholding)",
+    step: "Step 3 of 7",
+    question: "What kind of work do you do?",
+    euro: "Professional services",
+    dollar: "Retail, hospitality or another business",
+    crypto: "I don't know",
     next: "Next",
     resKicker: "AI quiz result",
     resTitle: "Your forms this quarter",
@@ -474,11 +474,11 @@ const HERO: Record<Lang, HeroCopy> = {
     titleLead: "Facture, suis tes dépenses et ",
     titleMark: "sache quels modèles",
     titleEnd: " déclarer à Hacienda.",
-    step: "Étape 3 sur 6",
-    question: "Comment appliques-tu l'IRPF sur tes factures ?",
-    euro: "Sans retenue (0 %)",
-    dollar: "7 % (nouvel autónomo)",
-    crypto: "15 % (retenue générale)",
+    step: "Étape 3 sur 7",
+    question: "Quel type de travail fais-tu ?",
+    euro: "Services professionnels",
+    dollar: "Commerce, restauration ou autre négoce",
+    crypto: "Je ne sais pas",
     next: "Suivant",
     resKicker: "Résultat du quiz IA",
     resTitle: "Tes modèles ce trimestre",
@@ -600,9 +600,9 @@ function Brand({ sub }: { sub: string }) {
 
 function HeroMock({ m, h }: { m: Copy["mock"]; h: HeroCopy }) {
   const opts = [
-    { e: "0%", label: h.euro, sel: true },
-    { e: "7%", label: h.dollar, sel: false },
-    { e: "15%", label: h.crypto, sel: false },
+    { e: "💼", label: h.euro, sel: true },
+    { e: "🏪", label: h.dollar, sel: false },
+    { e: "❔", label: h.crypto, sel: false },
   ];
   return (
     <div className="relative mx-auto w-full max-w-[560px] pb-16 sm:pb-20 lg:h-[700px] lg:max-w-none lg:pb-0" aria-hidden>
@@ -621,7 +621,7 @@ function HeroMock({ m, h }: { m: Copy["mock"]; h: HeroCopy }) {
           <span className="text-[13px] font-bold text-muted">{h.step}</span>
         </div>
         <div className="mt-4 h-2 overflow-hidden rounded-full bg-paper-2">
-          <div className="h-full w-[50%] rounded-full bg-lime" />
+          <div className="h-full w-[43%] rounded-full bg-lime" />
         </div>
         <p className="mb-3.5 mt-5 text-[1.3rem] font-extrabold leading-[1.15] tracking-[-0.025em] text-forest sm:text-[22px]">{h.question}</p>
         <div className="space-y-[9px]">
