@@ -76,7 +76,10 @@ async function extractStored(fileId: string): Promise<ExtractResult> {
   }
 }
 
-const isPending = (e: Expense) => !!e.file && !e.base && !e.total;
+/** Pendiente de leer: con archivo, sin importes y sin intento de lectura ya registrado (persistido en readAttempt). */
+const isPending = (e: Expense) => !!e.file && !e.base && !e.total && !e.readAttempt;
+/** Leído (o intentado) pero sin importes: hay que completarlo a mano o descartarlo de los pendientes. */
+const needsManual = (e: Expense) => !!e.file && !e.base && !e.total && !!e.readAttempt && e.readAttempt !== "dismissed";
 const fileStem = (name: string) => name.replace(/\.[^.]+$/, "") || name;
 
 /**
@@ -168,10 +171,15 @@ export default function GastosPage() {
     setReading((m) => ({ ...m, [id]: false }));
     if (!r.ok) {
       setReadInfo((m) => ({ ...m, [id]: reasonText(r.error) }));
+      // Se registra el intento para que el gasto no vuelva a aparecer como pendiente tras recargar.
+      const cur = expensesRef.current.find((x) => x.id === id) ?? e;
+      if (!cur.base && !cur.total) upsertExpense({ ...cur, readAttempt: r.error || "unavailable" });
       return false;
     }
     const cur = expensesRef.current.find((x) => x.id === id) ?? e;
-    const next = applyExtracted(cur, r, today, force);
+    const applied = applyExtracted(cur, r, today, force);
+    // Lectura correcta pero sin importes (p. ej. moneda extranjera o datos parciales): queda «a completar», no pendiente.
+    const next = { ...applied, readAttempt: !applied.base && !applied.total ? "partial" : "ok" };
     upsertExpense(next);
     const warn = r.currencyNote
       ? te.foreignAmount(r.currencyNote.currency, r.currencyNote.amount != null ? r.currencyNote.amount.toFixed(2) + " " + r.currencyNote.currency : "")
@@ -235,6 +243,8 @@ export default function GastosPage() {
         }
         if (!exp.date) exp.date = today;
         if (!exp.supplier.trim()) exp.supplier = file.name.replace(/\.[^.]+$/, "") || file.name;
+        if (!r.ok && failReason) exp.readAttempt = failReason;
+        else if (r.ok) exp.readAttempt = !exp.base && !exp.total ? "partial" : "ok";
         if (r.ok && r.currencyNote) {
           const tag = r.currencyNote.currency + (r.currencyNote.amount != null ? " " + r.currencyNote.amount.toFixed(2) : "");
           exp.notes = tag;
@@ -462,7 +472,13 @@ export default function GastosPage() {
                     {e.inversionSujetoPasivo ? ` · ${te.rcBadge}` : ""}
                     {!e.base && !e.total ? <span className="ml-1 rounded bg-danger/10 px-1.5 text-[10px] text-danger">{te.toComplete}</span> : null}
                   </p>
-                  {readInfo[e.id] ? <p className="mt-0.5 text-xs text-danger">{readInfo[e.id]}</p> : null}
+                  {readInfo[e.id] ? (
+                    <p className="mt-0.5 text-xs text-danger">{readInfo[e.id]}</p>
+                  ) : needsManual(e) ? (
+                    <p className="mt-0.5 text-xs text-danger">
+                      {e.readAttempt === "ok" || e.readAttempt === "partial" ? te.readNoAmounts : reasonText(e.readAttempt ?? "")} {te.manualHint}
+                    </p>
+                  ) : null}
                 </button>
                 {e.file ? (
                   <>
@@ -484,6 +500,15 @@ export default function GastosPage() {
                 ) : (
                   <span className="text-xs text-danger">{te.noFile}</span>
                 )}
+                {needsManual(e) ? (
+                  <button
+                    type="button"
+                    className="text-xs text-muted underline"
+                    onClick={() => upsertExpense({ ...e, readAttempt: "dismissed" })}
+                  >
+                    {te.dismissPending}
+                  </button>
+                ) : null}
                 <span className="text-right tabular">
                   <span className="block">{formatEur(deductibleExpense(e), locale)}</span>
                   <span className="block text-xs text-muted">IVA {formatEur(deductibleIva(e), locale)}</span>

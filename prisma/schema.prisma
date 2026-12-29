@@ -111,6 +111,8 @@ model Expense {
   rcRate        Float   @default(21)
   file          Json?
   notes         String  @default("")
+  /// Resultado del ultimo intento de lectura automatica: "" (nunca intentado), "ok", "partial", "scan", "image", "unreadable", "unavailable", "missing", "dismissed".
+  readAttempt   String  @default("")
   createdAt     String  @default("")
   updatedAt     String  @default("")
 

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { SaveErrorBanner } from "./SaveErrorBanner";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useStore, useT } from "@/lib/store";
@@ -108,7 +109,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <SignOutControl locale={settings.locale} />
           </span>
         </header>
-        <main className="mx-auto w-full max-w-5xl px-4 py-5 md:px-8 md:py-8">{children}</main>
+        <main className="mx-auto w-full max-w-5xl px-4 py-5 md:px-8 md:py-8"><SaveErrorBanner />{children}</main>
       </>
     );
   }
@@ -204,7 +205,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <SignOutControl locale={settings.locale} />
           </span>
         </header>
-        <main className="mx-auto w-full max-w-5xl px-4 py-5 md:px-8 md:py-8">{banner}{content}</main>
+        <main className="mx-auto w-full max-w-5xl px-4 py-5 md:px-8 md:py-8">{banner}<SaveErrorBanner />{content}</main>
       </div>
 
       <nav className="no-print md:hidden fixed bottom-0 inset-x-0 z-20 border-t border-line bg-card/95 backdrop-blur">

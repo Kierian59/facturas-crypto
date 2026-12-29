@@ -15,7 +15,12 @@ import { IMPORT_FLAG, fetchMe, putMe, postImport } from "./store-api";
 import type { SubscriptionInfo } from "./store-api";
 
 type Store = {
-  ready: boolean; saving: boolean; db: Database; settings: Settings; clients: Client[]; invoices: Invoice[]; expenses: Expense[];
+  ready: boolean; saving: boolean;
+  /** Dernière sauvegarde échouée (status HTTP, 0 = réseau) ; null si tout est enregistré. */
+  saveError: number | null;
+  /** Renvoie la dernière version au serveur. */
+  retrySave: () => void;
+  db: Database; settings: Settings; clients: Client[]; invoices: Invoice[]; expenses: Expense[];
   upsertExpense: (e: Expense) => void;
   deleteExpense: (id: string) => void;
   cryptoOps: CryptoOperation[];
@@ -54,14 +59,27 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const skipPersist = useRef(true);
   const [subscription, setSubscription] = useState<SubscriptionInfo | null>(null);
 
-  const persist = useCallback(async (next: Database) => {
+  const [saveError, setSaveError] = useState<number | null>(null);
+  // Sauvegardes en file : une seule requête PUT à la fois, et chaque envoi prend la dernière
+  // version (dbRef). Avant, deux sauvegardes rapprochées partaient en parallèle et la plus
+  // ancienne pouvait arriver en dernier et écraser la plus récente.
+  const saveChain = useRef<Promise<void>>(Promise.resolve());
+  const persist = useCallback((next: Database) => {
+    void next;
     const gen = ++saveGen.current;
     setSaving(true);
-    try {
-      if (!(await putMe(next))) console.error("Echec sauvegarde /api/me");
-    } finally {
-      if (gen === saveGen.current) setSaving(false);
-    }
+    const run = saveChain.current.then(async () => {
+      const r = await putMe(dbRef.current);
+      if (!r.ok) console.error("Echec sauvegarde /api/me", r.status);
+      if (gen === saveGen.current) {
+        setSaveError(r.ok ? null : r.status || 0);
+        setSaving(false);
+      } else if (r.ok) {
+        // une sauvegarde plus récente est en cours ; on n'efface pas une erreur tant qu'elle n'a pas réussi
+      }
+    });
+    saveChain.current = run.catch(() => undefined);
+    return run;
   }, []);
 
   const mutate = useCallback((fn: (prev: Database) => Database) => {
@@ -283,14 +301,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [persist]);
 
   const value = useMemo<Store>(() => ({
-    ready, saving, db, settings: db.settings, clients: db.clients, invoices: db.invoices, expenses: db.expenses ?? [],
+    ready, saving, saveError, retrySave: () => { if (!skipPersist.current) void persist(dbRef.current); }, db, settings: db.settings, clients: db.clients, invoices: db.invoices, expenses: db.expenses ?? [],
     cryptoOps: db.cryptoOps ?? [], upsertCryptoOp, deleteCryptoOp,
     upsertExpense, deleteExpense,
     updateSettings, setWallets, completeOnboarding, upsertClient, deleteClient, upsertInvoice,
     emitInvoice, recordPayment, duplicateInvoice, deleteInvoice, loadSample, exportData, importData, resetAll,
     sampleAvailable: canLoadSample(db),
     subscription, refreshSubscription, canWrite,
-  }), [subscription, refreshSubscription, canWrite, ready, saving, db, updateSettings, setWallets, completeOnboarding, upsertClient, deleteClient, upsertInvoice, emitInvoice, recordPayment, duplicateInvoice, deleteInvoice, loadSample, exportData, importData, resetAll, upsertExpense, deleteExpense, upsertCryptoOp, deleteCryptoOp]);
+  }), [subscription, refreshSubscription, canWrite, ready, saving, saveError, db, updateSettings, setWallets, completeOnboarding, upsertClient, deleteClient, upsertInvoice, emitInvoice, recordPayment, duplicateInvoice, deleteInvoice, loadSample, exportData, importData, resetAll, upsertExpense, deleteExpense, upsertCryptoOp, deleteCryptoOp]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

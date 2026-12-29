@@ -144,6 +144,8 @@ export type Expense = {
   rcRate?: number;
   file: ProofFileRef | null;
   notes: string;
+  /** Ultimo intento de lectura automatica ("" = nunca). Si no esta vacio, el gasto ya no cuenta como pendiente de leer. */
+  readAttempt?: string;
   createdAt: string;
   updatedAt: string;
 };

@@ -216,8 +216,10 @@ export async function saveUserDatabase(userId: string, db: Database): Promise<Da
   await prisma.$transaction(async (tx) => {
     const [prevInv, prevExp] = await Promise.all([
       tx.invoice.findMany({ where: { userId }, select: { id: true } }),
-      tx.expense.findMany({ where: { userId }, select: { id: true } }),
+      tx.expense.findMany({ where: { userId }, select: { id: true, readAttempt: true } }),
     ]);
+    // Un onglet ouvert avant l'ajout de « readAttempt » ne l'envoie pas : on garde la valeur enregistrée.
+    const prevAttempts = new Map(prevExp.map((r) => [r.id, r.readAttempt]));
     const prevIds = [...prevInv, ...prevExp].map((r) => r.id);
 
     await tx.settings.upsert({
@@ -329,6 +331,7 @@ export async function saveUserDatabase(userId: string, db: Database): Promise<Da
             rcRate: Math.min(100, Math.max(0, num(e.rcRate, 21))),
             file: (e.file ?? undefined) as unknown as Prisma.InputJsonValue | undefined,
             notes: str(e.notes, 2000),
+            readAttempt: typeof e.readAttempt === "string" ? str(e.readAttempt, 20) : prevAttempts.get(str(e.id, 100)) ?? "",
             createdAt: str(e.createdAt, 40),
             updatedAt: str(e.updatedAt, 40),
           })),
