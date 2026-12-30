@@ -129,7 +129,7 @@ const es: AsistenteCopy = {
     currencies: { title: "¿En qué divisa cobras tus facturas?", help: "Puedes marcar varias opciones." },
     clients: { title: "¿Dónde están tus clientes?", help: "Cuenta los clientes a los que has facturado este año." },
     retention70: { title: "¿Cómo aplicas el IRPF en tus facturas?", help: "Elige el tipo de retención que aparece en tus facturas." },
-    activity: { title: "¿Qué tipo de trabajo haces?", help: "Elige lo que más se parece a tu actividad." },
+    activity: { title: "¿Qué vendes como autónomo: tu trabajo o productos?", help: "Hacienda no trata igual a quien vende un servicio que a quien vende productos o tiene un local. Elige lo que más se parece a tu caso." },
     esClientType: { title: "¿A quién vendes o facturas en España?", help: "Por ejemplo, una empresa, una tienda u otro autónomo; o personas que compran para ellas mismas." },
     esBusinessShare: { title: "¿Qué parte de lo que cobras viene de empresas o autónomos en España?", help: "Piensa en todo lo que has cobrado este año, incluidos clientes extranjeros y particulares." },
     activityStart: { title: "¿Cuándo empezaste como autónomo?", help: "Cuenta desde que te diste de alta en Hacienda." },
@@ -181,9 +181,9 @@ const es: AsistenteCopy = {
   amt100Withheld: "descontado por tus clientes",
   amt100Note: "El importe final depende de tu declaración de la Renta.",
   activityOpts: [
-    { value: "professional", label: "Servicios profesionales", hint: "Por ejemplo: diseño, programación, marketing, consultoría, traducción, fotografía, formación…" },
-    { value: "business", label: "Comercio, hostelería u otro negocio", hint: "Por ejemplo: tienda, bar, restaurante, taller, peluquería, transporte…" },
-    { value: "unsure", label: "No lo sé" },
+    { value: "professional", label: "Vendo mi trabajo o mis conocimientos", hint: "Un servicio que haces tú. Por ejemplo: diseño, programación, marketing, consultoría, traducción, fotografía, clases…" },
+    { value: "business", label: "Vendo productos o tengo un negocio con local", hint: "Por ejemplo: tienda (también online), bar, restaurante, taller, peluquería, transporte…" },
+    { value: "unsure", label: "No lo sé", hint: "Te mostraremos qué revisar con tu asesor." },
   ],
   esClientTypeOpts: [
     { value: "businesses", label: "A empresas o autónomos", hint: "Por ejemplo: una agencia, una tienda, otro freelance con su empresa…" },
@@ -340,7 +340,7 @@ const fr: AsistenteCopy = {
     currencies: { title: "En quelle devise reçois-tu tes paiements ?", help: "Tu peux choisir plusieurs options." },
     clients: { title: "Où sont tes clients ?", help: "Compte les clients à qui tu as facturé cette année." },
     retention70: { title: "Comment appliques-tu l'IRPF sur tes factures ?", help: "Choisis le type de retenue qui figure sur tes factures." },
-    activity: { title: "Quel type de travail fais-tu ?", help: "Choisis ce qui ressemble le plus à ton activité." },
+    activity: { title: "Que vends-tu comme autónomo : ton travail ou des produits ?", help: "Hacienda ne traite pas de la même façon un service et la vente de produits ou un commerce avec local. Choisis ce qui ressemble le plus à ton cas." },
     esClientType: { title: "À qui vends-tu ou factures-tu en Espagne ?", help: "Par exemple une entreprise, un commerce ou un autre autónomo ; ou des personnes qui achètent pour elles-mêmes." },
     esBusinessShare: { title: "Quelle part de ce que tu encaisses vient d'entreprises ou d'autónomos en Espagne ?", help: "Pense à tout ce que tu as encaissé cette année, clients étrangers et particuliers compris." },
     activityStart: { title: "Quand as-tu commencé comme autónomo ?", help: "Compte à partir de ton inscription à Hacienda." },
@@ -392,9 +392,9 @@ const fr: AsistenteCopy = {
   amt100Withheld: "retenu par tes clients",
   amt100Note: "Le montant final dépend de ta déclaration de revenus (Renta).",
   activityOpts: [
-    { value: "professional", label: "Services professionnels", hint: "Par exemple : design, programmation, marketing, conseil, traduction, photographie, formation…" },
-    { value: "business", label: "Commerce, restauration ou autre négoce", hint: "Par exemple : boutique, bar, restaurant, atelier, coiffure, transport…" },
-    { value: "unsure", label: "Je ne sais pas" },
+    { value: "professional", label: "Je vends mon travail ou mes compétences", hint: "Un service que tu fais toi-même. Par exemple : design, programmation, marketing, conseil, traduction, photographie, cours…" },
+    { value: "business", label: "Je vends des produits ou j'ai un commerce avec local", hint: "Par exemple : boutique (en ligne aussi), bar, restaurant, atelier, coiffure, transport…" },
+    { value: "unsure", label: "Je ne sais pas", hint: "On te montrera quoi vérifier avec ton conseiller." },
   ],
   esClientTypeOpts: [
     { value: "businesses", label: "À des entreprises ou des autónomos", hint: "Par exemple : une agence, une boutique, un autre freelance avec son entreprise…" },
