@@ -10,6 +10,7 @@ import {
 } from "@/lib/expenses";
 import { PROOF_ACCEPT, deleteProofFile, fileUrl, uploadProofFile } from "@/lib/proof";
 import { QuarterlySummary } from "@/components/quarterly-summary";
+import { checkExpenseDoc, docTypeLabel, normalizeDocCheck, type ExpenseDocCheck } from "@/lib/expense-doc-check";
 import { EXPENSE_CATEGORIES, SUPPLIER_ORIGINS, type Expense, type ExpenseCategory, type IvaRate, type SupplierOrigin } from "@/lib/types";
 
 type Q = 0 | 1 | 2 | 3 | 4;
@@ -56,7 +57,7 @@ function draftFrom(id: string, today: string, file: Expense["file"], x: Extracte
 }
 
 type ExtractResult =
-  | { ok: true; fields: Extracted; warnings: string[]; source?: string; currencyNote?: { currency: string; amount: number | null } | null }
+  | { ok: true; fields: Extracted; warnings: string[]; docCheck?: ExpenseDocCheck | null; source?: string; currencyNote?: { currency: string; amount: number | null } | null }
   | { ok: false; error: string };
 
 /** Demande la lecture d'une pièce déjà stockée (IA si disponible, sinon lecteur local du texte PDF). */
@@ -69,7 +70,7 @@ async function extractStored(fileId: string): Promise<ExtractResult> {
     });
     if (res.status === 404) return { ok: false, error: "missing" };
     const j = res.ok ? await res.json() : null;
-    if (j?.ok && j.fields) return { ok: true, fields: j.fields as Extracted, warnings: j.warnings ?? [], source: j.source, currencyNote: j.currencyNote ?? null };
+    if (j?.ok && j.fields) return { ok: true, fields: j.fields as Extracted, warnings: j.warnings ?? [], docCheck: normalizeDocCheck(j.docCheck), source: j.source, currencyNote: j.currencyNote ?? null };
     return { ok: false, error: typeof j?.error === "string" ? j.error : "unavailable" };
   } catch {
     return { ok: false, error: "unavailable" };
@@ -121,6 +122,7 @@ function applyExtracted(e: Expense, r: Extract<ExtractResult, { ok: true }>, tod
     inversionSujetoPasivo: rc,
     paisProveedor: x.origen ?? e.paisProveedor ?? "ES",
     ivaDeductible: x.inversionSujetoPasivo ? true : useAmounts ? !zero && !!(x.nifProveedor || e.supplierNif) : e.ivaDeductible,
+    docCheck: r.docCheck && e.file ? { ...r.docCheck, fileId: e.file.id } : e.docCheck ?? null,
     notes,
     updatedAt: today,
   };
@@ -245,6 +247,7 @@ export default function GastosPage() {
         if (!exp.supplier.trim()) exp.supplier = file.name.replace(/\.[^.]+$/, "") || file.name;
         if (!r.ok && failReason) exp.readAttempt = failReason;
         else if (r.ok) exp.readAttempt = !exp.base && !exp.total ? "partial" : "ok";
+        if (r.ok && r.docCheck) exp.docCheck = { ...r.docCheck, fileId: up.ref.id };
         if (r.ok && r.currencyNote) {
           const tag = r.currencyNote.currency + (r.currencyNote.amount != null ? " " + r.currencyNote.amount.toFixed(2) : "");
           exp.notes = tag;
@@ -471,6 +474,7 @@ export default function GastosPage() {
                     {e.affectPct < 100 ? ` · ${e.affectPct} %` : ""}
                     {e.inversionSujetoPasivo ? ` · ${te.rcBadge}` : ""}
                     {!e.base && !e.total ? <span className="ml-1 rounded bg-danger/10 px-1.5 text-[10px] text-danger">{te.toComplete}</span> : null}
+                    <DocBadge expense={e} />
                   </p>
                   {readInfo[e.id] ? (
                     <p className="mt-0.5 text-xs text-danger">{readInfo[e.id]}</p>
@@ -523,6 +527,69 @@ export default function GastosPage() {
       </div>
 
       <Disclaimer className="mt-8" />
+    </div>
+  );
+}
+
+function DocBadge({ expense }: { expense: Expense }) {
+  const { settings } = useStore();
+  const ws = checkExpenseDoc(expense, settings, settings.locale);
+  if (!ws.length) return null;
+  const fr = settings.locale === "fr";
+  const label = ws.some((w) => w.kind === "recipient")
+    ? (fr ? "Vérifier l'IVA" : "Revisar IVA")
+    : ws.some((w) => w.kind === "incomplete")
+      ? (fr ? "Facture incomplète" : "Factura incompleta")
+      : (fr ? "Vérifier le destinataire" : "Revisar destinatario");
+  return (
+    <span
+      title={ws.map((w) => w.text).join(" ")}
+      className="ml-1 inline-flex items-center rounded-full bg-[#FBF0D9] px-2 py-0.5 text-[10px] font-medium text-warn"
+    >
+      {label}
+    </span>
+  );
+}
+
+function DocWarnings({ expense }: { expense: Expense }) {
+  const { settings } = useStore();
+  const fr = settings.locale === "fr";
+  const doc = expense.docCheck;
+  if (!doc || (doc.fileId && doc.fileId !== expense.file?.id)) return null;
+  const ws = checkExpenseDoc(expense, settings, settings.locale);
+  return (
+    <div className="mt-3">
+      {ws.length ? (
+        <div role="status" className="rounded-xl border border-warn/30 bg-[#FBF0D9] px-3 py-2.5 text-sm text-ink space-y-2">
+          {ws.map((w) => (
+            <div key={w.kind}>
+              <p className="font-medium">{w.text}</p>
+              {w.details.map((d) => <p key={d} className="mt-0.5 text-xs text-ink-soft">{d}</p>)}
+            </div>
+          ))}
+          <p className="text-xs text-ink-soft">
+            {fr
+              ? "Cet avis n'empêche pas d'enregistrer. Aucun montant n'a été modifié : vérifie la case « IVA déductible » en consultant ton conseiller."
+              : "Este aviso no impide guardar. No se ha cambiado ningún importe: revisa la casilla «IVA deducible» y consulta con tu asesor."}
+          </p>
+        </div>
+      ) : null}
+      <details className="mt-1.5 text-xs text-muted">
+        <summary className="cursor-pointer">{fr ? "Données lues sur le document" : "Datos leídos en el documento"}</summary>
+        <div className="mt-1 space-y-0.5">
+          <p>{fr ? "Type" : "Tipo"} : {docTypeLabel(doc.tipoDocumento, settings.locale)}</p>
+          <p>{fr ? "Fournisseur" : "Proveedor"} : {doc.proveedor || "—"} · {doc.nifProveedor || "—"}{doc.paisProveedor ? " · " + doc.paisProveedor : ""}</p>
+          <p>{fr ? "Destinataire" : "Destinatario"} : {doc.receptorNombre || "—"} · {doc.receptorNif || "—"}</p>
+          <p>{fr ? "Numéro" : "Número"} : {doc.numeroFactura || "—"} · {fr ? "Date" : "Fecha"} : {doc.fecha ? formatDate(doc.fecha) : "—"}</p>
+          <p>
+            Base : {doc.baseImponible ?? "—"} · {fr ? "Taux IVA" : "Tipo IVA"} : {doc.tipoIva != null ? doc.tipoIva + " %" : "—"} · IVA : {doc.cuotaIva ?? "—"}
+            {doc.moneda ? " (" + doc.moneda + ")" : ""}
+          </p>
+          {!settings.nif?.trim() ? (
+            <p>{fr ? "Ajoute ton NIF dans ton profil pour comparer le destinataire." : "Añade tu NIF en tu perfil para comparar el destinatario."}</p>
+          ) : null}
+        </div>
+      </details>
     </div>
   );
 }
@@ -645,6 +712,7 @@ function ExpenseForm({
       {notice === "manual" ? <p className="mt-2 rounded-lg bg-danger/10 p-2 text-sm">{te.autoUnavailable}</p> : null}
       {warnings?.includes("amounts") ? <p className="mt-2 text-sm text-danger">{te.autoAmounts}</p> : null}
       {warnings?.includes("currency") ? <p className="mt-2 text-sm text-danger">{te.autoCurrency}</p> : null}
+      <DocWarnings expense={d} />
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         <Field label={te.date}>
           <Input type="date" value={d.date} onChange={(e) => setD({ ...d, date: e.target.value })} />

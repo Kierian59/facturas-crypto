@@ -3,7 +3,8 @@ import { NextResponse } from "next/server";
 import { generateObject, type ModelMessage } from "ai";
 import { prisma } from "@/lib/db";
 import { hasWriteAccess, PAYWALL_RESPONSE } from "@/lib/subscription";
-import { SYSTEM, clean, schema, type ExtractedExpense } from "@/lib/expense-extract";
+import { SYSTEM, aiSchema, clean, type AIExtractedExpense } from "@/lib/expense-extract";
+import { buildDocCheck } from "@/lib/expense-doc-check";
 import { parseInvoiceText } from "@/lib/invoice-text-parse";
 
 export const runtime = "nodejs";
@@ -14,7 +15,7 @@ const MODEL = process.env.AI_GATEWAY_MODEL || "google/gemini-2.5-flash";
 const MAX_UPLOAD = 4_000_000;
 
 async function run(messages: ModelMessage[]) {
-  const { object } = await generateObject({ model: MODEL, schema, system: SYSTEM, messages, maxRetries: 1 });
+  const { object } = await generateObject({ model: MODEL, schema: aiSchema, system: SYSTEM, messages, maxRetries: 1 });
   return object;
 }
 
@@ -73,7 +74,7 @@ export async function POST(req: Request) {
 
   let text: string | null = null;
   try {
-    let obj: ExtractedExpense;
+    let obj: AIExtractedExpense;
     if (isPdf) {
       try {
         obj = await run([{ role: "user", content: [prompt, { type: "file", data: buf, mediaType: "application/pdf" }] }]);
@@ -85,7 +86,7 @@ export async function POST(req: Request) {
     } else {
       obj = await run([{ role: "user", content: [prompt, { type: "image", image: buf, mediaType: mime || "image/jpeg" }] }]);
     }
-    return NextResponse.json({ ok: true, source: "ai", model: MODEL, ...clean(obj) });
+    return NextResponse.json({ ok: true, source: "ai", model: MODEL, ...clean(obj), docCheck: buildDocCheck(obj) });
   } catch (err) {
     console.error("POST /api/gastos/extract (AI Gateway)", err instanceof Error ? err.message : err);
   }

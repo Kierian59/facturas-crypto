@@ -19,6 +19,7 @@ import {
   type Wallet,
 } from "./types";
 import { isLocale } from "./i18n";
+import { normalizeDocCheck } from "./expense-doc-check";
 
 function normalizeCountry(v: unknown): string {
   return typeof v === "string" && /^[A-Za-z]{2}$/.test(v.trim()) ? v.trim().toUpperCase() : "ES";
@@ -225,10 +226,12 @@ export async function saveUserDatabase(userId: string, db: Database): Promise<Da
   await prisma.$transaction(async (tx) => {
     const [prevInv, prevExp] = await Promise.all([
       tx.invoice.findMany({ where: { userId }, select: { id: true, source: true, importFile: true } }),
-      tx.expense.findMany({ where: { userId }, select: { id: true, readAttempt: true } }),
+      tx.expense.findMany({ where: { userId }, select: { id: true, readAttempt: true, docCheck: true } }),
     ]);
     // Un onglet ouvert avant l'ajout de « readAttempt » ne l'envoie pas : on garde la valeur enregistrée.
     const prevAttempts = new Map(prevExp.map((r) => [r.id, r.readAttempt]));
+    // Même règle pour « docCheck » : un ancien onglet ne l'envoie pas.
+    const prevDocChecks = new Map(prevExp.map((r) => [r.id, r.docCheck]));
     // Un onglet ouvert avant l'ajout de l'import de factures n'envoie pas « source » : on garde la valeur enregistrée.
     const prevImports = new Map(prevInv.map((r) => [r.id, { source: r.source, importFile: r.importFile }]));
     const prevIds = [...prevInv, ...prevExp].map((r) => r.id);
@@ -347,6 +350,7 @@ export async function saveUserDatabase(userId: string, db: Database): Promise<Da
             file: (e.file ?? undefined) as unknown as Prisma.InputJsonValue | undefined,
             notes: str(e.notes, 2000),
             readAttempt: typeof e.readAttempt === "string" ? str(e.readAttempt, 20) : prevAttempts.get(str(e.id, 100)) ?? "",
+            docCheck: (normalizeDocCheck(e.docCheck !== undefined ? e.docCheck : prevDocChecks.get(str(e.id, 100))) ?? undefined) as Prisma.InputJsonValue | undefined,
             createdAt: str(e.createdAt, 40),
             updatedAt: str(e.updatedAt, 40),
           })),

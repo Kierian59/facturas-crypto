@@ -1,4 +1,5 @@
 import { DEFAULT_ACTIVITY, type Locale } from "./i18n";
+import type { ExpenseDocCheck } from "./expense-doc-check";
 
 export type InvoiceStatus = "brouillon" | "emise" | "cobrada";
 
@@ -150,6 +151,8 @@ export type Expense = {
   notes: string;
   /** Ultimo intento de lectura automatica ("" = nunca). Si no esta vacio, el gasto ya no cuenta como pendiente de leer. */
   readAttempt?: string;
+  /** Datos del documento leídos por IA (origen de los avisos sobre la deducción del IVA). */
+  docCheck?: ExpenseDocCheck | null;
   createdAt: string;
   updatedAt: string;
 };
