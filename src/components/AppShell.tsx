@@ -75,6 +75,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     HELP_NAV,
   ];
 
+  const banner =
+    subscription?.access === "trialing" && !isBilling ? (
+      <div className="no-print mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#D8E0DC] bg-[#E9F9DC] px-4 py-2 text-sm text-ink-soft">
+        <span>{b.trialBanner(subscription.daysLeft)}</span>
+        <Link href="/billing" className="font-medium text-terracotta underline underline-offset-2">
+          {b.subscribeShort}
+        </Link>
+      </div>
+    ) : null;
+
   // Landing pública en "/" para visitantes: sin menú de la app.
   if (pathname === "/") {
     return <>{children}</>;
@@ -105,24 +115,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <SinfiscaMark size={34} />
           <span className="font-display text-lg">SINFISCA</span>
           <span className="ml-auto flex items-center gap-2">
+            {!isBilling ? (
+              <Link href="/billing" className="hidden text-xs uppercase tracking-wide text-muted hover:text-terracotta sm:inline">
+                {b.nav}
+              </Link>
+            ) : null}
             <LanguageToggle locale={settings.locale} onChange={setLocale} />
             <SignOutControl locale={settings.locale} />
           </span>
         </header>
-        <main className="mx-auto w-full max-w-5xl px-4 py-5 md:px-8 md:py-8"><SaveErrorBanner />{children}</main>
+        <main className="mx-auto w-full max-w-5xl px-4 py-5 md:px-8 md:py-8"><SaveErrorBanner />{banner}{children}</main>
       </>
     );
   }
 
-  const banner =
-    subscription?.access === "trialing" && !isBilling ? (
-      <div className="no-print mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#D8E0DC] bg-[#E9F9DC] px-4 py-2 text-sm text-ink-soft">
-        <span>{b.trialBanner(subscription.daysLeft)}</span>
-        <Link href="/billing" className="font-medium text-terracotta underline underline-offset-2">
-          {b.subscribeShort}
-        </Link>
-      </div>
-    ) : null;
 
   const content = expired && !isBilling ? (
     <div className="py-6">
