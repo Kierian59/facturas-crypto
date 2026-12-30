@@ -32,6 +32,7 @@ type Copy = {
   prevYear: string;
   nextYear: string;
   newInvoice: string;
+  importInvoice: string;
   assistant: string;
   kpi: { billed: string; expenses: string; profit: string; models: string };
   kpiHint: { billed: (n: number) => string; expenses: string; profit: string; afterIrpf: (amount: string) => string; irpfTitle: (rate: number) => string; models: string; quiz: string };
@@ -78,6 +79,7 @@ const COPY: Record<Locale, Copy> = {
     prevYear: "Año anterior",
     nextYear: "Año siguiente",
     newInvoice: "+ Nueva factura",
+    importInvoice: "Importar factura",
     assistant: "Asistente fiscal →",
     kpi: { billed: "Facturado este trimestre", expenses: "Gastos deducibles", profit: "Beneficio antes de impuestos", models: "Modelos este trimestre" },
     kpiHint: {
@@ -130,6 +132,7 @@ const COPY: Record<Locale, Copy> = {
     prevYear: "Année précédente",
     nextYear: "Année suivante",
     newInvoice: "+ Nouvelle facture",
+    importInvoice: "Importer une facture",
     assistant: "Assistant fiscal →",
     kpi: { billed: "Facturé ce trimestre", expenses: "Dépenses déductibles", profit: "Bénéfice avant impôts", models: "Modèles ce trimestre" },
     kpiHint: {
@@ -394,6 +397,12 @@ export function PanelOverview() {
             className="inline-flex items-center justify-center rounded-full bg-lime px-4 py-2.5 text-sm font-bold text-forest transition-colors hover:bg-lime-hover"
           >
             {c.newInvoice}
+          </Link>
+          <Link
+            href="/facturas/importar"
+            className="inline-flex items-center justify-center rounded-full border border-[#E2E8E4] bg-white px-4 py-2.5 text-sm font-bold text-forest transition-colors hover:bg-[#F2F5F0]"
+          >
+            {c.importInvoice}
           </Link>
         </div>
       </div>

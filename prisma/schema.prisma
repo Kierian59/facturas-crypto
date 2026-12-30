@@ -67,6 +67,10 @@ model Invoice {
   /// Justificatif de paiement crypto (métadonnées JSON ; les pièces jointes sont dans ProofFile)
   cryptoProof Json?
   huella      String  @default("")
+  /// "import" = factura ya emitida fuera de SINFISCA e importada (conserva su número original). "" = creada en la app.
+  source      String  @default("")
+  /// Archivo original de una factura importada (referencia ProofFile {id,name,mime,size}).
+  importFile  Json?
   createdAt   String  @default("")
   updatedAt   String  @default("")
 

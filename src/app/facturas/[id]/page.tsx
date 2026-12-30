@@ -21,6 +21,7 @@ import { clientCountryLabel } from "@/lib/countries";
 import type { CryptoPayment, LineItem } from "@/lib/types";
 import { cleanAsset, networksFor } from "@/lib/types";
 import { AEAT_LINKS, aeatCotejoUrl, invoiceTotalEur } from "@/lib/aeat";
+import { fileUrl } from "@/lib/proof";
 import type { Dict } from "@/lib/i18n";
 
 export default function FacturaDetailPage() {
@@ -62,8 +63,9 @@ export default function FacturaDetailPage() {
     issueDate: inv.issueDate,
     locale,
   });
+  const imported = inv.source === "import";
   const cotejo =
-    inv.number && locked
+    inv.number && locked && !imported
       ? aeatCotejoUrl({
           nif: settings.nif,
           numserie: inv.number,
@@ -94,6 +96,11 @@ export default function FacturaDetailPage() {
           <h1 className="font-display text-3xl tabular">{inv.number ?? t.facturas.draft}</h1>
           <div className="mt-2 flex items-center gap-2">
             <StatusBadge status={status} />
+            {imported ? (
+              <span className="inline-flex items-center rounded-full bg-paper-2 px-2.5 py-0.5 text-[11px] font-medium uppercase tracking-wide text-ink-soft">
+                {t.facturas.imported}
+              </span>
+            ) : null}
             {inv.status !== "brouillon" ? <ProofBadge invoice={inv} showNone={inv.status === "cobrada"} /> : null}
             <span className="text-sm text-muted">
               {client?.brand}
@@ -182,6 +189,17 @@ export default function FacturaDetailPage() {
         </div>
       ) : !locked ? (
         <p className="mb-4 text-xs text-muted">{t.aeat.draftQr}</p>
+      ) : null}
+
+      {imported ? (
+        <div className="mb-4 paper-card rounded-2xl p-4 space-y-2">
+          <p className="text-xs leading-relaxed text-muted">{t.facturas.imp.importedNote}</p>
+          {inv.importFile ? (
+            <a href={fileUrl(inv.importFile)} target="_blank" rel="noreferrer">
+              <Button type="button" variant="secondary">{t.facturas.imp.originalFile} · {inv.importFile.name}</Button>
+            </a>
+          ) : null}
+        </div>
       ) : null}
 
       <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
@@ -273,8 +291,17 @@ export default function FacturaDetailPage() {
           <div className="paper-card rounded-2xl p-4 text-sm">
             <p className="text-muted">{t.facturas.base}</p>
             <p className="font-display text-2xl tabular">{formatEur(invoiceBase(inv.items), locale)}</p>
-            <p className="mt-2">{t.facturas.iva} {formatEur(0, locale)}</p>
-            <p className="font-medium mt-1">{t.facturas.total} {formatEur(invoiceTotal(invoiceBase(inv.items), inv.irpfRate), locale)}</p>
+            {typeof inv.vatRate === "number" && inv.vatRate > 0 ? (
+              <>
+                <p className="mt-2">{t.facturas.iva} {inv.vatRate} % · {formatEur(invoiceBase(inv.items) * (inv.vatRate / 100), locale)}</p>
+                <p className="font-medium mt-1">{t.facturas.total} {formatEur(invoiceTotal(invoiceBase(inv.items), inv.irpfRate) + invoiceBase(inv.items) * (inv.vatRate / 100), locale)}</p>
+              </>
+            ) : (
+              <>
+                <p className="mt-2">{t.facturas.iva} {formatEur(0, locale)}</p>
+                <p className="font-medium mt-1">{t.facturas.total} {formatEur(invoiceTotal(invoiceBase(inv.items), inv.irpfRate), locale)}</p>
+              </>
+            )}
           </div>
           {inv.payment ? (
             <div className="paper-card rounded-2xl p-4 text-sm space-y-1">

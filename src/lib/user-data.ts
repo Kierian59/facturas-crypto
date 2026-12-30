@@ -123,6 +123,8 @@ function invoiceFromRow(row: {
   payment: unknown;
   cryptoProof: unknown;
   huella: string;
+  source?: string | null;
+  importFile?: unknown;
   createdAt: string;
   updatedAt: string;
 }): Invoice {
@@ -142,6 +144,8 @@ function invoiceFromRow(row: {
     payment: asPayment(row.payment),
     cryptoProof: asProof(row.cryptoProof),
     huella: row.huella,
+    source: typeof row.source === "string" ? row.source : "",
+    importFile: asFileRef(row.importFile),
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
   };
@@ -160,6 +164,11 @@ function expenseFromRow(row: {
     paisProveedor: (["ES", "UE", "NOUE"].includes(row.paisProveedor) ? row.paisProveedor : "ES") as Expense["paisProveedor"],
     file: f && typeof f === "object" && typeof f.id === "string" ? f : null,
   };
+}
+
+function asFileRef(value: unknown): ProofFileRef | null {
+  const f = value as ProofFileRef | null | undefined;
+  return f && typeof f === "object" && typeof f.id === "string" ? f : null;
 }
 
 const CRYPTO_TYPES = ["airdrop", "compra", "venta", "swap"];
@@ -215,11 +224,13 @@ export async function saveUserDatabase(userId: string, db: Database): Promise<Da
 
   await prisma.$transaction(async (tx) => {
     const [prevInv, prevExp] = await Promise.all([
-      tx.invoice.findMany({ where: { userId }, select: { id: true } }),
+      tx.invoice.findMany({ where: { userId }, select: { id: true, source: true, importFile: true } }),
       tx.expense.findMany({ where: { userId }, select: { id: true, readAttempt: true } }),
     ]);
     // Un onglet ouvert avant l'ajout de « readAttempt » ne l'envoie pas : on garde la valeur enregistrée.
     const prevAttempts = new Map(prevExp.map((r) => [r.id, r.readAttempt]));
+    // Un onglet ouvert avant l'ajout de l'import de factures n'envoie pas « source » : on garde la valeur enregistrée.
+    const prevImports = new Map(prevInv.map((r) => [r.id, { source: r.source, importFile: r.importFile }]));
     const prevIds = [...prevInv, ...prevExp].map((r) => r.id);
 
     await tx.settings.upsert({
@@ -299,6 +310,10 @@ export async function saveUserDatabase(userId: string, db: Database): Promise<Da
           payment: (inv.payment ?? undefined) as unknown as Prisma.InputJsonValue | undefined,
           cryptoProof: (inv.cryptoProof ?? undefined) as unknown as Prisma.InputJsonValue | undefined,
           huella: inv.huella,
+          source: typeof inv.source === "string" ? str(inv.source, 20) : prevImports.get(inv.id)?.source ?? "",
+          importFile: (inv.importFile !== undefined
+            ? inv.importFile ?? undefined
+            : prevImports.get(inv.id)?.importFile ?? undefined) as Prisma.InputJsonValue | undefined,
           createdAt: inv.createdAt,
           updatedAt: inv.updatedAt,
         })),

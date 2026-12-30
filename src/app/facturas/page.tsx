@@ -44,9 +44,14 @@ export default function FacturasPage() {
         kicker={t.facturas.kicker}
         title={t.facturas.title}
         action={
-          <Link href="/facturas/nouvelle">
-            <Button>{t.facturas.newInvoice}</Button>
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            <Link href="/facturas/importar">
+              <Button variant="ghost">{t.facturas.importInvoice}</Button>
+            </Link>
+            <Link href="/facturas/nouvelle">
+              <Button>{t.facturas.newInvoice}</Button>
+            </Link>
+          </div>
         }
       />
       <div className="flex flex-wrap gap-1.5 mb-4">
@@ -90,6 +95,11 @@ export default function FacturasPage() {
                 <span className="text-right">
                   <span className="block tabular text-sm">{formatEur(total, locale)}</span>
                   <span className="flex items-center justify-end gap-1.5">
+                    {inv.source === "import" ? (
+                      <span className="inline-flex items-center rounded-full bg-paper-2 px-2.5 py-0.5 text-[11px] font-medium uppercase tracking-wide text-ink-soft">
+                        {t.facturas.imported}
+                      </span>
+                    ) : null}
                     {inv.status === "cobrada" || inv.cryptoProof ? <ProofBadge invoice={inv} showNone={false} /> : null}
                     <StatusBadge status={status} />
                   </span>

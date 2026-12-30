@@ -5,7 +5,8 @@ export const PROOF_MAX_BYTES = 1_000_000;
 /** PDF de facture de dépense (id « exp… ») : jusqu'à 3 Mo (base64 ≈ 4 Mo < limite Vercel 4,5 Mo). */
 export const EXPENSE_PDF_MAX_BYTES = 3_000_000;
 export function maxProofBytes(ownerId: string, mime: string): number {
-  return ownerId.startsWith("exp") && mime === "application/pdf" ? EXPENSE_PDF_MAX_BYTES : PROOF_MAX_BYTES;
+  const bigPdfOwner = ownerId.startsWith("exp") || ownerId.startsWith("imp");
+  return bigPdfOwner && mime === "application/pdf" ? EXPENSE_PDF_MAX_BYTES : PROOF_MAX_BYTES;
 }
 export const PROOF_ACCEPT = "image/jpeg,image/png,image/webp,application/pdf";
 

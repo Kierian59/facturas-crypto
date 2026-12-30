@@ -247,6 +247,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       copy = {
         ...inv, id: uid("inv"), number: null, status: "brouillon", issueDate: now, serviceDate: now,
         dueDate: inv.dueDate, cobroDate: "", payment: null, cryptoProof: null, huella: "",
+        source: "", importFile: null,
         items: inv.items.map((it) => ({ ...it, id: uid("li") })), createdAt: now, updatedAt: now,
       };
       return { ...d, invoices: [...d.invoices, copy] };

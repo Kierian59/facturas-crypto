@@ -106,6 +106,10 @@ export type Invoice = {
   payment: CryptoPayment | null;
   cryptoProof?: CryptoProof | null;
   huella: string;
+  /** "import" = factura déjà émise ailleurs et importée (garde son numéro d'origine). Absent/"" = créée dans l'app. */
+  source?: string;
+  /** Fichier d'origine d'une factura importée. */
+  importFile?: ProofFileRef | null;
   createdAt: string;
   updatedAt: string;
 };
