@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { SaveErrorBanner } from "./SaveErrorBanner";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useStore, useT } from "@/lib/store";
 import { UserButton, useAuth, useClerk } from "@clerk/nextjs";
 import { isQuizOnboardingDone, QUIZ_WELCOME_URL } from "@/lib/quiz-onboarding";
@@ -25,6 +25,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const isWelcome = pathname.startsWith("/bienvenue");
   const isBilling = pathname.startsWith("/billing");
   const isAsistente = pathname.startsWith("/asistente");
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  // El menú lateral móvil se cierra al cambiar de página.
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [pathname]);
 
   useEffect(() => {
     if (!ready) return;
@@ -85,69 +91,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </div>
     ) : null;
 
-  // Landing pública en "/" para visitantes: sin menú de la app.
-  if (pathname === "/") {
-    return <>{children}</>;
-  }
-
-  if (!ready) {
-    return (
-      <div className="min-h-dvh grid place-items-center">
-        <div className="text-center">
-          <SinfiscaMark size={44} className="mx-auto" />
-          <p className="mt-3 font-display text-lg">SINFISCA</p>
-          <p className="text-sm text-muted">{t.loading}</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (isPrint) return <>{children}</>;
-
-  if (!settings.onboarded) {
-    // Sin menú todavía, pero con el mismo margen horizontal que el resto de la app
-    // (p. ej. /asistente?welcome=1 justo después del registro).
-    // Barra mínima con «Cerrar sesión»: sin ella, una cuenta conectada sin perfil emisor
-    // no tenía ningún botón de desconexión visible.
-    return (
-      <>
-        <header className="no-print sticky top-0 z-20 flex items-center gap-3 border-b border-line bg-paper/90 px-4 py-3 backdrop-blur md:px-8">
-          <SinfiscaMark size={34} />
-          <span className="font-display text-lg">SINFISCA</span>
-          <span className="ml-auto flex items-center gap-2">
-            {!isBilling ? (
-              <Link href="/billing" className="hidden text-xs uppercase tracking-wide text-muted hover:text-terracotta sm:inline">
-                {b.nav}
-              </Link>
-            ) : null}
-            <LanguageToggle locale={settings.locale} onChange={setLocale} />
-            <SignOutControl locale={settings.locale} />
-          </span>
-        </header>
-        <main className="mx-auto w-full max-w-5xl px-4 py-5 md:px-8 md:py-8"><SaveErrorBanner />{banner}{children}</main>
-      </>
-    );
-  }
-
-
-  const content = expired && !isBilling ? (
-    <div className="py-6">
-      <PaywallCard />
-      <p className="mt-4 text-center text-sm">
-        <Link href="/billing" className="text-olive underline">
-          {b.nav}
-        </Link>
-      </p>
-    </div>
-  ) : (
-    children
-  );
-
-  return (
-    <div className="min-h-dvh md:grid md:grid-cols-[15.5rem_1fr]">
-      {/* Escritorio: barra lateral fija a la altura de la ventana; el menú se desplaza y el pie
-          (con «Cerrar sesión») queda siempre visible, aunque la página sea larga o la pantalla baja. */}
-      <aside className="no-print hidden md:sticky md:top-0 md:flex md:h-dvh md:flex-col md:self-start overflow-hidden border-r border-line bg-paper-2/50 px-5 py-6">
+  const sidebarInner = (
+    <>
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
         <Link href="/panel" className="flex shrink-0 items-center gap-3 mb-8">
           <SinfiscaMark size={38} />
@@ -199,10 +144,111 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             {t.localTool}
           </p>
         </div>
+    </>
+  );
+
+  const menuLabel = settings.locale === "fr" ? "Menu" : "Menú";
+  const closeLabel = settings.locale === "fr" ? "Fermer le menu" : "Cerrar menú";
+  const menuButton = (extra: string) => (
+    <button
+      type="button"
+      onClick={() => setMenuOpen(true)}
+      aria-label={menuLabel}
+      title={menuLabel}
+      className={"flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line text-ink-soft hover:bg-card " + extra}
+    >
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+    </button>
+  );
+  // Menú lateral deslizante (móvil, y en todas las pantallas antes de crear el perfil emisor).
+  const drawer = menuOpen ? (
+    <div className="no-print fixed inset-0 z-40" role="dialog" aria-modal="true" aria-label={menuLabel}>
+      <button type="button" aria-label={closeLabel} className="absolute inset-0 bg-black/30" onClick={() => setMenuOpen(false)} />
+      <aside className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col overflow-hidden border-r border-line bg-paper px-5 py-6 shadow-xl">
+        <button
+          type="button"
+          onClick={() => setMenuOpen(false)}
+          aria-label={closeLabel}
+          className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-lg text-muted hover:bg-card"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+        {sidebarInner}
+      </aside>
+    </div>
+  ) : null;
+
+  // Landing pública en "/" para visitantes: sin menú de la app.
+  if (pathname === "/") {
+    return <>{children}</>;
+  }
+
+  if (!ready) {
+    return (
+      <div className="min-h-dvh grid place-items-center">
+        <div className="text-center">
+          <SinfiscaMark size={44} className="mx-auto" />
+          <p className="mt-3 font-display text-lg">SINFISCA</p>
+          <p className="text-sm text-muted">{t.loading}</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (isPrint) return <>{children}</>;
+
+  if (!settings.onboarded) {
+    // Sin menú todavía, pero con el mismo margen horizontal que el resto de la app
+    // (p. ej. /asistente?welcome=1 justo después del registro).
+    // Barra mínima con «Cerrar sesión»: sin ella, una cuenta conectada sin perfil emisor
+    // no tenía ningún botón de desconexión visible.
+    return (
+      <>
+        <header className="no-print sticky top-0 z-20 flex items-center gap-3 border-b border-line bg-paper/90 px-4 py-3 backdrop-blur md:px-8">
+          {menuButton("")}
+          <SinfiscaMark size={34} />
+          <span className="font-display text-lg">SINFISCA</span>
+          <span className="ml-auto flex items-center gap-2">
+            {!isBilling ? (
+              <Link href="/billing" className="hidden text-xs uppercase tracking-wide text-muted hover:text-terracotta sm:inline">
+                {b.nav}
+              </Link>
+            ) : null}
+            <LanguageToggle locale={settings.locale} onChange={setLocale} />
+            <SignOutControl locale={settings.locale} />
+          </span>
+        </header>
+        <main className="mx-auto w-full max-w-5xl px-4 py-5 md:px-8 md:py-8"><SaveErrorBanner />{banner}{children}</main>
+        {drawer}
+      </>
+    );
+  }
+
+
+  const content = expired && !isBilling ? (
+    <div className="py-6">
+      <PaywallCard />
+      <p className="mt-4 text-center text-sm">
+        <Link href="/billing" className="text-olive underline">
+          {b.nav}
+        </Link>
+      </p>
+    </div>
+  ) : (
+    children
+  );
+
+  return (
+    <div className="min-h-dvh md:grid md:grid-cols-[15.5rem_1fr]">
+      {/* Escritorio: barra lateral fija a la altura de la ventana; el menú se desplaza y el pie
+          (con «Cerrar sesión») queda siempre visible, aunque la página sea larga o la pantalla baja. */}
+      <aside className="no-print hidden md:sticky md:top-0 md:flex md:h-dvh md:flex-col md:self-start overflow-hidden border-r border-line bg-paper-2/50 px-5 py-6">
+        {sidebarInner}
       </aside>
 
       <div className="pb-24 md:pb-0">
         <header className="no-print md:hidden sticky top-0 z-20 flex items-center gap-2 border-b border-line bg-paper/90 px-3 py-3 backdrop-blur sm:gap-3 sm:px-4">
+          {menuButton("")}
           <SinfiscaMark size={34} />
           <span className="font-display text-lg max-[419px]:hidden">SINFISCA</span>
           <span className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
@@ -236,6 +282,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           })}
         </ul>
       </nav>
+      {drawer}
     </div>
   );
 }
