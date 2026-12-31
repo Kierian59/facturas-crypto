@@ -442,7 +442,7 @@ const HERO: Record<Lang, HeroCopy> = {
     trust: [
       { b: "14,99 €/mes", s: "frente a 80–150 € de gestoría" },
       { b: "1 minuto", s: "para saber tus modelos" },
-      { b: "100 % en EUR", s: "facturas listas para la AEAT" },
+      { b: "Todo en uno", s: "facturas, gastos, modelos y calendario fiscal" },
     ],
   },
   en: {
@@ -465,7 +465,7 @@ const HERO: Record<Lang, HeroCopy> = {
     trust: [
       { b: "€14.99/month", s: "vs €80–150 for an accountant" },
       { b: "1 minute", s: "to know your tax forms" },
-      { b: "100% in EUR", s: "invoices ready for the AEAT" },
+      { b: "All in one", s: "invoices, expenses, tax forms and tax calendar" },
     ],
   },
   fr: {
@@ -488,7 +488,7 @@ const HERO: Record<Lang, HeroCopy> = {
     trust: [
       { b: "14,99 €/mois", s: "contre 80–150 € de gestoría" },
       { b: "1 minute", s: "pour connaître tes modèles" },
-      { b: "100 % en EUR", s: "factures prêtes pour l'AEAT" },
+      { b: "Tout en un", s: "factures, dépenses, modelos et calendrier fiscal" },
     ],
   },
 };
