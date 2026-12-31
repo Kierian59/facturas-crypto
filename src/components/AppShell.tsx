@@ -91,10 +91,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </div>
     ) : null;
 
+  const logoLabel = settings.locale === "fr" ? "SINFISCA, aller au tableau de bord" : "SINFISCA, ir al panel";
+
   const sidebarInner = (
     <>
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-        <Link href="/panel" className="flex shrink-0 items-center gap-3 mb-8">
+        <Link href="/panel" aria-label={logoLabel} onClick={() => setMenuOpen(false)} className="flex shrink-0 cursor-pointer items-center gap-3 mb-8">
           <SinfiscaMark size={38} />
           <span>
             <span className="block font-display text-[1.15rem] leading-tight">SINFISCA</span>
@@ -187,8 +189,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     return (
       <div className="min-h-dvh grid place-items-center">
         <div className="text-center">
-          <SinfiscaMark size={44} className="mx-auto" />
-          <p className="mt-3 font-display text-lg">SINFISCA</p>
+          <Link
+            href={isSignedIn === false ? "/" : "/panel"}
+            aria-label={isSignedIn === false ? (settings.locale === "fr" ? "SINFISCA, aller à l'accueil" : "SINFISCA, ir al inicio") : logoLabel}
+            className="block cursor-pointer"
+          >
+            <SinfiscaMark size={44} className="mx-auto" />
+            <span className="mt-3 block font-display text-lg">SINFISCA</span>
+          </Link>
           <p className="text-sm text-muted">{t.loading}</p>
         </div>
       </div>
@@ -206,8 +214,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <>
         <header className="no-print sticky top-0 z-20 flex items-center gap-3 border-b border-line bg-paper/90 px-4 py-3 backdrop-blur md:px-8">
           {menuButton("")}
-          <SinfiscaMark size={34} />
-          <span className="font-display text-lg">SINFISCA</span>
+          <Link href="/panel" aria-label={logoLabel} className="flex cursor-pointer items-center gap-3">
+            <SinfiscaMark size={34} />
+            <span className="font-display text-lg">SINFISCA</span>
+          </Link>
           <span className="ml-auto flex items-center gap-2">
             {!isBilling ? (
               <Link href="/billing" className="hidden text-xs uppercase tracking-wide text-muted hover:text-terracotta sm:inline">
@@ -249,8 +259,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="pb-24 md:pb-0">
         <header className="no-print md:hidden sticky top-0 z-20 flex items-center gap-2 border-b border-line bg-paper/90 px-3 py-3 backdrop-blur sm:gap-3 sm:px-4">
           {menuButton("")}
-          <SinfiscaMark size={34} />
-          <span className="font-display text-lg max-[419px]:hidden">SINFISCA</span>
+          <Link href="/panel" aria-label={logoLabel} className="flex cursor-pointer items-center gap-2 sm:gap-3">
+            <SinfiscaMark size={34} />
+            <span className="font-display text-lg max-[419px]:hidden">SINFISCA</span>
+          </Link>
           <span className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
             <LanguageToggle locale={settings.locale} onChange={setLocale} />
             <UserButton />

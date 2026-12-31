@@ -587,9 +587,10 @@ function LangSwitch({ lang, onChange }: { lang: Lang; onChange: (l: Lang) => voi
   );
 }
 
-function Brand({ sub }: { sub: string }) {
+function Brand({ lang }: { lang: Lang }) {
+  const label = lang === "fr" ? "SINFISCA, aller à l'accueil" : lang === "en" ? "SINFISCA, go to home" : "SINFISCA, ir al inicio";
   return (
-    <Link href="/" className="flex min-w-0 items-center gap-2.5" aria-label={`SINFISCA · ${sub}`}>
+    <Link href="/" className="flex min-w-0 cursor-pointer items-center gap-2.5" aria-label={label}>
       <SinfiscaMark size={34} />
       <span className="whitespace-nowrap text-[1.1rem] font-extrabold tracking-[0.04em] text-forest max-[389px]:hidden sm:text-[1.2rem]">SINFISCA</span>
     </Link>
@@ -781,7 +782,7 @@ export function Landing() {
       {/* header */}
       <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-md">
         <div className="mx-auto flex h-[68px] max-w-[1200px] items-center gap-2 px-4 sm:gap-3 md:h-[76px] md:px-8">
-          <Brand sub={c.brandSub} />
+          <Brand lang={lang} />
           <nav className="ml-auto hidden items-center gap-[30px] text-[15px] font-semibold text-forest lg:flex">
             <a href="#como-funciona" className="transition-opacity hover:opacity-70">{c.nav.how}</a>
             <a href="#funciones" className="transition-opacity hover:opacity-70">{c.nav.features}</a>
@@ -1043,7 +1044,7 @@ export function Landing() {
       <footer className="border-t border-line">
         <div className="mx-auto flex max-w-[1200px] flex-col gap-6 px-4 py-10 md:flex-row md:items-start md:justify-between md:px-8">
           <div className="max-w-md">
-            <Brand sub={c.brandSub} />
+            <Brand lang={lang} />
             <p className="mt-4 text-xs leading-relaxed text-muted">{c.disclaimer}</p>
           </div>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm font-semibold text-forest">

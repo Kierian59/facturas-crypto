@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { AssetInput, Button, Field, Input, LanguageToggle, Select, Textarea } from "@/components/ui";
 import { useStore, useT } from "@/lib/store";
 import { emptySettings, cleanAsset, networksFor, type Settings, type Wallet } from "@/lib/types";
@@ -63,11 +64,17 @@ export default function BienvenuePage() {
     <div className="min-h-dvh flex items-center justify-center px-4 py-10">
       <div className="w-full max-w-lg">
         <div className="flex items-center gap-3 mb-6">
-          <span className="stamp">S</span>
-          <div className="flex-1">
-            <p className="font-display text-2xl leading-tight">SINFISCA</p>
-            <p className="text-xs uppercase tracking-[0.16em] text-muted">{t.onboarding.tagline}</p>
-          </div>
+          <Link
+            href="/panel"
+            aria-label={settings.locale === "fr" ? "SINFISCA, aller au tableau de bord" : "SINFISCA, ir al panel"}
+            className="flex flex-1 cursor-pointer items-center gap-3"
+          >
+            <span className="stamp shrink-0">S</span>
+            <div className="flex-1">
+              <p className="font-display text-2xl leading-tight">SINFISCA</p>
+              <p className="text-xs uppercase tracking-[0.16em] text-muted">{t.onboarding.tagline}</p>
+            </div>
+          </Link>
           <LanguageToggle locale={form.locale} onChange={setLocale} />
         </div>
 
